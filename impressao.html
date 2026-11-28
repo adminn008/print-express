@@ -715,7 +715,7 @@
         border: 1px solid rgba(2, 132, 199, 0.2);
     }
 
-    input[type="text"], input[type="tel"], input[type="number"], input[type="file"], select, textarea {
+    input[type="text"], input[type="tel"], input[type="number"], input[type="file"], input[type="datetime-local"], select, textarea {
         width: 100%;
         padding: 12px 16px;
         background: var(--bg-input);
@@ -1568,6 +1568,7 @@
         <input type="hidden" id="hidden_redimensionamento" name="Servico adicional: Redimensionamento do Documento" value="Nao">
         <input type="hidden" id="hidden_etiquetas" name="Servico adicional: Folha com etiquetas simples" value="Nao">
         <input type="hidden" id="hidden_guilhotina" name="Servico adicional: Recorte com guilhotina" value="Nao">
+        <input type="hidden" id="hidden_clipes" name="Servico adicional: Organizacao com clipes" value="Nao">
         <input type="hidden" id="hidden_conferencia" name="Servico adicional: Conferencia do Arquivo" value="Nao">
 
         <div class="alerta-desconsiderar">    
@@ -1585,6 +1586,31 @@
             <label for="telefone">WhatsApp para Contato:</label>    
             <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 99999-9999" maxlength="15" required>    
         </div>    
+
+        <!-- SELEÇÃO DE MODALIDADE: DIGITAL VS FOTOCÓPIA PRESENCIAL -->
+        <div class="form-group">
+            <label for="modalidade_pedido">📌 Tipo de Pedido:</label>
+            <select id="modalidade_pedido" name="Modalidade do Pedido">
+                <option value="digital" selected>Impressão / Envio de Arquivo Digital</option>
+                <option value="presencial">Fotocópia Presencial (Trazer documento físico)</option>
+            </select>
+        </div>
+
+        <!-- BLOCO FOTOCÓPIA PRESENCIAL -->
+        <div id="blocoPresencial" class="hidden" style="background: var(--accent-light); border: 1px solid var(--primary); border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                <strong>FOTOCÓPIA PRESENCIAL</strong><br>
+                Deseja fazer uma fotocópia de um documento físico? Não é necessário enviar arquivos pelo site. Basta informar quando pretende trazer o documento até a WelGrafx.
+            </div>
+            <div class="form-group">
+                <label for="horario_presencial">Data e horário aproximado em que pretende trazer o documento:</label>
+                <input type="datetime-local" id="horario_presencial" name="Previsao de Comparecimento Documento Fisico">
+                <span class="field-hint">O horário informado representa uma previsão de comparecimento, não uma confirmação automática de agendamento.</span>
+            </div>
+            <div style="font-size: 13px; font-weight: 700; color: var(--primary);">
+                Lembre-se de trazer o documento físico no horário informado.
+            </div>
+        </div>
 
         <div id="blocoA4">    
             <div class="form-group" style="margin-bottom: 12px;">    
@@ -1649,7 +1675,7 @@
                 <input type="hidden" id="acabamento_grampo" name="Acabamento Grampo" value="Sem acabamento">
             </div>    
 
-            <div class="form-group">    
+            <div class="form-group" id="grupoEnvioArquivo">    
                 <div style="display:flex; justify-content:space-between; align-items:center;">    
                     <label for="arquivo">📎 Anexar Documento(s) – Máx. 10.00MB:</label>    
                     <button type="button" class="btn-toggle-modo" id="btnToggleModo">✏️ Prefiro colar um texto</button>    
@@ -1683,10 +1709,16 @@
         <div class="form-group">    
             <label>Serviços e Opções Extras:</label>    
 
-            <!-- RECORTE COM GUILHOTINA -->
+            <!-- RECORTE COM GUILHOTINA (DESBLOQUEADO) -->
             <label class="checkbox-card">    
-                <input type="checkbox" id="opt_guilhotina" name="Recorte com guilhotina" value="Sim (R$ 0,80 por folha)" disabled style="opacity: 0.6; cursor: not-allowed;">    
-                <span>✂️ <strong>Recorte com guilhotina — R$ 0,80 por folha:</strong> Disponível exclusivamente com as futuras opções de papel especial. (Bloqueado no momento)</span>    
+                <input type="checkbox" id="opt_guilhotina" name="Recorte com guilhotina" value="Sim (R$ 0,80 por folha)">    
+                <span>✂️ <strong>Recorte com guilhotina — R$ 0,80 por folha:</strong> Corte preciso e reto para seus documentos e materiais.</span>    
+            </label>
+
+            <!-- ORGANIZAÇÃO COM CLIPES -->
+            <label class="checkbox-card">    
+                <input type="checkbox" id="opt_clipes" name="Organizacao com clipes" value="Sim">    
+                <span>📎 <strong>Organização com clipes:</strong> Utilizar clipes para manter as folhas organizadas.</span>    
             </label>
 
             <!-- NOVO SERVIÇO ADICIONAL DE ETIQUETAS -->
@@ -1787,6 +1819,11 @@
             <div class="price-item-row" id="rowAdicional2" style="display: none;">    
                 <span id="adicional2Nome">Outro item selecionado</span>    
                 <span id="adicional2Valor">R$ 0,00</span>    
+            </div>
+
+            <div class="price-item-row" id="rowAdicional3" style="display: none;">    
+                <span id="adicional3Nome">Outro item selecionado</span>    
+                <span id="adicional3Valor">R$ 0,00</span>    
             </div>
 
             <div class="price-discount-row" id="rowDesconto" style="display: none;">    
@@ -2034,12 +2071,19 @@
     });    
 
     // CÁLCULO PRECISO E PROGRESSIVO DE PREÇOS
+    const selectModalidade = document.getElementById("modalidade_pedido");
+    const blocoPresencial = document.getElementById("blocoPresencial");
+    const blocoA4 = document.getElementById("blocoA4");
+    const horarioPresencial = document.getElementById("horario_presencial");
+
     const selectTipo = document.getElementById("tipo_impressao");    
     const inputQtd = document.getElementById("quantidade");    
     const inputQtdPaginas = document.getElementById("qtd_paginas");
     const selectAcabamento = document.getElementById("refile");
     const optRedimensionamento = document.getElementById("opt_redimensionamento");
     const optEtiquetas = document.getElementById("opt_etiquetas");
+    const optGuilhotina = document.getElementById("opt_guilhotina");
+    const optClipes = document.getElementById("opt_clipes");
 
     const valorExibicao = document.getElementById("valorTotalExibicao");    
     const subtotalExibicao = document.getElementById("subtotalExibicao");    
@@ -2051,6 +2095,9 @@
     const rowAdicional2 = document.getElementById("rowAdicional2");
     const adicional2Nome = document.getElementById("adicional2Nome");
     const adicional2Valor = document.getElementById("adicional2Valor");
+    const rowAdicional3 = document.getElementById("rowAdicional3");
+    const adicional3Nome = document.getElementById("adicional3Nome");
+    const adicional3Valor = document.getElementById("adicional3Valor");
     const rowDesconto = document.getElementById("rowDesconto");
 
     function calcularPrecoPBProgressivo(n) {
@@ -2087,6 +2134,98 @@
         let extras = 0;    
         let nomeServicoPrincipal = "Impressão P&B simples";
 
+        const isPresencial = selectModalidade && selectModalidade.value === "presencial";
+
+        if (isPresencial) {
+            if (blocoPresencial) blocoPresencial.classList.remove("hidden");
+            if (blocoA4) blocoA4.classList.add("hidden");
+            if (horarioPresencial) horarioPresencial.setAttribute("required", "required");
+            if (inputArquivo) inputArquivo.removeAttribute("required");
+
+            let totalPaginasDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
+            if (isNaN(totalPaginasDoc) || totalPaginasDoc < 1) totalPaginasDoc = 1;
+
+            let copias = parseInt(inputQtd ? inputQtd.value : 1);
+            if (isNaN(copias) || copias < 1) copias = 1;
+
+            const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+            const ehFrenteVerso = ladoOpcaoObj && ladoOpcaoObj.value === "Frente e verso";
+
+            let totalPaginasImpressas = totalPaginasDoc * copias;
+            const tipoUnico = selectTipo ? selectTipo.value : 'pb';
+
+            let subtotalCalculado = 0;
+            if (tipoUnico === 'pb') {
+                const resPB = calcularPrecoPBProgressivo(totalPaginasImpressas);
+                subtotalCalculado = resPB.custo;
+                nomeServicoPrincipal = `Fotocópia Presencial P&B (${totalPaginasImpressas} págs)`;
+            } else if (tipoUnico === 'pb_cobertura_alta') {
+                subtotalCalculado = totalPaginasImpressas * 1.00;
+                nomeServicoPrincipal = `Fotocópia Presencial P&B Cobertura Alta (${totalPaginasImpressas} fls)`;
+            } else if (tipoUnico === 'pouca_cor') {
+                subtotalCalculado = totalPaginasImpressas * 1.00;
+                nomeServicoPrincipal = `Fotocópia Presencial Colorida Pouca Cor (${totalPaginasImpressas} fls)`;
+            } else if (tipoUnico === 'media_cor') {
+                const precoUnitMedia = totalPaginasImpressas >= 6 ? 1.20 : 1.35;
+                subtotalCalculado = totalPaginasImpressas * precoUnitMedia;
+                nomeServicoPrincipal = `Fotocópia Presencial Colorida Média Cor (${totalPaginasImpressas} fls)`;
+            } else if (tipoUnico === 'cobertura_total') {
+                subtotalCalculado = totalPaginasImpressas * 2.00;
+                nomeServicoPrincipal = `Fotocópia Presencial Colorida Cobertura Total (${totalPaginasImpressas} fls)`;
+            }
+
+            if (ehFrenteVerso) {
+                subtotalCalculado = subtotalCalculado * 1.5;
+                nomeServicoPrincipal += " [F/V]";
+            }
+
+            subtotal = subtotalCalculado;
+        } else {
+            if (blocoPresencial) blocoPresencial.classList.add("hidden");
+            if (blocoA4) blocoA4.classList.remove("hidden");
+            if (horarioPresencial) horarioPresencial.removeAttribute("required");
+
+            let totalPaginasDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
+            if (isNaN(totalPaginasDoc) || totalPaginasDoc < 1) totalPaginasDoc = 1;
+
+            let copias = parseInt(inputQtd ? inputQtd.value : 1);
+            if (isNaN(copias) || copias < 1) copias = 1;
+
+            const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+            const ehFrenteVerso = ladoOpcaoObj && ladoOpcaoObj.value === "Frente e verso";
+
+            let totalPaginasImpressas = totalPaginasDoc * copias;
+            const tipoUnico = selectTipo ? selectTipo.value : 'pb';
+
+            let subtotalCalculado = 0;
+
+            if (tipoUnico === 'pb') {
+                const resPB = calcularPrecoPBProgressivo(totalPaginasImpressas);
+                subtotalCalculado = resPB.custo;
+                nomeServicoPrincipal = `Impressão P&B Simples (${totalPaginasImpressas} págs)`;
+            } else if (tipoUnico === 'pb_cobertura_alta') {
+                subtotalCalculado = totalPaginasImpressas * 1.00;
+                nomeServicoPrincipal = `P&B Cobertura Alta (${totalPaginasImpressas} fls)`;
+            } else if (tipoUnico === 'pouca_cor') {
+                subtotalCalculado = totalPaginasImpressas * 1.00;
+                nomeServicoPrincipal = `Colorida Pouca Cor (${totalPaginasImpressas} fls)`;
+            } else if (tipoUnico === 'media_cor') {
+                const precoUnitMedia = totalPaginasImpressas >= 6 ? 1.20 : 1.35;
+                subtotalCalculado = totalPaginasImpressas * precoUnitMedia;
+                nomeServicoPrincipal = `Colorida Média Cor (${totalPaginasImpressas} fls)`;
+            } else if (tipoUnico === 'cobertura_total') {
+                subtotalCalculado = totalPaginasImpressas * 2.00;
+                nomeServicoPrincipal = `Colorida Cobertura Total (${totalPaginasImpressas} fls)`;
+            }
+
+            if (ehFrenteVerso) {
+                subtotalCalculado = subtotalCalculado * 1.5;
+                nomeServicoPrincipal += " [F/V]";
+            }
+
+            subtotal = subtotalCalculado;
+        }
+
         let totalPaginasDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
         if (isNaN(totalPaginasDoc) || totalPaginasDoc < 1) totalPaginasDoc = 1;
 
@@ -2095,38 +2234,6 @@
 
         const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
         const ehFrenteVerso = ladoOpcaoObj && ladoOpcaoObj.value === "Frente e verso";
-
-        let totalPaginasImpressas = totalPaginasDoc * copias;
-        const tipoUnico = selectTipo ? selectTipo.value : 'pb';
-
-        let subtotalCalculado = 0;
-
-        if (tipoUnico === 'pb') {
-            const resPB = calcularPrecoPBProgressivo(totalPaginasImpressas);
-            subtotalCalculado = resPB.custo;
-            nomeServicoPrincipal = `Impressão P&B Simples (${totalPaginasImpressas} págs)`;
-        } else if (tipoUnico === 'pb_cobertura_alta') {
-            subtotalCalculado = totalPaginasImpressas * 1.00;
-            nomeServicoPrincipal = `P&B Cobertura Alta (${totalPaginasImpressas} fls)`;
-        } else if (tipoUnico === 'pouca_cor') {
-            subtotalCalculado = totalPaginasImpressas * 1.00;
-            nomeServicoPrincipal = `Colorida Pouca Cor (${totalPaginasImpressas} fls)`;
-        } else if (tipoUnico === 'media_cor') {
-            const precoUnitMedia = totalPaginasImpressas >= 6 ? 1.20 : 1.35;
-            subtotalCalculado = totalPaginasImpressas * precoUnitMedia;
-            nomeServicoPrincipal = `Colorida Média Cor (${totalPaginasImpressas} fls)`;
-        } else if (tipoUnico === 'cobertura_total') {
-            subtotalCalculado = totalPaginasImpressas * 2.00;
-            nomeServicoPrincipal = `Colorida Cobertura Total (${totalPaginasImpressas} fls)`;
-        }
-
-        if (ehFrenteVerso) {
-            subtotalCalculado = subtotalCalculado * 1.5;
-            nomeServicoPrincipal += " [F/V]";
-        }
-
-        subtotal = subtotalCalculado;
-
         const folhasPorCopia = ehFrenteVerso ? Math.ceil(totalPaginasDoc / 2) : totalPaginasDoc;
         const folhasTotais = folhasPorCopia * copias;
 
@@ -2140,6 +2247,53 @@
 
         // GERENCIAMENTO DE ADICIONAIS
         let adicionalCount = 0;
+
+        if (optGuilhotina && optGuilhotina.checked) {
+            const custoGuilhotina = folhasTotais * 0.80;
+            extras += custoGuilhotina;
+            adicionalCount++;
+            if (adicionalCount === 1) {
+                rowAdicional1.style.display = "flex";
+                adicional1Nome.innerText = `Recorte com guilhotina (${folhasTotais} fls)`;
+                adicional1Valor.innerText = `R$ ${custoGuilhotina.toFixed(2).replace('.', ',')}`;
+            } else if (adicionalCount === 2) {
+                rowAdicional2.style.display = "flex";
+                adicional2Nome.innerText = `Recorte com guilhotina (${folhasTotais} fls)`;
+                adicional2Valor.innerText = `R$ ${custoGuilhotina.toFixed(2).replace('.', ',')}`;
+            } else if (adicionalCount === 3) {
+                rowAdicional3.style.display = "flex";
+                adicional3Nome.innerText = `Recorte com guilhotina (${folhasTotais} fls)`;
+                adicional3Valor.innerText = `R$ ${custoGuilhotina.toFixed(2).replace('.', ',')}`;
+            }
+            const elemGuil = document.getElementById("hidden_guilhotina");
+            if (elemGuil) elemGuil.value = `Sim (R$ ${custoGuilhotina.toFixed(2).replace('.', ',')})`;
+        } else {
+            const elemGuil = document.getElementById("hidden_guilhotina");
+            if (elemGuil) elemGuil.value = "Nao";
+        }
+
+        if (optClipes && optClipes.checked) {
+            adicionalCount++;
+            if (adicionalCount === 1) {
+                rowAdicional1.style.display = "flex";
+                adicional1Nome.innerText = "Organização com clipes";
+                adicional1Valor.innerText = "Grátis";
+            } else if (adicionalCount === 2) {
+                rowAdicional2.style.display = "flex";
+                adicional2Nome.innerText = "Organização com clipes";
+                adicional2Valor.innerText = "Grátis";
+            } else if (adicionalCount === 3) {
+                rowAdicional3.style.display = "flex";
+                adicional3Nome.innerText = "Organização com clipes";
+                adicional3Valor.innerText = "Grátis";
+            }
+            const elemClipes = document.getElementById("hidden_clipes");
+            if (elemClipes) elemClipes.value = "Sim";
+        } else {
+            const elemClipes = document.getElementById("hidden_clipes");
+            if (elemClipes) elemClipes.value = "Nao";
+        }
+
         if (optEtiquetas && optEtiquetas.checked) {
             extras += 1.50;
             adicionalCount++;
@@ -2147,13 +2301,20 @@
                 rowAdicional1.style.display = "flex";
                 adicional1Nome.innerText = "Etiquetas simples (A4)";
                 adicional1Valor.innerText = "R$ 1,50";
+            } else if (adicionalCount === 2) {
+                rowAdicional2.style.display = "flex";
+                adicional2Nome.innerText = "Etiquetas simples (A4)";
+                adicional2Valor.innerText = "R$ 1,50";
+            } else if (adicionalCount === 3) {
+                rowAdicional3.style.display = "flex";
+                adicional3Nome.innerText = "Etiquetas simples (A4)";
+                adicional3Valor.innerText = "R$ 1,50";
             }
             const elemEtiq = document.getElementById("hidden_etiquetas");
             if (elemEtiq) elemEtiq.value = "Sim (R$ 1,50)";
         } else {
             const elemEtiq = document.getElementById("hidden_etiquetas");
             if (elemEtiq) elemEtiq.value = "Nao";
-            rowAdicional1.style.display = "none";
         }
 
         if (optRedimensionamento && optRedimensionamento.checked) {
@@ -2167,19 +2328,21 @@
                 rowAdicional2.style.display = "flex";
                 adicional2Nome.innerText = "Redimensionamento";
                 adicional2Valor.innerText = "R$ 2,00";
+            } else if (adicionalCount === 3) {
+                rowAdicional3.style.display = "flex";
+                adicional3Nome.innerText = "Redimensionamento";
+                adicional3Valor.innerText = "R$ 2,00";
             }
             const elemRedim = document.getElementById("hidden_redimensionamento");
             if (elemRedim) elemRedim.value = "Sim (R$ 2,00)";
         } else {
             const elemRedim = document.getElementById("hidden_redimensionamento");
             if (elemRedim) elemRedim.value = "Nao";
-            if (adicionalCount < 2) rowAdicional2.style.display = "none";
         }
 
-        if (adicionalCount === 0) {
-            rowAdicional1.style.display = "none";
-            rowAdicional2.style.display = "none";
-        }
+        if (adicionalCount < 3) rowAdicional3.style.display = "none";
+        if (adicionalCount < 2) rowAdicional2.style.display = "none";
+        if (adicionalCount < 1) rowAdicional1.style.display = "none";
 
         let totalFinal = subtotal + extras;
 
@@ -2205,7 +2368,8 @@
         const resumoArquivo = document.getElementById("resumoArquivo");
         const inputAcabamentoHidden = document.getElementById("acabamento_grampo");
 
-        if (resumoServico) resumoServico.innerText = "Impressão A4";
+        const isPresencial = selectModalidade && selectModalidade.value === "presencial";
+        if (resumoServico) resumoServico.innerText = isPresencial ? "Fotocópia Presencial" : "Impressão A4";
         
         const tipoMap = {
             'pb': 'P&B Simples',
@@ -2232,10 +2396,10 @@
         const numFolhas = folhasPorCopia * cCop;
         const totPag = pDoc * cCop;
 
-        if (resumoDocPaginas) resumoDocPaginas.innerText = `📄 Documento: ${pDoc} páginas`;
+        if (resumoDocPaginas) resumoDocPaginas.innerText = isPresencial ? `📄 Documento Físico` : `📄 Documento: ${pDoc} páginas`;
         if (resumoOrganizacao) resumoOrganizacao.innerText = "Único tipo / Todas";
         if (resumoCopias) resumoCopias.innerText = `🔄 Cópias: ${cCop}`;
-        if (resumoTotalPaginas) resumoTotalPaginas.innerText = `🖨️ Total de páginas impressas: ${totPag}`;
+        if (resumoTotalPaginas) resumoTotalPaginas.innerText = `🖨️ Total de páginas: ${totPag}`;
         if (resumoLado) resumoLado.innerText = strLado;
         if (resumoFolhas) resumoFolhas.innerText = `${numFolhas} folhas físicas`;
 
@@ -2251,12 +2415,16 @@
         if (resumoAcabamento) resumoAcabamento.innerText = acabTexto;
         if (inputAcabamentoHidden) inputAcabamentoHidden.value = acabTexto;
 
-        if (modoTextoAtivo) {
-            const txt = document.getElementById("textoDireto") ? document.getElementById("textoDireto").value.trim() : "";
-            if (resumoArquivo) resumoArquivo.innerText = txt ? 'Texto Colado' : 'Texto não informado';
+        if (isPresencial) {
+            if (resumoArquivo) resumoArquivo.innerText = "Documento Físico (Presencial)";
         } else {
-            const arq = inputArquivo && inputArquivo.files ? inputArquivo.files[0] : null;
-            if (resumoArquivo) resumoArquivo.innerText = arq ? arq.name : 'Nenhum selecionado';
+            if (modoTextoAtivo) {
+                const txt = document.getElementById("textoDireto") ? document.getElementById("textoDireto").value.trim() : "";
+                if (resumoArquivo) resumoArquivo.innerText = txt ? 'Texto Colado' : 'Texto não informado';
+            } else {
+                const arq = inputArquivo && inputArquivo.files ? inputArquivo.files[0] : null;
+                if (resumoArquivo) resumoArquivo.innerText = arq ? arq.name : 'Nenhum selecionado';
+            }
         }
     }
 
@@ -2266,6 +2434,26 @@
     const campoTextoContainer = document.getElementById("campoTextoContainer");
     const inputArquivo = document.getElementById("arquivo");
     const inputTexto = document.getElementById("textoDireto");
+    const grupoEnvioArquivo = document.getElementById("grupoEnvioArquivo");
+
+    if (selectModalidade) {
+        selectModalidade.addEventListener("change", function() {
+            const isPres = this.value === "presencial";
+            if (isPres) {
+                if (grupoEnvioArquivo) grupoEnvioArquivo.classList.add("hidden");
+                if (inputArquivo) inputArquivo.removeAttribute("required");
+                if (inputTexto) inputTexto.removeAttribute("required");
+            } else {
+                if (grupoEnvioArquivo) grupoEnvioArquivo.classList.remove("hidden");
+                if (modoTextoAtivo) {
+                    if (inputTexto) inputTexto.setAttribute("required", "required");
+                } else {
+                    if (inputArquivo) inputArquivo.setAttribute("required", "required");
+                }
+            }
+            calcularValor();
+        });
+    }
 
     if (btnToggleModo) {
         btnToggleModo.addEventListener("click", function () {
@@ -2331,6 +2519,8 @@
     if (selectAcabamento) selectAcabamento.addEventListener("change", calcularValor);
     if (optRedimensionamento) optRedimensionamento.addEventListener("change", calcularValor);
     if (optEtiquetas) optEtiquetas.addEventListener("change", calcularValor);
+    if (optGuilhotina) optGuilhotina.addEventListener("change", calcularValor);
+    if (optClipes) optClipes.addEventListener("change", calcularValor);
 
     document.querySelectorAll('input[name="Lado da Impressao"]').forEach(r => {
         r.addEventListener("change", calcularValor);
@@ -2363,7 +2553,7 @@
             doc.setFont("Helvetica", "normal");
             doc.setFontSize(10);
             doc.setTextColor(100, 116, 139);
-            doc.text("Comprovante Oficial de Solicitação de Impressão", 20, 27);
+            doc.text("Comprovante Oficial de Solicitação", 20, 27);
 
             // Linha divisória tracejada
             doc.setDrawColor(203, 213, 225);
@@ -2395,9 +2585,13 @@
             addItem("Data e Hora", dadosPedido.dataHora);
             addItem("Nome do Cliente", dadosPedido.nome);
             addItem("WhatsApp", dadosPedido.telefone);
-            addItem("Nome do Arquivo", dadosPedido.arquivoNome);
+            addItem("Modalidade", dadosPedido.modalidade);
+            if (dadosPedido.isPresencial) {
+                addItem("Previsão Comparecimento", dadosPedido.horarioPresencial);
+            } else {
+                addItem("Nome do Arquivo", dadosPedido.arquivoNome);
+            }
             addItem("Quantidade de Páginas", dadosPedido.qtdPaginas);
-            addItem("Modo / Fluxo", dadosPedido.modo);
             addItem("Tipo de Impressão", dadosPedido.tipoImpressao);
             addItem("Lado da Impressão", dadosPedido.lado);
             addItem("Quantidade de Cópias", dadosPedido.copias);
@@ -2427,6 +2621,18 @@
             doc.text(dadosPedido.itemPrincipalValor, 170, y, { align: "right" });
             y += 6;
 
+            if (dadosPedido.temGuilhotina) {
+                doc.text(dadosPedido.guilhotinaTexto, 20, y);
+                doc.text(dadosPedido.guilhotinaValor, 170, y, { align: "right" });
+                y += 6;
+            }
+
+            if (dadosPedido.temClipes) {
+                doc.text("Organização com clipes", 20, y);
+                doc.text("Grátis", 170, y, { align: "right" });
+                y += 6;
+            }
+
             if (dadosPedido.temEtiquetas) {
                 doc.text("Etiquetas simples (A4)", 20, y);
                 doc.text("R$ 1,50", 170, y, { align: "right" });
@@ -2452,7 +2658,16 @@
             doc.text("Valor Final do Pedido:", 20, y);
             doc.text(dadosPedido.valorTotal, 170, y, { align: "right" });
 
-            y += 25;
+            y += 20;
+            if (dadosPedido.isPresencial) {
+                doc.setFont("Helvetica", "italic");
+                doc.setFontSize(8);
+                doc.setTextColor(245, 158, 11);
+                doc.text("Nota: O horário informado é apenas uma previsão de comparecimento,", 20, y);
+                doc.text("não constituindo confirmação automática de agendamento.", 20, y + 4);
+                y += 8;
+            }
+
             doc.setFont("Helvetica", "italic");
             doc.setFontSize(9);
             doc.setTextColor(100, 116, 139);
@@ -2472,6 +2687,12 @@
     const modalLoadingPdf = document.getElementById("modalLoadingPdf");
 
     formImpressao.addEventListener("submit", function (e) {
+        const isPresencial = selectModalidade && selectModalidade.value === "presencial";
+        if (isPresencial) {
+            const hFile = document.getElementById("arquivo");
+            if (hFile) hFile.value = "";
+        }
+
         const totalCalculado = calcularValor();
         const elemHiddenTotal = document.getElementById("hidden_total");
         if (elemHiddenTotal) elemHiddenTotal.value = `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`;
@@ -2495,7 +2716,6 @@
         if (arq) nomeArquivo = arq.name;
 
         const qtdP = document.getElementById("qtd_paginas").value;
-        const modoStr = "Impressão comum";
         const ladoOpObj = document.querySelector('input[name="Lado da Impressao"]:checked');
         const ladoStr = ladoOpObj ? ladoOpObj.value : "Frente";
         const qtdC = document.getElementById("quantidade").value;
@@ -2507,14 +2727,26 @@
         const pagForm = document.querySelector('input[name="Forma de Pagamento"]:checked').value;
         const obsText = document.getElementById("observacoes").value;
 
+        const horarioStr = horarioPresencial ? horarioPresencial.value : "";
+
+        let guilhotinaTexto = "";
+        let guilhotinaValor = "";
+        if (optGuilhotina && optGuilhotina.checked) {
+            const custoG = totalFolhasFisicas * 0.80;
+            guilhotinaTexto = `Recorte com guilhotina (${totalFolhasFisicas} fls)`;
+            guilhotinaValor = `R$ ${custoG.toFixed(2).replace('.', ',')}`;
+        }
+
         const dadosComprovante = {
             protocolo,
             dataHora: dataHoraStr,
             nome: nomeCliente,
             telefone: telCliente,
+            modalidade: isPresencial ? "Fotocópia Presencial" : "Impressão Digital",
+            isPresencial,
+            horarioPresencial: horarioStr,
             arquivoNome: nomeArquivo,
             qtdPaginas: qtdP,
-            modo: modoStr,
             tipoImpressao: tipoTextoObj ? tipoTextoObj.text : "P&B Simples",
             lado: ladoStr,
             copias: qtdC,
@@ -2522,8 +2754,12 @@
             acabamento: acab,
             pagamento: pagForm,
             observacoes: obsText,
-            itemPrincipalNome: itemPrincipalNome ? itemPrincipalNome.innerText : "Impressão P&B simples",
+            itemPrincipalNome: itemPrincipalNome ? itemPrincipalNome.innerText : "Serviço Principal",
             itemPrincipalValor: itemPrincipalValor ? itemPrincipalValor.innerText : "R$ 0,50",
+            temGuilhotina: optGuilhotina && optGuilhotina.checked,
+            guilhotinaTexto,
+            guilhotinaValor,
+            temClipes: optClipes && optClipes.checked,
             temEtiquetas: optEtiquetas && optEtiquetas.checked,
             temRedim: optRedimensionamento && optRedimensionamento.checked,
             valorTotal: `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`
