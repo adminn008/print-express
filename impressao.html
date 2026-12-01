@@ -204,6 +204,132 @@
         border: 1px solid rgba(2, 132, 199, 0.2);
     }
 
+    /* GUIA DE COBERTURA EXPANSÍVEL */
+    .guia-cobertura-card-expansivel {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        margin-top: 4px;
+    }
+
+    .guia-cobertura-toggle-btn {
+        width: 100%;
+        background: var(--bg-card);
+        border: none;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .guia-cobertura-toggle-btn:hover {
+        background: var(--accent-light);
+    }
+
+    .guia-cobertura-header-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .guia-cobertura-icon {
+        font-size: 24px;
+        background: var(--accent-light);
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .guia-cobertura-titulos {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .guia-cobertura-titulo-main {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    .guia-cobertura-titulo-desc {
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+
+    .guia-cobertura-seta {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--primary);
+        transition: transform 0.3s ease;
+    }
+
+    .guia-cobertura-card-expansivel.aberto .guia-cobertura-seta {
+        transform: rotate(180deg);
+    }
+
+    .guia-cobertura-conteudo-colapsavel {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
+        padding: 0 20px;
+        background: var(--bg-input);
+        border-top: 0px solid var(--border-color);
+    }
+
+    .guia-cobertura-card-expansivel.aberto .guia-cobertura-conteudo-colapsavel {
+        max-height: 800px;
+        padding: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .guia-cobertura-img-wrap {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        position: relative;
+    }
+
+    .guia-cobertura-img-wrap:hover::after {
+        content: "🔍 Ampliar imagem";
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(15, 23, 42, 0.8);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 8px;
+    }
+
+    .guia-cobertura-img {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        display: block;
+        transition: transform 0.2s ease;
+    }
+
+    .guia-cobertura-img:hover {
+        transform: scale(1.01);
+    }
+
     /* VITRINE 2 — BENEFÍCIOS E INFORMAÇÕES DO SERVIÇO */
     .vitrine-beneficios-grid {
         display: grid;
@@ -249,6 +375,28 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
+    }
+
+    /* INDICADOR DE DESLIZE PARA O CARROSSEL */
+    .carrossel-hint-deslize {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--accent-light);
+        border: 1px dashed var(--primary);
+        color: var(--primary);
+        padding: 8px 14px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        animation: pulsoHint 2s infinite ease-in-out;
+        margin-bottom: 2px;
+    }
+
+    @keyframes pulsoHint {
+        0%, 100% { opacity: 0.85; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.01); }
     }
 
     .carrossel-tabelas {
@@ -1255,7 +1403,28 @@
             <strong>⚠️ IMPORTANTE:</strong>
             <span>A categoria escolhida pelo cliente será conferida antes da impressão. Se o arquivo possuir cobertura de tinta superior à categoria selecionada, o pedido será ajustado para a categoria correta e poderá haver cobrança da diferença de valor.</span>
         </div>
-        <div class="vitrine-rodape-duvida">
+        
+        <!-- GUIA DE COBERTURA DE IMPRESSÃO EXPANSÍVEL -->
+        <div class="guia-cobertura-card-expansivel" id="guiaCoberturaCard">
+            <button type="button" class="guia-cobertura-toggle-btn" onclick="toggleGuiaCobertura()" aria-expanded="false" aria-controls="guiaCoberturaConteudo">
+                <div class="guia-cobertura-header-info">
+                    <div class="guia-cobertura-icon">📊</div>
+                    <div class="guia-cobertura-titulos">
+                        <span class="guia-cobertura-titulo-main">Entenda a cobertura de impressão</span>
+                        <span class="guia-cobertura-titulo-desc">Veja exemplos visuais e entenda a diferença entre os níveis de cobertura.</span>
+                    </div>
+                </div>
+                <div class="guia-cobertura-seta">▼</div>
+            </button>
+            <div class="guia-cobertura-conteudo-colapsavel" id="guiaCoberturaConteudo">
+                <div class="guia-cobertura-img-wrap" onclick="abrirModalZoomGuia()">
+                    <img src="guia-cobertura.jpg" alt="Guia de Cobertura de Impressão" class="guia-cobertura-img" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
+                </div>
+                <span class="field-hint" style="text-align: center; display: block; margin-top: 8px;">💡 Clique na imagem para ampliá-la em tela cheia.</span>
+            </div>
+        </div>
+
+        <div class="vitrine-rodape-duvida" style="margin-top: 4px;">
             💡 Em caso de dúvida, envie seu arquivo ou entre em contato antes de finalizar o pedido!
         </div>
     </div>
@@ -1282,6 +1451,10 @@
 
     <!-- CARROSSEL DE TABELAS DE PREÇOS (NOVAS OPÇÕES DE PAPEL) -->
     <div class="carrossel-container-wrapper">
+        <div class="carrossel-hint-deslize">
+            <span>← Deslize para o lado para ver outras opções de papel →</span>
+        </div>
+
         <div class="carrossel-tabelas" id="carrosselTabelas">
             <!-- OPÇÃO 1 — PAPEL SULFITE COMUM (75g) -->
             <div class="tabela-precos-moderna" id="cardTabela1">
@@ -1873,6 +2046,14 @@
         </div>
     </div>
 
+    <!-- MODAL DE ZOOM FULLSCREEN PARA O GUIA DE COBERTURA -->
+    <div id="modalZoomGuia" class="modal-fullscreen" onclick="fecharModalZoomGuia()">
+        <span class="btn-fechar-modal" onclick="fecharModalZoomGuia()">&times;</span>
+        <div class="wrapper-zoom" onclick="event.stopPropagation()">
+            <img src="guia-cobertura.jpg" alt="Guia de Cobertura Ampliado" class="img-zoomable" id="imgZoomGuia" onclick="toggleZoomImagem(event)" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
+        </div>
+    </div>
+
     <!-- 2. POP-UP DE NOVIDADES APRIMORADO -->
     <div id="popupAtualizacao" class="popup-atualizacao">
         <div class="popup-card">
@@ -1937,6 +2118,46 @@
 
     let permitirSaida = false;    
     let naAbaPagamento = false;    
+
+    // CONTROLE DO GUIA DE COBERTURA EXPANSÍVEL
+    function toggleGuiaCobertura() {
+        const card = document.getElementById('guiaCoberturaCard');
+        const btn = card.querySelector('.guia-cobertura-toggle-btn');
+        if (card) {
+            const isOpen = card.classList.toggle('aberto');
+            if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+    }
+
+    function abrirModalZoomGuia() {
+        const modal = document.getElementById('modalZoomGuia');
+        if (modal) modal.classList.add('active');
+    }
+
+    function fecharModalZoomGuia() {
+        const modal = document.getElementById('modalZoomGuia');
+        const img = document.getElementById('imgZoomGuia');
+        if (modal) modal.classList.remove('active');
+        if (img) {
+            img.classList.remove('zoomed');
+            img.style.transform = 'scale(1)';
+        }
+    }
+
+    let isZoomedGuia = false;
+    function toggleZoomImagem(event) {
+        event.stopPropagation();
+        const img = document.getElementById('imgZoomGuia');
+        if (!img) return;
+        isZoomedGuia = !isZoomedGuia;
+        if (isZoomedGuia) {
+            img.classList.add('zoomed');
+            img.style.transform = 'scale(2)';
+        } else {
+            img.classList.remove('zoomed');
+            img.style.transform = 'scale(1)';
+        }
+    }
 
     // CONTROLE DO CARROSSEL DE TABELAS DE PREÇOS
     let indiceTabelaAtual = 0;
