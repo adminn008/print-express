@@ -78,9 +78,6 @@
             line-height: var(--line-height);
             overflow-x: hidden;
             width: 100%;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
         }
 
         .skip-link {
@@ -105,7 +102,6 @@
             display: flex;
             flex-direction: column;
             gap: 28px;
-            flex: 1;
         }
 
         header { text-align: center; position: relative; width: 100%; }
@@ -467,11 +463,27 @@
             transform: translateY(-2px);
         }
 
-        /* SEÇÃO DE FORMATOS ACEITOS E USO LIVRE */
+        /* NOVAS SEÇÕES / ESTILOS SOLICITADOS NO COMPLEMENTO */
+        .info-section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .info-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
         .formats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 10px;
+            margin-top: 6px;
         }
         .format-badge {
             background: var(--bg-input);
@@ -486,13 +498,13 @@
             color: var(--text-main);
         }
 
-        /* MODAL DE ANIMAÇÃO DE GERAÇÃO DO PDF */
-        .generation-modal-overlay {
+        /* MODAL DE ANIMAÇÃO DE GERAÇÃO */
+        .gen-modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.7);
+            background: rgba(15, 23, 42, 0.65);
             backdrop-filter: blur(6px);
-            z-index: 10010;
+            z-index: 10020;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -501,8 +513,8 @@
             visibility: hidden;
             transition: opacity 0.3s ease, visibility 0.3s ease;
         }
-        .generation-modal-overlay.show { opacity: 1; visibility: visible; }
-        .generation-card {
+        .gen-modal-overlay.show { opacity: 1; visibility: visible; }
+        .gen-modal-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 24px;
@@ -512,11 +524,11 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            text-align: center;
             gap: 20px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
-            text-align: center;
         }
-        .progress-ring-container {
+        .gen-progress-wrapper {
             position: relative;
             width: 90px;
             height: 90px;
@@ -524,69 +536,73 @@
             align-items: center;
             justify-content: center;
         }
-        .progress-number {
-            font-size: 22px;
+        .gen-progress-ring {
+            transform: rotate(-90deg);
+            width: 90px;
+            height: 90px;
+        }
+        .gen-progress-circle-bg {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 8;
+        }
+        .gen-progress-circle-bar {
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 8;
+            stroke-dasharray: 251.2;
+            stroke-dashoffset: 251.2;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.1s linear;
+        }
+        .gen-progress-number {
+            position: absolute;
+            font-size: 20px;
             font-weight: 800;
             color: var(--primary);
         }
-        .generation-title {
+        .gen-title {
             font-size: 18px;
             font-weight: 800;
             color: var(--text-main);
         }
-        .generation-sub {
+        .gen-subtitle {
             font-size: 13px;
             color: var(--text-muted);
-            line-height: 1.4;
-        }
-        .progress-bar-track {
-            width: 100%;
-            height: 6px;
-            background: var(--bg-input);
-            border-radius: 3px;
-            overflow: hidden;
-        }
-        .progress-bar-fill {
-            height: 100%;
-            background: var(--primary);
-            width: 0%;
-            transition: width 0.1s linear;
         }
 
-        /* RODAPÉ PRÓPRIO */
-        footer {
-            margin-top: 40px;
+        /* RODAPÉ DA PÁGINA */
+        .site-footer {
             background: var(--bg-card);
             border-top: 1px solid var(--border-color);
-            padding: 28px 16px;
-            text-align: center;
+            padding: 36px 16px;
+            margin-top: 40px;
             display: flex;
             flex-direction: column;
-            gap: 12px;
-            border-radius: 20px;
-            box-shadow: var(--shadow);
+            align-items: center;
+            text-align: center;
+            gap: 16px;
+            width: 100%;
         }
         .footer-brand {
-            font-size: 16px;
+            font-size: 18px;
             font-weight: 800;
             color: var(--primary);
             display: flex;
             align-items: center;
-            justify-content: center;
             gap: 6px;
         }
         .footer-desc {
             font-size: 13px;
             color: var(--text-muted);
             max-width: 500px;
-            margin: 0 auto;
+            line-height: 1.5;
         }
         .footer-links {
             display: flex;
-            justify-content: center;
             gap: 16px;
             flex-wrap: wrap;
-            margin-top: 6px;
+            justify-content: center;
         }
         .footer-link {
             font-size: 13px;
@@ -594,7 +610,9 @@
             color: var(--primary);
             text-decoration: none;
         }
-        .footer-link:hover { text-decoration: underline; }
+        .footer-link:hover {
+            text-decoration: underline;
+        }
 
         /* MODAL DE ACESSIBILIDADE */
         .a11y-modal-overlay {
@@ -650,8 +668,8 @@
             color: var(--primary);
         }
         .a11y-controls-grid {
-            display: grid;
             grid-template-columns: repeat(3, 1fr);
+            display: grid;
             gap: 8px;
         }
         .a11y-btn {
@@ -713,34 +731,6 @@
             <p>Converta imagens, textos e documentos em PDF com alta qualidade e pronto para impressão</p>
         </header>
 
-        <!-- SEÇÃO 3: AVISO SOBRE USO LIVRE E PREFERÊNCIA PELA IMPRESSÃO -->
-        <section class="card-box" aria-label="Sobre a Ferramenta">
-            <div class="section-title">💡 Uma ferramenta gratuita para facilitar seu dia a dia</div>
-            <div style="font-size: 14px; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px; line-height: 1.6;">
-                <p>O Conversor de PDF do WelGrafx é uma ferramenta de uso livre e gratuito. Você pode utilizá-lo para converter, organizar e preparar seus documentos sempre que precisar.</p>
-                <p>Embora possa ser utilizado para diferentes finalidades, recomendamos seu uso especialmente para preparar arquivos destinados à impressão.</p>
-                <p>Arquivos em PDF facilitam a preservação da organização, do posicionamento e da apresentação dos documentos durante o processo de impressão.</p>
-                <div style="background: var(--accent-light); border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 8px; font-size: 13px; color: var(--text-main); margin-top: 4px;">
-                    <strong>Precisa imprimir seu arquivo?</strong> O WelGrafx também oferece serviços de impressão. Depois de gerar seu PDF, você pode acessar nossa página de pedidos.
-                </div>
-            </div>
-        </section>
-
-        <!-- SEÇÃO 4: FORMATOS ACEITOS -->
-        <section class="card-box" aria-label="Formatos Aceitos">
-            <div class="section-title">📋 Quais formatos posso converter?</div>
-            <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 4px;">Conheça os formatos suportados pelo nosso sistema:</div>
-            <div class="formats-grid">
-                <div class="format-badge">🖼️ JPG / JPEG</div>
-                <div class="format-badge">🖼️ PNG</div>
-                <div class="format-badge">🖼️ WEBP</div>
-                <div class="format-badge">🖼️ BMP</div>
-                <div class="format-badge">📝 TXT</div>
-                <div class="format-badge">🌐 HTML</div>
-                <div class="format-badge">📑 PDF (Organizar)</div>
-            </div>
-        </section>
-
         <!-- SEÇÃO 1: ENVIO DE ARQUIVOS -->
         <section id="mainContent" class="card-box" aria-label="Área de Envio de Arquivos">
             <div class="section-title">📂 1. Selecionar Arquivos</div>
@@ -754,7 +744,7 @@
             </div>
 
             <div style="font-size: 12px; color: var(--text-muted); text-align: center; font-weight: 600;">
-                ⚠️ Limite de 20 MB por arquivo e 50 MB por conversão.
+                Limite de 20 MB por arquivo e 50 MB por conversão.
             </div>
 
             <div id="fileSectionContainer" style="display: none; flex-direction: column; gap: 12px;">
@@ -881,28 +871,60 @@
                 </a>
             </div>
         </section>
+
+        <!-- SEÇÕES INFORMATIVAS SOLICITADAS -->
+        <section class="info-section-card" aria-label="Sobre a ferramenta">
+            <div class="section-title">💡 Uma ferramenta gratuita para facilitar seu dia a dia</div>
+            <p class="info-text">
+                O Conversor de PDF do WelGrafx é uma ferramenta de uso livre e gratuito. Você pode utilizá-lo para converter, organizar e preparar seus documentos sempre que precisar.<br><br>
+                Embora possa ser utilizado para diferentes finalidades, recomendamos seu uso especialmente para preparar arquivos destinados à impressão.<br><br>
+                Arquivos em PDF facilitam a preservação da organização, do posicionamento e da apresentação dos documentos durante o processo de impressão.
+            </p>
+            <div style="font-size: 13px; color: var(--text-main); font-weight: 600; background: var(--bg-input); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color);">
+                📍 <strong>Precisa imprimir seu arquivo?</strong> O WelGrafx também oferece serviços de impressão. Depois de gerar seu PDF, você pode acessar nossa página de pedidos.
+            </div>
+        </section>
+
+        <section class="info-section-card" aria-label="Formatos Aceitos">
+            <div class="section-title">📂 Quais formatos posso converter?</div>
+            <p class="info-text">Confira os formatos suportados pelo sistema:</p>
+            <div class="formats-grid">
+                <div class="format-badge">🖼️ JPG / JPEG</div>
+                <div class="format-badge">🖼️ PNG</div>
+                <div class="format-badge">🖼️ WEBP</div>
+                <div class="format-badge">🖼️ BMP</div>
+                <div class="format-badge">📝 TXT</div>
+                <div class="format-badge">🌐 HTML</div>
+                <div class="format-badge">📑 PDF (Combinação)</div>
+            </div>
+        </section>
     </div>
 
     <!-- RODAPÉ DA PÁGINA -->
-    <footer>
+    <footer class="site-footer">
         <div class="footer-brand">🖨️ WelGrafx</div>
-        <div class="footer-desc">Ferramentas práticas para preparar seus documentos. Ferramenta de uso livre e gratuito, especialmente recomendada para preparar arquivos para impressão.</div>
+        <div class="footer-desc">
+            Ferramentas práticas para preparar seus documentos. Ferramenta de uso livre e gratuito, especialmente recomendada para preparar arquivos para impressão.
+        </div>
         <div class="footer-links">
-            <a href="index.html" class="footer-link">🏠 Página Inicial</a>
-            <a href="impressao.html" class="footer-link">🚀 Página de Impressão</a>
+            <a href="index.html" class="footer-link">Página Inicial</a>
+            <a href="impressao.html" class="footer-link">Serviços de Impressão</a>
         </div>
     </footer>
 
-    <!-- MODAL DE ANIMAÇÃO DE GERAÇÃO DO PDF -->
-    <div id="generationModal" class="generation-modal-overlay" role="dialog" aria-modal="true" aria-label="Gerando PDF">
-        <div class="generation-card">
-            <div class="progress-ring-container">
-                <div class="progress-number" id="progressCountNumber">5s</div>
+    <!-- MODAL DE ANIMAÇÃO DE GERAÇÃO -->
+    <div id="genModal" class="gen-modal-overlay" role="dialog" aria-modal="true" aria-label="Gerando PDF">
+        <div class="gen-modal-card">
+            <div class="gen-progress-wrapper">
+                <svg class="gen-progress-ring" width="90" height="90">
+                    <circle class="gen-progress-circle-bg" cx="45" cy="45" r="40"></circle>
+                    <circle id="genCircleBar" class="gen-progress-circle-bar" cx="45" cy="45" r="40"></circle>
+                </svg>
+                <div id="genCountText" class="gen-progress-number">5</div>
             </div>
-            <div class="generation-title" id="generationTitleText">Gerando seu PDF...</div>
-            <div class="generation-sub" id="generationSubText">Estamos preparando seu arquivo para download.</div>
-            <div class="progress-bar-track">
-                <div class="progress-bar-fill" id="progressBarFill"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <div id="genTitleText" class="gen-title">Gerando seu PDF...</div>
+                <div id="genSubText" class="gen-subtitle">Estamos preparando seu arquivo para download.</div>
             </div>
         </div>
     </div>
@@ -970,7 +992,7 @@
                 const file = listaFiles[i];
                 const ext = file.name.split('.').pop().toLowerCase();
                 const validos = ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'txt', 'html', 'pdf'];
-
+                
                 if (!validos.includes(ext)) {
                     alert(`O formato .${ext} não é compatível.`);
                     continue;
@@ -982,12 +1004,12 @@
                 }
 
                 if (tamanhoTotalAtual + file.size > TAMANHO_MAX_TOTAL) {
-                    alert(`A seleção ultrapassa o limite total de 50 MB por conversão.`);
+                    alert(`O limite total de 50 MB por conversão seria excedido com o arquivo "${file.name}".`);
                     break;
                 }
 
-                tamanhoTotalAtual += file.size;
                 arquivosSelecionados.push(file);
+                tamanhoTotalAtual += file.size;
             }
             atualizarInterfaceArquivos();
         }
@@ -1052,37 +1074,49 @@
             group.style.display = (opt === 'custom') ? 'flex' : 'none';
         }
 
-        // Executar Conversão Real com enquadramento perfeito (Contain) e animação de 5s
+        // Executar Conversão Real com jsPDF / pdf-lib com animação de 5 segundos mínimos
         async function executarConversao() {
             if (arquivosSelecionados.length === 0) return;
 
-            // Exibir modal de animação de 5 segundos
-            const modal = document.getElementById('generationModal');
-            const numberEl = document.getElementById('progressCountNumber');
-            const fillEl = document.getElementById('progressBarFill');
-            const titleEl = document.getElementById('generationTitleText');
-            const subEl = document.getElementById('generationSubText');
+            const btn = document.getElementById('btnConverter');
+            btn.disabled = true;
 
-            modal.classList.add('show');
-            titleEl.innerText = "Gerando seu PDF...";
-            subEl.innerText = "Estamos preparando seu arquivo para download.";
+            // Abrir modal de animação
+            const genModal = document.getElementById('genModal');
+            const genCircleBar = document.getElementById('genCircleBar');
+            const genCountText = document.getElementById('genCountText');
+            const genTitleText = document.getElementById('genTitleText');
+            const genSubText = document.getElementById('genSubText');
 
-            let timeLeft = 5.0;
-            fillEl.style.width = '0%';
-            numberEl.innerText = '5s';
+            genModal.classList.add('show');
+            genTitleText.innerText = "Gerando seu PDF...";
+            genSubText.innerText = "Estamos preparando seu arquivo para download.";
+            genCountText.innerText = "5";
+            genCircleBar.style.strokeDashoffset = "251.2";
 
-            let timerInterval = setInterval(() => {
-                timeLeft -= 0.1;
-                if (timeLeft <= 0) {
-                    timeLeft = 0;
-                    clearInterval(timerInterval);
-                }
-                let percent = ((5 - timeLeft) / 5) * 100;
-                fillEl.style.width = percent + '%';
-                numberEl.innerText = Math.ceil(timeLeft) + 's';
-            }, 100);
+            let startTime = Date.now();
+            let animacaoCompletaPromise = new Promise((resolve) => {
+                let tempoTotalMs = 5000;
+                let intervalo = 50;
+                let decorrido = 0;
 
-            let conversaoRealProm = (async () => {
+                let timer = setInterval(() => {
+                    decorrido += intervalo;
+                    let progresso = Math.min(decorrido / tempoTotalMs, 1);
+                    let offset = 251.2 - (251.2 * progresso);
+                    genCircleBar.style.strokeDashoffset = offset;
+
+                    let restanteSeg = Math.ceil((tempoTotalMs - decorrido) / 1000);
+                    genCountText.innerText = Math.max(restanteSeg, 0);
+
+                    if (decorrido >= tempoTotalMs) {
+                        clearInterval(timer);
+                        resolve();
+                    }
+                }, intervalo);
+            });
+
+            let processoConversaoPromise = (async () => {
                 const { jsPDF } = window.jspdf;
                 const pageSizeOpt = document.getElementById('pageSize').value;
                 const orientationOpt = document.getElementById('pageOrientation').value;
@@ -1111,27 +1145,30 @@
                         let imgWidth = img.width;
                         let imgHeight = img.height;
 
-                        // Determinar orientação automática se escolhido
-                        let orientPag = orientationOpt;
-                        if (orientPag === 'auto') {
-                            orientPag = imgWidth > imgHeight ? 'landscape' : 'portrait';
+                        let formatoPaginaDesejado = pageSizeOpt;
+                        let orientacaoDesejada = orientationOpt;
+
+                        if (orientacaoDesejada === 'auto') {
+                            orientacaoDesejada = imgWidth > imgHeight ? 'landscape' : 'portrait';
                         }
 
-                        let pageWidth = pdfDoc.internal.pageSize.getWidth();
-                        let pageHeight = pdfDoc.internal.pageSize.getHeight();
-
-                        if (pageSizeOpt === 'original') {
-                            const wMm = imgWidth * 0.264583;
-                            const hMm = imgHeight * 0.264583;
-                            pdfDoc.addPage([wMm, hMm], wMm > hMm ? 'landscape' : 'portrait');
-                            pdfDoc.addImage(dataUrl, 'JPEG', 0, 0, wMm, hMm);
+                        if (formatoPaginaDesejado === 'original') {
+                            pdfDoc.addPage([imgWidth * 0.264583, imgHeight * 0.264583], imgWidth > imgHeight ? 'landscape' : 'portrait');
+                            pdfDoc.addImage(dataUrl, 'JPEG', 0, 0, imgWidth * 0.264583, imgHeight * 0.264583);
                         } else {
-                            // Enquadramento com proporção (Contain) sem cortes e centralizado
+                            // Criar ou definir orientação/página correta no jsPDF
+                            // Para garantir o contain proporcional sem cortes:
+                            let pageWidth = pdfDoc.internal.pageSize.getWidth();
+                            let pageHeight = pdfDoc.internal.pageSize.getHeight();
+
+                            // Ajuste automático de orientação caso o usuário não tenha travado manualmente de forma restritiva
+                            // O enunciado diz: "Mesmo quando o cliente escolher manualmente a orientação da página, o sistema deverá adaptar a imagem ao espaço disponível, sem cortá-la."
                             let ratio = Math.min(pageWidth / imgWidth, pageHeight / imgHeight);
-                            let w = imgWidth * ratio;
-                            let h = imgHeight * ratio;
+                            let w = imgWidth * ratio * 0.95;
+                            let h = imgHeight * ratio * 0.95;
                             let x = (pageWidth - w) / 2;
                             let y = (pageHeight - h) / 2;
+
                             pdfDoc.addImage(dataUrl, 'JPEG', x, y, w, h);
                         }
                         totalPaginas++;
@@ -1173,33 +1210,27 @@
 
                 const blobUrl = URL.createObjectURL(pdfOutput);
                 document.getElementById('pdfPreviewIframe').src = blobUrl;
-
-                return { pdfOutput, nomeFinal };
             })();
 
             try {
-                let [res] = await Promise.all([
-                    conversorRealProm,
-                    new Promise(resolve => setTimeout(resolve, 5000))
-                ]);
-
-                clearInterval(timerInterval);
-                fillEl.style.width = '100%';
-                numberEl.innerText = '✓';
-                titleEl.innerText = "Seu PDF está pronto!";
-                subEl.innerText = "Preparando a visualização e download...";
-
+                await Promise.all([animacaoCompletaPromise, processoConversaoPromise]);
+                
+                genTitleText.innerText = "Seu PDF está pronto!";
+                genSubText.innerText = "Baixando seu arquivo...";
+                
                 setTimeout(() => {
-                    modal.classList.remove('show');
+                    genModal.classList.remove('show');
+                    baixarPdfGerado();
                     document.getElementById('resultSection').style.display = 'flex';
                     document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
                 }, 800);
 
             } catch (err) {
-                clearInterval(timerInterval);
-                modal.classList.remove('show');
                 console.error(err);
+                genModal.classList.remove('show');
                 alert("Ocorreu um erro ao processar a conversão dos arquivos. Verifique os formatos.");
+            } finally {
+                btn.disabled = false;
             }
         }
 
