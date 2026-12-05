@@ -2364,7 +2364,8 @@ Como posso ajudar?
 8 — Dúvidas sobre pagamento.
 9 — Consultar os horários de impressão.
 10 — Converter meu arquivo para PDF.
-11 — Falar sobre outra dúvida.`;
+11 — Falar sobre outra dúvida.
+12 — Como faço meu pedido de impressão?`;
 
     function alternarChatWelly() {
         const win = document.getElementById('wellyChatWindow');
@@ -2415,17 +2416,46 @@ Como posso ajudar?
         return `
             <div class="welly-actions-row">
                 <button type="button" class="welly-action-chip" onclick="wellyExibirMenuPrincipal()">🏠 Voltar ao início</button>
-                <button type="button" class="welly-action-chip" onclick="alternarChatWelly()">✕ Encerrar conversa</button>
+                <button type="button" class="welly-action-chip" onclick="wellyEncerrarConversa()">✕ Encerrar conversa</button>
             </div>
         `;
+    }
+
+    function wellyEncerrarConversa() {
+        wellyAdicionarMensagem("Foi um prazer ajudar você! 💙 Obrigado por conversar com o WelGrafx. Esperamos seu próximo contato!", 'bot');
+        setTimeout(() => {
+            const win = document.getElementById('wellyChatWindow');
+            if (win) win.classList.remove('active');
+        }, 1500);
     }
 
     function wellyProcessarResposta(pergunta) {
         const p = pergunta.toLowerCase().trim();
         let resposta = "";
 
+        // Verificação de Agradecimentos
+        const agraregamentos = ['obrigado', 'obrigada', 'muito obrigado', 'muito obrigada', 'valeu', 'agradeço', 'ajudou bastante', 'era isso, obrigado', 'perfeito, obrigado'];
+        const ehAgradecimento = agraregamentos.some(ag => p.includes(ag));
+        const temOutraPergunta = p.includes('qual') || p.includes('como') || p.includes('quanto') || p.includes('onde') || p.includes('quando') || p.includes('horário') || p.includes('preco') || p.includes('preço');
+
+        if (ehAgradecimento && !temOutraPergunta) {
+            resposta = "Por nada! 😊 Fico feliz em ajudar! Sempre que precisar de informações sobre os serviços do WelGrafx, estarei por aqui!";
+            wellyAdicionarMensagem(resposta, 'bot', wellyGerarBotoesNavegacao());
+            return;
+        }
+
         // Verificação numérica direta ou por palavras-chave
-        if (p === '1' || p.includes('preço') || p.includes('valor') || p.includes('quanto custa') || p.includes('tabela')) {
+        if (p === '12' || p.includes('como faço meu pedido') || p.includes('como faço um pedido') || p.includes('como imprimo') || p.includes('quero fazer um pedido') || p.includes('orientação do formulário')) {
+            resposta = `📝 **Tutorial de Pedido de Impressão:**
+Você já está na página de impressão! Siga estas etapas no formulário abaixo:
+1. Escolha o tipo de serviço desejado (Digital ou Fotocópia Presencial).
+2. Selecione ou envie seu arquivo (ou cole seu texto, se preferir).
+3. Escolha as características da impressão (P&B ou Colorida, Lado da Impressão).
+4. Informe a quantidade de páginas e cópias desejadas.
+5. Selecione os acabamentos disponíveis, caso queira (como grampo ou guilhotina).
+6. Confira o resumo completo e os valores apresentados na tela.
+7. Revise suas informações, escolha a forma de pagamento (PIX ou Dinheiro) e clique em "Enviar Pedido e Baixar Comprovante PDF 🚀".`;
+        } else if (p === '1' || p.includes('preço') || p.includes('valor') || p.includes('quanto custa') || p.includes('tabela') || p.includes('quanto fica')) {
             resposta = `💰 **Preços de impressão (Sulfite 75g):**
 - P&B Simples: R$ 0,50 (1ª a 19ª), R$ 0,40 (20ª a 99ª), R$ 0,35 (100ª ou mais).
 - P&B Cobertura Alta: R$ 1,00 / folha.
@@ -2435,9 +2465,9 @@ Como posso ajudar?
         } else if (p === '2' || p.includes('cobertura') || p.includes('tinta') || p.includes('muita cor') || p.includes('fundo colorido')) {
             resposta = `🎨 **Tipos de Cobertura:**
 A classificação varia conforme a quantidade de tinta na página (de P&B simples até cobertura total). Recomendamos consultar o Guia de Cobertura de Impressão na página principal para ver exemplos visuais detalhados.`;
-        } else if (p === '3' || p.includes('frente e verso') || p.includes('duas faces') || p.includes('verso')) {
+        } else if (p === '3' || p.includes('frente e verso') || p.includes('duas faces') || p.includes('verso') || p.includes('como coloco frente e verso')) {
             resposta = `📄 **Impressão Frente e Verso:**
-Na opção frente e verso, há um acréscimo de 50% do valor para o verso na mesma folha. Cada lado impresso é contabilizado, permitindo economia de papel.`;
+Na opção frente e verso, há um acréscimo de 50% do valor para o verso na mesma folha. Cada lado impresso é contabilizado, permitindo economia de papel. Você pode selecionar essa opção diretamente no formulário de impressão.`;
         } else if (p === '4' || p.includes('papel') || p.includes('papel grosso') || p.includes('offset') || p.includes('gramatura')) {
             resposta = `📄 **Tipos de Papel:**
 Atualmente trabalhamos com Papel Sulfite Comum (75g), ideal para documentos e textos do dia a dia. Novos papéis (Offset 180g e Offset 250g) estão em preparação para breve e aparecerão na tabela em breve!`;
@@ -2447,22 +2477,26 @@ Atualmente trabalhamos com Papel Sulfite Comum (75g), ideal para documentos e te
 - Recorte com guilhotina: R$ 0,80 por folha.
 - Organização com clipes: Disponível.
 - Etiquetas simples e redimensionamento também podem ser adicionados.`;
-        } else if (p === '6' || p.includes('arquivo') || p.includes('documento') || p.includes('anexar') || p.includes('enviar')) {
+        } else if (p === '6' || p.includes('arquivo') || p.includes('documento') || p.includes('anexar') || p.includes('enviar') || p.includes('onde envio meu arquivo') || p.includes('não estou conseguindo enviar')) {
             resposta = `📁 **Envio de Arquivos:**
-Você pode anexar arquivos (PDF, DOCX, imagens) diretamente no formulário do site ou colar um texto. Para garantir que o documento seja impresso exatamente como você preparou, recomendamos o envio em PDF.`;
+Você pode anexar arquivos (PDF, DOCX, imagens) diretamente no campo de envio do formulário ou colar um texto clicando no botão "Prefiro colar um texto". Para garantir que o documento seja impresso exatamente como você preparou, recomendamos o envio em PDF.`;
         } else if (p === '7' || p.includes('xerox') || p.includes('fotocópia') || p.includes('cópia') || p.includes('presencial')) {
             resposta = `📍 **Fotocópias Presenciais:**
 Caso precise copiar um documento físico, selecione a modalidade "Fotocópia Presencial" no formulário e informe o horário aproximado em que trará o documento até a WelGrafx.`;
         } else if (p === '8' || p.includes('pix') || p.includes('pagamento') || p.includes('dinheiro')) {
             resposta = `💳 **Formas de Pagamento:**
 Aceitamos PIX (com QR Code e chave para cópia imediata exibidos ao concluir o pedido) e Dinheiro (na retirada).`;
-        } else if (p === '9' || p.includes('horário') || p.includes('funcionamento') || p.includes('quando imprime')) {
+        } else if (p === '9' || p.includes('horário') || p.includes('funcionamento') || p.includes('quando imprime') || p.includes('que horas imprime')) {
             resposta = `⏱️ **Horários de Produção:**
-Os pedidos podem ser enviados a qualquer momento pelo site. O tempo médio de produção é de 5 a 15 minutos após a confirmação, dentro do horário de atendimento da gráfica.`;
-        } else if (p === '10' || p.includes('pdf') || p.includes('converter') || p.includes('conversor')) {
+- Segunda a sexta-feira: 13h às 20h.
+- Sábado: 07h às 20h.
+- Domingo: 07h às 19h.
+- Feriados: 08h às 18h.
+
+Os pedidos são recebidos 24 horas por dia, inclusive fora dos horários de produção. A impressão é realizada conforme os horários informados.<br><br><a href="index.html" class="welly-action-chip">📄 Ver informações do WelGrafx</a>`;
+        } else if (p === '10' || p.includes('pdf') || p.includes('converter') || p.includes('conversor') || p.includes('onde converto')) {
             resposta = `📄 **Conversor de PDF:**
-Você pode converter seus arquivos gratuitamente no Conversor de PDF do WelGrafx.`;
-            resposta += `<br><br><a href="conversor-pdf.html" class="welly-action-chip">🚀 Acessar Conversor de PDF</a>`;
+Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! Acesse nosso Conversor de PDF.<br><br><a href="conversor-pdf.html" class="welly-action-chip">🚀 Converter meu arquivo</a>`;
         } else if (p === '11' || p.includes('outra') || p.includes('duvida') || p.includes('ajuda')) {
             resposta = `💬 Para outras dúvidas específicas, você pode entrar em contato diretamente conosco pelo botão do WhatsApp disponível no canto da tela!`;
         } else {
