@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de Formulários — WelGrafx</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#0284c7">
+    <style>
+    :root {
+        --bg-body: #f8fafc;
+        --bg-card: #ffffff;
+        --bg-input: #f1f5f9;
+        --border-color: #e2e8f0;
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --primary: #0284c7;
+        --primary-hover: #0369a1;
+        --accent: #38bdf8;
+        --accent-light: rgba(2, 132, 199, 0.08);
+        --green: #10b981;
+        --danger: #ef4444;
+        --amber: #f59e0b;
+        --amber-light: rgba(245, 158, 11, 0.1);
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+        --font-scale: 1rem;
+    }
+
+    [data-theme="dark"] {
+        --bg-body: #0f172a;
+        --bg-card: #1e293b;
+        --bg-input: #0f172a;
+        --border-color: #334155;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent-light: rgba(56, 189, 248, 0.12);
+        --amber-light: rgba(245, 158, 11, 0.15);
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    * { 
+        box-sizing: border-box; 
+        margin: 0; 
+        padding: 0; 
+        font-family: 'Plus Jakarta Sans', sans-serif; 
+        transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease; 
+    }
+        
+    html {
+        font-size: var(--font-scale);
+    }
+
+    body { 
+        background-color: var(--bg-body); 
+        color: var(--text-main); 
+        padding: 32px 16px 80px 16px; 
+        line-height: 1.6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .skip-link {
+        position: absolute;
+        top: -40px;
+        left: 10px;
+        background: var(--primary);
+        color: white;
+        padding: 8px 16px;
+        z-index: 10000;
+        border-radius: 8px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: top 0.2s ease;
+    }
+    .skip-link:focus {
+        top: 10px;
+    }
+
+    .container { 
+        max-width: 760px; 
+        margin: 0 auto; 
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        width: 100%;
+        flex: 1;
+    }
+
+    header { text-align: center; position: relative; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .header-controls { display: flex; gap: 8px; align-items: center; }
+
+    .theme-toggle, .access-btn {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 8px 12px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: var(--shadow);
+    }
+
+    .theme-toggle:hover, .access-btn:hover {
+        transform: translateY(-2px);
+        border-color: var(--primary);
+    }
+
+    h1 { color: var(--primary); font-size: 28px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
+    header p { color: var(--text-muted); font-size: 15px; font-weight: 500; }
+
+    /* CARD DO FORMULÁRIO ATIVO */
+    .form-wrapper-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .form-header-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 16px;
+    }
+
+    .badge-categoria {
+        background: var(--accent-light);
+        color: var(--primary);
+        border: 1px solid rgba(2, 132, 199, 0.2);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-prazo {
+        background: var(--amber-light);
+        color: var(--amber);
+        border: 1px solid var(--amber);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .form-titulo-secao {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-main);
+        letter-spacing: -0.5px;
+    }
+
+    .form-descricao-secao {
+        font-size: 14px;
+        color: var(--text-muted);
+        line-height: 1.6;
+    }
+
+    .iframe-container {
+        width: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        background: #ffffff; /* Fundo branco para garantir legibilidade do Google Forms */
+        position: relative;
+        min-height: 600px;
+    }
+
+    .iframe-container iframe {
+        width: 100%;
+        height: 650px;
+        border: none;
+        display: block;
+    }
+
+    .form-acoes-rodape {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--border-color);
+        padding-top: 16px;
+    }
+
+    .btn-acao {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 10px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+    }
+
+    .btn-acao:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: translateY(-2px);
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+    }
+    .btn-primary:hover {
+        background: var(--primary-hover);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* TELA DE INDISPONIBILIDADE (SEM FORMULÁRIO) */
+    .empty-state-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 48px 24px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .empty-icon-wrap {
+        width: 72px;
+        height: 72px;
+        background: var(--accent-light);
+        color: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 4px;
+        border: 1px solid rgba(2, 132, 199, 0.2);
+    }
+
+    .empty-state-card h2 {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .empty-state-card p {
+        font-size: 14px;
+        color: var(--text-muted);
+        max-width: 460px;
+        line-height: 1.6;
+    }
+
+    .empty-acoes {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 8px;
+    }
+
+    /* TOAST DE NOTIFICAÇÃO FLUTUANTE */
+    .toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+    }
+
+    .toast-msg {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 12px 20px;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        pointer-events: auto;
+        animation: slideInToast 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        max-width: 320px;
+    }
+
+    .toast-msg.success {
+        border-color: var(--green);
+        background: rgba(16, 185, 129, 0.08);
+        color: var(--green);
+    }
+
+    .toast-msg.error {
+        border-color: var(--danger);
+        background: rgba(239, 68, 68, 0.08);
+        color: var(--danger);
+    }
+
+    @keyframes slideInToast {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 40px;
+        color: var(--text-muted);
+        font-size: 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    footer a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    footer a:hover {
+        text-decoration: underline;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+        body { padding: 16px 12px 60px 12px; }
+        .form-wrapper-card { padding: 16px; }
+        .iframe-container iframe { height: 600px; }
+        .form-acoes-rodape { flex-direction: column; align-items: stretch; }
+        .form-acoes-rodape a, .form-acoes-rodape button { width: 100%; justify-content: center; }
+    }
+</style>
+</head>
+<body>
+<a href="#conteudoPrincipal" class="skip-link">Pular para o conteúdo principal</a>
+
+<div class="container" id="conteudoPrincipal">
+    <header role="banner">
+        <div class="header-top">
+            <div style="font-weight: 800; font-size: 18px; color: var(--primary);">📋 Central de Formulários</div>
+            <div class="header-controls">
+                <button class="access-btn" id="btnFonte" type="button" onclick="alternarTamanhoFonte()" aria-label="Aumentar Tamanho da Fonte">
+                    <span>♿ Acessibilidade</span>
+                </button>
+                <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Alternar Tema Claro/Escuro">
+                    <span id="themeIcon">🌙</span> <span id="themeText">Escuro</span>
+                </button>
+            </div>
+        </div>
+        <h1>WelGrafx</h1>
+        <p>Pesquisas, inscrições, avaliações e formulários oficiais</p>
+    </header>
+
+    <!-- ÁREA DE CONTEÚDO DINÂMICO (INSERIDO VIA JAVASCRIPT) -->
+    <main id="mainContentArea" role="main">
+        <!-- Renderizado dinamicamente com base na configuração abaixo -->
+    </main>
+
+    <!-- TOASTS DE NOTIFICAÇÃO -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+</div>
+
+<footer role="contentinfo">
+    <div style="font-weight: 700; color: var(--text-main);">Central de Formulários — WelGrafx</div>
+    <div>Uma iniciativa WelGrafx • <a href="index.html" id="linkSitePrincipal">Visitar site principal</a></div>
+</footer>
+
+<script>
+    /* ==========================================================================
+       CONFIGURAÇÃO DA PUBLICAÇÃO ATIVA (CENTRAL DE FORMULÁRIOS)
+       
+       INSTRUÇÕES:
+       1. Para publicar um formulário, cole o código HTML completo de incorporação 
+          do Google Forms (contendo a tag <iframe ...>) na constante FORMULARIO_ATIVO.
+       2. Preencha as informações complementares da publicação abaixo.
+       3. Para desativar/encerrar a publicação, apague todo o conteúdo de FORMULARIO_ATIVO 
+          deixando apenas as crases vazias (` `). O site exibirá automaticamente a tela 
+          elegante de indisponibilidade.
+       ========================================================================== */
+
+    const CONFIG_PUBLICACAO = {
+        titulo: "Pesquisa de Satisfação e Novos Serviços 2026",
+        descricao: "Ajude-nos a melhorar nossos serviços e avaliar a chegada de novos papéis e acabamentos na WelGrafx. Sua opinião é muito importante para nós!",
+        categoria: "Pesquisa", // Ex: Pesquisa, Inscrição, Avaliação, Consulta de interesse, Outros
+        prazo: "Disponível até 30/06/2026", // Opcional (deixe vazio se não houver prazo)
+        linkContato: "https://wa.me/5541999682836?text=Olá,%20vim%20pela%20Central%20de%20Formulários%20do%20WelGrafx!", // Link de contato oficial
+        linkSitePrincipal: "index.html" // Link para o site principal
+    };
+
+    const FORMULARIO_ATIVO = `
+        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSd-EXEMPLO-FORMULARIO/viewform?embedded=true" width="640" height="950" frameborder="0" marginheight="0" marginwidth="0">Carregando…</iframe>
+    `;
+
+    /* ==========================================================================
+       FIM DA ÁREA DE CONFIGURAÇÃO
+       ========================================================================== */
+
+    // Validação estrita de segurança e integridade do código de incorporação
+    function validarEExtrairIframe(htmlString) {
+        if (!htmlString || typeof htmlString !== 'string') return null;
+        const limpo = htmlString.trim();
+        if (limpo.length === 0) return null;
+
+        // Criar parser seguro no DOM para validar se contém um iframe válido do Google Forms
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(limpo, 'text/html');
+        const iframe = doc.querySelector('iframe');
+
+        if (!iframe) return null;
+
+        const src = iframe.getAttribute('src');
+        if (!src) return null;
+
+        // Validação de segurança de origem para aceitar apenas domínios oficiais do Google Docs / Forms
+        try {
+            const url = new URL(src, window.location.origin);
+            const hostValido = url.hostname.endsWith('docs.google.com') || url.hostname.endsWith('google.com');
+            const pathValido = url.pathname.includes('/forms/');
+            
+            if (!hostValido || !pathValido) {
+                console.warn("Aviso de segurança: O iframe fornecido não pertence à origem oficial do Google Forms.");
+                return null;
+            }
+        } catch (e) {
+            return null;
+        }
+
+        // Retorna o elemento iframe higienizado para inserção segura
+        return iframe;
+    }
+
+    function mostrarToast(mensagem, tipo = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        toast.className = `toast-msg ${tipo}`;
+        
+        let icone = 'ℹ️';
+        if (tipo === 'success') icone = '✅';
+        if (tipo === 'error') icone = '⚠️';
+
+        toast.innerHTML = `<span>${icone}</span> <span>${mensagem}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(10px)';
+            setTimeout(() => toast.remove(), 300);
+        }, 3500);
+    }
+
+    async function compartilharCentral() {
+        const shareData = {
+            title: CONFIG_PUBLICACAO.titulo || "Central de Formulários — WelGrafx",
+            text: CONFIG_PUBLICACAO.descricao || "Participe dos formulários oficiais da WelGrafx.",
+            url: window.location.href
+        };
+
+        if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+            try {
+                await navigator.share(shareData);
+                mostrarToast("Compartilhamento iniciado com sucesso!", "success");
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    copiarLinkParaClipboard();
+                }
+            }
+        } else {
+            copiarLinkParaClipboard();
+        }
+    }
+
+    function copiarLinkParaClipboard() {
+        const urlAtual = window.location.href;
+        navigator.clipboard.writeText(urlAtual).then(() => {
+            mostrarToast("Link da central copiado para a área de transferência!", "success");
+        }).catch(() => {
+            mostrarToast("Não foi possível copiar o link automaticamente.", "error");
+        });
+    }
+
+    // Renderização lógica baseada na presença do formulário ativo
+    function renderizarCentral() {
+        const mainArea = document.getElementById('mainContentArea');
+        if (!mainArea) return;
+
+        // Atualizar link do rodapé
+        const linkRodape = document.getElementById('linkSitePrincipal');
+        if (linkRodape && CONFIG_PUBLICACAO.linkSitePrincipal) {
+            linkRodape.href = CONFIG_PUBLICACAO.linkSitePrincipal;
+        }
+
+        const iframeValidado = validarEExtrairIframe(FORMULARIO_ATIVO);
+
+        if (iframeValidado) {
+            // RENDERIZAÇÃO: TELA DE FORMULÁRIO ATIVO
+            // Garantir responsividade e segurança no iframe
+            iframeValidado.setAttribute('width', '100%');
+            iframeValidado.setAttribute('height', '650px');
+            iframeValidado.style.width = '100%';
+            iframeValidado.style.height = '650px';
+            iframeValidado.style.border = 'none';
+
+            let htmlPrazo = CONFIG_PUBLICACAO.prazo ? `<span class="badge-prazo">⏳ ${CONFIG_PUBLICACAO.prazo}</span>` : '';
+            let htmlCategoria = CONFIG_PUBLICACAO.categoria ? `<span class="badge-categoria">📌 ${CONFIG_PUBLICACAO.categoria}</span>` : '';
+
+            mainArea.innerHTML = `
+                <div class="form-wrapper-card">
+                    <div class="form-header-meta">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            ${htmlCategoria}
+                            ${htmlPrazo}
+                        </div>
+                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">
+                            ✨ Publicação Oficial WelGrafx
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <h2 class="form-titulo-secao">${CONFIG_PUBLICACAO.titulo || "Formulário Oficial"}</h2>
+                        <p class="form-descricao-secao">${CONFIG_PUBLICACAO.descricao || ""}</p>
+                    </div>
+
+                    <div class="iframe-container" id="iframeBox">
+                        <!-- O iframe será injetado com segurança aqui -->
+                    </div>
+
+                    <div class="form-acoes-rodape">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                            <button type="button" class="btn-acao" onclick="compartilharCentral()">
+                                🔗 Compartilhar Formulário
+                            </button>
+                            ${CONFIG_PUBLICACAO.linkContato ? `
+                                <a href="${CONFIG_PUBLICACAO.linkContato}" target="_blank" class="btn-acao" rel="noopener">
+                                    💬 Dúvidas ou Suporte
+                                </a>
+                            ` : ''}
+                        </div>
+                        <a href="${CONFIG_PUBLICACAO.linkSitePrincipal || 'index.html'}" class="btn-primary">
+                            🏠 Voltar ao Site Principal
+                        </a>
+                    </div>
+                </div>
+            `;
+
+            // Inserir iframe de forma segura no DOM
+            const iframeBox = document.getElementById('iframeBox');
+            if (iframeBox) {
+                iframeBox.appendChild(iframeValidado);
+            }
+
+        } else {
+            // RENDERIZAÇÃO: TELA DE INDISPONIBILIDADE (SEM FORMULÁRIO ATIVO)
+            mainArea.innerHTML = `
+                <div class="empty-state-card">
+                    <div class="empty-icon-wrap">
+                        📂
+                    </div>
+                    <h2>Nenhum formulário disponível no momento</h2>
+                    <p>
+                        Atualmente, não temos pesquisas ou formulários abertos. Quando uma nova oportunidade estiver disponível, ela será publicada por aqui.
+                    </p>
+                    <div class="empty-acoes">
+                        <a href="${CONFIG_PUBLICACAO.linkSitePrincipal || 'index.html'}" class="btn-primary">
+                            🏠 Visitar o Site WelGrafx
+                        </a>
+                        <button type="button" class="btn-acao" onclick="compartilharCentral()">
+                            🔗 Compartilhar Central
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    // Gerenciamento de Tema (Claro / Escuro) com persistência local
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+
+    function aplicarTema(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+            themeIcon.innerText = '☀️';
+            themeText.innerText = 'Claro';
+        } else {
+            themeIcon.innerText = '🌙';
+            themeText.innerText = 'Escuro';
+        }
+        localStorage.setItem('welgrafx_theme', theme);
+    }
+
+    const savedTheme = localStorage.getItem('welgrafx_theme') || 'dark';
+    aplicarTema(savedTheme);
+
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            aplicarTema(currentTheme === 'dark' ? 'light' : 'dark');
+        });
+    }
+
+    // Acessibilidade: Alternar tamanho de fonte
+    let fonteAmpliada = false;
+    function alternarTamanhoFonte() {
+        fonteAmpliada = !fonteAmpliada;
+        document.documentElement.style.setProperty('--font-scale', fonteAmpliada ? '1.12rem' : '1rem');
+        mostrarToast(fonteAmpliada ? "Tamanho de fonte ampliado." : "Tamanho de fonte normal.", "info");
+    }
+
+    // Inicialização da central ao carregar a página
+    document.addEventListener("DOMContentLoaded", function() {
+        renderizarCentral();
+    });
+</script>
+</body>
+</html>
