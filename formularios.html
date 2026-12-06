@@ -64,6 +64,12 @@
         flex-direction: column;
     }
 
+    body.fullscreen-ativo {
+        overflow: hidden !important;
+        touch-action: none;
+        overscroll-behavior: none;
+    }
+
     .skip-link {
         position: absolute;
         top: -40px;
@@ -184,12 +190,102 @@
         background: #ffffff; /* Fundo branco para garantir legibilidade do Google Forms */
         position: relative;
         min-height: 600px;
+        cursor: pointer;
     }
 
     .iframe-container iframe {
         width: 100%;
         height: 650px;
         border: none;
+        display: block;
+    }
+
+    /* CAMADA DE ATIVAÇÃO FULL SCREEN SOBRE O PREVIEW DO FORMULÁRIO */
+    .iframe-trigger-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background: rgba(15, 23, 42, 0.04);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .iframe-trigger-overlay:hover {
+        background: rgba(15, 23, 42, 0.12);
+    }
+
+    /* MODO TELA CHEIA PARA PREENCHIMENTO DO FORMULÁRIO */
+    .fullscreen-form-modal {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        height: 100vh;
+        z-index: 99990;
+        background: #ffffff;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        overscroll-behavior: contain;
+    }
+
+    .fullscreen-form-modal.active {
+        display: flex;
+    }
+
+    .fullscreen-form-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-color);
+        flex-shrink: 0;
+        gap: 12px;
+    }
+
+    .fullscreen-form-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .fullscreen-close-btn {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .fullscreen-close-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .fullscreen-iframe-holder {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #ffffff;
+        position: relative;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .fullscreen-iframe-holder iframe {
+        width: 100% !important;
+        height: 100% !important;
+        border: none !important;
         display: block;
     }
 
@@ -405,6 +501,15 @@
     <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 </div>
 
+<!-- MODAL TELA CHEIA PARA PREENCHIMENTO DO FORMULÁRIO -->
+<div id="fullscreenFormModal" class="fullscreen-form-modal" role="dialog" aria-modal="true" aria-label="Preenchimento do Formulário">
+    <div class="fullscreen-form-topbar">
+        <span class="fullscreen-form-title" id="fullscreenFormTitle">Formulário Oficial WelGrafx</span>
+        <button type="button" class="fullscreen-close-btn" onclick="fecharFormularioTelaCheia()">✕ Fechar Tela Cheia</button>
+    </div>
+    <div class="fullscreen-iframe-holder" id="fullscreenIframeHolder"></div>
+</div>
+
 <footer role="contentinfo">
     <div style="font-weight: 700; color: var(--text-main);">Central de Formulários — WelGrafx</div>
     <div>Uma iniciativa WelGrafx • <a href="index.html" id="linkSitePrincipal">Visitar site principal</a></div>
@@ -440,6 +545,9 @@
        FIM DA ÁREA DE CONFIGURAÇÃO
        ========================================================================== */
 
+    let iframeAtualAtivo = null;
+    let scrollPosicaoSalva = 0;
+
     // Validação estrita de segurança e integridade do código de incorporação
     function validarEExtrairIframe(htmlString) {
         if (!htmlString || typeof htmlString !== 'string') return null;
@@ -473,6 +581,69 @@
         // Retorna o elemento iframe higienizado para inserção segura
         return iframe;
     }
+
+    function abrirFormularioTelaCheia() {
+        if (!iframeAtualAtivo) return;
+        const modal = document.getElementById('fullscreenFormModal');
+        const holder = document.getElementById('fullscreenIframeHolder');
+        const titleEl = document.getElementById('fullscreenFormTitle');
+
+        if (!modal || !holder) return;
+
+        scrollPosicaoSalva = window.scrollY || window.pageYOffset || 0;
+
+        if (titleEl) {
+            titleEl.textContent = CONFIG_PUBLICACAO.titulo || "Formulário Oficial WelGrafx";
+        }
+
+        // Move o mesmo iframe validado para a camada de tela cheia para preservar o estado e evitar recarregamento
+        holder.appendChild(iframeAtualAtivo);
+        modal.classList.add('active');
+        document.body.classList.add('fullscreen-ativo');
+        document.documentElement.style.overflow = 'hidden';
+
+        if (modal.requestFullscreen && !document.fullscreenElement) {
+            modal.requestFullscreen().catch(() => {});
+        }
+    }
+
+    function fecharFormularioTelaCheia() {
+        const modal = document.getElementById('fullscreenFormModal');
+        const iframeBox = document.getElementById('iframeBox');
+
+        if (!modal) return;
+
+        if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        }
+
+        modal.classList.remove('active');
+        document.body.classList.remove('fullscreen-ativo');
+        document.documentElement.style.overflow = '';
+
+        // Retorna o iframe para o container original na página
+        if (iframeBox && iframeAtualAtivo) {
+            iframeBox.appendChild(iframeAtualAtivo);
+        }
+
+        window.scrollTo(0, scrollPosicaoSalva);
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+        const modal = document.getElementById('fullscreenFormModal');
+        if (!document.fullscreenElement && modal && modal.classList.contains('active')) {
+            // Mantém o modal fixo 100vw x 100vh mesmo se a Fullscreen API do navegador sair
+        }
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('fullscreenFormModal');
+            if (modal && modal.classList.contains('active')) {
+                fecharFormularioTelaCheia();
+            }
+        }
+    });
 
     function mostrarToast(mensagem, tipo = 'info') {
         const container = document.getElementById('toastContainer');
@@ -546,6 +717,7 @@
             iframeValidado.style.width = '100%';
             iframeValidado.style.height = '650px';
             iframeValidado.style.border = 'none';
+            iframeAtualAtivo = iframeValidado;
 
             let htmlPrazo = CONFIG_PUBLICACAO.prazo ? `<span class="badge-prazo">⏳ ${CONFIG_PUBLICACAO.prazo}</span>` : '';
             let htmlCategoria = CONFIG_PUBLICACAO.categoria ? `<span class="badge-categoria">📌 ${CONFIG_PUBLICACAO.categoria}</span>` : '';
@@ -568,6 +740,9 @@
                     </div>
 
                     <div class="iframe-container" id="iframeBox">
+                        <div class="iframe-trigger-overlay" id="iframeTriggerOverlay" role="button" tabindex="0" aria-label="Responder formulário em tela cheia">
+                            <span class="btn-primary">⛶ Responder Formulário em Tela Cheia</span>
+                        </div>
                         <!-- O iframe será injetado com segurança aqui -->
                     </div>
 
@@ -591,11 +766,22 @@
 
             // Inserir iframe de forma segura no DOM
             const iframeBox = document.getElementById('iframeBox');
+            const triggerOverlay = document.getElementById('iframeTriggerOverlay');
             if (iframeBox) {
                 iframeBox.appendChild(iframeValidado);
             }
+            if (triggerOverlay) {
+                triggerOverlay.addEventListener('click', abrirFormularioTelaCheia);
+                triggerOverlay.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        abrirFormularioTelaCheia();
+                    }
+                });
+            }
 
         } else {
+            iframeAtualAtivo = null;
             // RENDERIZAÇÃO: TELA DE INDISPONIBILIDADE (SEM FORMULÁRIO ATIVO)
             mainArea.innerHTML = `
                 <div class="empty-state-card">
