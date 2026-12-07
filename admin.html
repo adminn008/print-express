@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WelGrafx — Painel Administrativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --accent: #38bdf8;
+            --accent-light: rgba(56, 189, 248, 0.12);
+            --green: #10b981;
+            --danger: #ef4444;
+            --amber: #f59e0b;
+            --amber-light: rgba(245, 158, 11, 0.15);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-input: #f1f5f9;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent-light: rgba(2, 132, 199, 0.08);
+            --amber-light: rgba(245, 158, 11, 0.1);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+        body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+        
+        .hidden { display: none !important; }
+
+        /* TELA DE LOGIN */
+        #loginScreen {
+            position: fixed; inset: 0; background: var(--bg-body); z-index: 9999;
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .login-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px;
+            padding: 32px; width: 100%; max-width: 400px; box-shadow: var(--shadow);
+            display: flex; flex-direction: column; gap: 20px; text-align: center;
+        }
+        .login-card h1 { color: var(--primary); font-size: 26px; font-weight: 800; }
+        .login-card p { color: var(--text-muted); font-size: 14px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+        .form-group label { font-size: 13px; font-weight: 600; color: var(--text-main); }
+        input, select, textarea {
+            width: 100%; padding: 12px 16px; background: var(--bg-input);
+            border: 1px solid var(--border-color); border-radius: 12px; color: var(--text-main); font-size: 14px;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px var(--accent-light); }
+        .btn-primary {
+            background: var(--primary); color: white; border: none; padding: 14px; font-size: 15px;
+            border-radius: 12px; cursor: pointer; font-weight: 700; width: 100%;
+            display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--shadow);
+        }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* PAINEL PRINCIPAL */
+        header {
+            background: var(--bg-card); border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .header-brand { display: flex; align-items: center; gap: 12px; }
+        .header-brand h2 { font-size: 20px; color: var(--primary); font-weight: 800; }
+        .header-actions { display: flex; gap: 12px; align-items: center; }
+        .btn-icon {
+            background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main);
+            padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 600;
+        }
+        .btn-icon:hover { border-color: var(--primary); }
+
+        .main-container { max-width: 1200px; width: 100%; margin: 0 auto; padding: 24px 16px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+        /* CARDS DE VISÃO GERAL */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .stat-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow);
+        }
+        .stat-card span { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .stat-card h3 { font-size: 28px; font-weight: 800; color: var(--primary); }
+
+        /* FILTROS E PESQUISA */
+        .filters-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; box-shadow: var(--shadow);
+        }
+        .filters-card .form-group { flex: 1; min-width: 180px; }
+
+        /* LISTA DE PEDIDOS */
+        .orders-section { display: flex; flex-direction: column; gap: 16px; }
+        .orders-section h3 { font-size: 18px; font-weight: 800; color: var(--text-main); }
+        .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+        
+        .order-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px;
+            padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow);
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .order-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .order-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .order-id { font-weight: 800; font-size: 15px; color: var(--primary); }
+        .order-badge {
+            font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+            background: var(--accent-light); color: var(--primary); border: 1px solid var(--primary);
+        }
+        .order-details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; color: var(--text-muted); }
+        .order-details-grid strong { color: var(--text-main); }
+        .order-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 10px; font-size: 13px; font-weight: 750; }
+        .order-total { color: var(--green); font-size: 16px; }
+
+        /* MODAL DE DETALHES */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px);
+            z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-card {
+            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px;
+            width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; padding: 28px;
+            display: flex; flex-direction: column; gap: 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 14px; }
+        .modal-header h3 { font-size: 20px; font-weight: 800; color: var(--primary); }
+        .btn-close { background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .btn-close:hover { background: var(--danger); color: white; border-color: var(--danger); }
+        
+        .modal-body { display: flex; flex-direction: column; gap: 16px; font-size: 14px; }
+        .info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--border-color); }
+        .info-row span:first-child { color: var(--text-muted); font-weight: 600; }
+        .info-row span:last-child { color: var(--text-main); font-weight: 700; text-align: right; }
+
+        .file-box {
+            background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        }
+        .file-info { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--primary); word-break: break-all; }
+        .btn-download { background: var(--primary); color: white; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .btn-download:hover { background: var(--primary-hover); }
+
+        .empty-state { text-align: center; padding: 40px; color: var(--text-muted); font-size: 15px; grid-column: 1 / -1; }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================================== -->
+    // CADASTRO DE NOVAS ORIGENS DE PEDIDOS
+    // ==========================================================================
+    // Esta seção gerencia as origens suportadas pelo painel administrativo unificado.
+    // Para cadastrar um novo site no futuro, adicione o objeto correspondente no array
+    // 'ORIGENS_SUPORTADAS' abaixo, informando:
+    // - nome: Título amigável da origem (ex: "Encadernação")
+    // - identificador: Identificador único enviado pelo formulário (ex: "encadernacao")
+    // - pagina: Nome do arquivo HTML correspondente (ex: "encadernacao.html")
+    //
+    // Exemplo de adição futura de um terceiro site:
+    // { nome: "Encadernação", identificador: "encadernacao", pagina: "encadernacao.html" }
+    <!-- ========================================================================== -->
+
+    <!-- TELA DE LOGIN -->
+    <div id="loginScreen">
+        <form id="loginForm" class="login-card" onsubmit="realizarLogin(event)">
+            <h1>WelGrafx Admin</h1>
+            <p>Faça login para acessar o painel de gerenciamento de pedidos.</p>
+            <div class="form-group">
+                <label for="loginEmail">E-mail Administrativo</label>
+                <input type="email" id="loginEmail" placeholder="admin@welgrafx.com" required>
+            </div>
+            <div class="form-group">
+                <label for="loginSenha">Senha</label>
+                <input type="password" id="loginSenha" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary">Entrar no Painel 🚀</button>
+            <div id="loginError" class="hidden" style="color: var(--danger); font-size: 12px; font-weight: 700;"></div>
+        </form>
+    </div>
+
+    <!-- PAINEL ADMINISTRATIVO -->
+    <div id="adminPanel" class="hidden">
+        <header>
+            <div class="header-brand">
+                <h2>📄 WelGrafx — Painel Administrativo</h2>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn-icon" onclick="alternarTema()">🌙 Tema</button>
+                <button type="button" class="btn-icon" onclick="realizarLogout()" style="border-color: var(--danger); color: var(--danger);">Sair da Conta</button>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <!-- VISÃO GERAL / STATS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total de Pedidos</span>
+                    <h3 id="statTotal">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span>Novos Pedidos</span>
+                    <h3 id="statNovos" style="color: var(--amber);">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span>Em Andamento</span>
+                    <h3 id="statAndamento" style="color: var(--accent);">0</h3>
+                </div>
+                <div class="stat-card">
+                    <span>Concluídos</span>
+                    <h3 id="statConcluidos" style="color: var(--green);">0</h3>
+                </div>
+            </div>
+
+            <!-- FILTROS E PESQUISA -->
+            <div class="filters-card">
+                <div class="form-group">
+                    <label for="filtroPesquisa">Pesquisar Cliente / ID</label>
+                    <input type="text" id="filtroPesquisa" placeholder="Ex: João ou #WG-001" oninput="filtrarPedidos()">
+                </div>
+                <div class="form-group">
+                    <label for="filtroOrigem">Origem</label>
+                    <select id="filtroOrigem" onchange="filtrarPedidos()">
+                        <option value="">Todas as origens</option>
+                        <option value="impressao">Impressão (impressao.html)</option>
+                        <option value="digitalizacao">Digitalização (digitalizacao.html)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filtroStatus">Status</label>
+                    <select id="filtroStatus" onchange="filtrarPedidos()">
+                        <option value="">Todos os status</option>
+                        <option value="Novo pedido">Novo pedido</option>
+                        <option value="Em análise">Em análise</option>
+                        <option value="Aguardando cliente">Aguardando cliente</option>
+                        <option value="Em andamento">Em andamento</option>
+                        <option value="Concluído">Concluído</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- LISTA DE PEDIDOS -->
+            <div class="orders-section">
+                <h3>Gerenciamento de Pedidos</h3>
+                <div id="ordersGrid" class="orders-grid">
+                    <div class="empty-state">Nenhum pedido encontrado no momento.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE DETALHES DO PEDIDO -->
+    <div id="orderModal" class="modal-overlay hidden" onclick="fecharModalDetalhes()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modalTituloId">Detalhes do Pedido</h3>
+                <button type="button" class="btn-close" onclick="fecharModalDetalhes()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalConteudoDetalhes">
+                <!-- Conteúdo injetado dinamicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================== -->
+    // CONFIGURAÇÕES DO FIREBASE
+    // ==========================================================================
+    // Insira abaixo as credenciais reais do seu projeto Firebase.
+    // O SDK modular está configurado para inicializar o Authentication, Firestore e Storage.
+    <!-- ========================================================================== -->
+
+    <!-- ========================================================================== -->
+    // CONFIGURAÇÕES DE NOTIFICAÇÕES PUSH
+    // ==========================================================================
+    // Para habilitar as notificações push no Android via Firebase Cloud Messaging (FCM),
+    // configure a chave VAPID e registre o Service Worker ('firebase-messaging-sw.js').
+    // O disparo real dos push notifications aos dispositivos administrativos deve ocorrer
+    // por meio de Cloud Functions acionadas no Firestore após a criação de novos pedidos.
+    <!-- ========================================================================== -->
+
+    <script type="module">
+        // Importação dos SDKs do Firebase (Modular v10+)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateModel, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getStorage, ref as storageRef, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+        import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
+
+        // CONFIGURAÇÃO DO FIREBASE (Substituir com credenciais reais)
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY_AQUI",
+            authDomain: "SEU_AUTH_DOMAIN_AQUI",
+            projectId: "SEU_PROJECT_ID_AQUI",
+            storageBucket: "SEU_STORAGE_BUCKET_AQUI",
+            messagingSenderId: "SEU_MESSAGING_SENDER_ID_AQUI",
+            appId: "SEU_APP_ID_AQUI"
+        };
+
+        // CADASTRO DE ORIGENS SUPORTADAS
+        const ORIGENS_SUPORTADAS = [
+            { nome: "Impressão", identificador: "impressao", pagina: "impressao.html" },
+            { nome: "Digitalização", identificador: "digitalizacao", pagina: "digitalizacao.html" }
+        ];
+
+        // Inicialização do Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        
+        let messaging = null;
+        try {
+            messaging = getMessaging(app);
+        } catch (e) {
+            console.warn("FCM não suportado ou não configurado neste ambiente.");
+        }
+
+        let listaPedidosGlobal = [];
+        let pedidoAtualId = null;
+
+        // Controle de Autenticação
+        onAuthStateChanged(auth, (user) => {
+            const loginScreen = document.getElementById("loginScreen");
+            const adminPanel = document.getElementById("adminPanel");
+            if (user) {
+                loginScreen.classList.add("hidden");
+                adminPanel.classList.remove("hidden");
+                iniciarOuvintePedidos();
+                inicializarFCM();
+            } else {
+                loginScreen.classList.remove("hidden");
+                adminPanel.classList.add("hidden");
+            }
+        });
+
+        window.realizarLogin = async function(event) {
+            event.preventDefault();
+            const email = document.getElementById("loginEmail").value.trim();
+            const senha = document.getElementById("loginSenha").value;
+            const errorDiv = document.getElementById("loginError");
+            errorDiv.classList.add("hidden");
+
+            try {
+                await signInWithEmailAndPassword(auth, email, senha);
+            } catch (error) {
+                errorDiv.textContent = "Falha no login. Verifique suas credenciais.";
+                errorDiv.classList.remove("hidden");
+            }
+        };
+
+        window.realizarLogout = async function() {
+            await signOut(auth);
+        };
+
+        // Ouvinte em tempo real no Firestore
+        function iniciarOuvintePedidos() {
+            const q = query(collection(db, "pedidos"), orderBy("dataHoraEnvio", "desc"));
+            onSnapshot(q, (snapshot) => {
+                listaPedidosGlobal = [];
+                snapshot.forEach((docSnap) => {
+                    listaPedidosGlobal.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                renderizarEstatisticas();
+                filtrarPedidos();
+            }, (error) => {
+                console.error("Erro ao escutar pedidos:", error);
+            });
+        }
+
+        // Renderizar Estatísticas / Visão Geral
+        function renderizarEstatisticas() {
+            const total = listaPedidosGlobal.length;
+            const novos = listaPedidosGlobal.filter(p => p.status === "Novo pedido" || !p.status).length;
+            const andamento = listaPedidosGlobal.filter(p => p.status === "Em andamento" || p.status === "Em análise" || p.status === "Aguardando cliente").length;
+            const concluidos = listaPedidosGlobal.filter(p => p.status === "Concluído").length;
+
+            document.getElementById("statTotal").textContent = total;
+            document.getElementById("statNovos").textContent = novos;
+            document.getElementById("statAndamento").textContent = andamento;
+            document.getElementById("statConcluidos").textContent = concluidos;
+        }
+
+        // Filtrar e Renderizar Pedidos na Tela
+        window.filtrarPedidos = function() {
+            const termoPesquisa = document.getElementById("filtroPesquisa").value.toLowerCase().trim();
+            const filtroOrigem = document.getElementById("filtroOrigem").value;
+            const filtroStatus = document.getElementById("filtroStatus").value;
+
+            const filtrados = listaPedidosGlobal.filter(p => {
+                const nomeCliente = (p.nomeCliente || p.nome || "").toLowerCase();
+                const idPedido = (p.idPedido || p.id || "").toLowerCase();
+                const matchPesquisa = nomeCliente.includes(termoPesquisa) || idPedido.includes(termoPesquisa);
+                
+                const matchOrigem = !filtroOrigem || p.origem === filtroOrigem;
+                const matchStatus = !filtroStatus || (p.status || "Novo pedido") === filtroStatus;
+
+                return matchPesquisa && matchOrigem && matchStatus;
+            });
+
+            const grid = document.getElementById("ordersGrid");
+            grid.innerHTML = "";
+
+            if (filtrados.length === 0) {
+                grid.innerHTML = `<div class="empty-state">Nenhum pedido encontrado com os filtros selecionados.</div>`;
+                return;
+            }
+
+            filtrados.forEach(p => {
+                const statusAtual = p.status || "Novo pedido";
+                const origemObj = ORIGENS_SUPORTADAS.find(o => o.identificador === p.origem) || { nome: p.origem || "Geral" };
+                const card = document.createElement("div");
+                card.className = "order-card";
+                card.onclick = () => abrirModalDetalhes(p.id);
+
+                card.innerHTML = `
+                    <div class="order-header">
+                        <span class="order-id">#${p.idPedido || p.id.substring(0, 6)}</span>
+                        <span class="order-badge">${origemObj.nome}</span>
+                    </div>
+                    <div class="order-details-grid">
+                        <div>Cliente: <br><strong>${p.nomeCliente || p.nome || "Não informado"}</strong></div>
+                        <div>Serviço: <br><strong>${p.tipoServico || p.servico || "Padrão"}</strong></div>
+                        <div>Data: <br><strong>${p.dataHoraEnvio || p.data || "Recente"}</strong></div>
+                        <div>Status: <br><strong>${statusAtual}</strong></div>
+                    </div>
+                    <div class="order-footer">
+                        <span>Total:</span>
+                        <span class="order-total">${p.valorTotal || p.total || "R$ 0,00"}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        };
+
+        // Abrir Detalhes do Pedido
+        window.abrirModalDetalhes = async function(docId) {
+            const pedido = listaPedidosGlobal.find(p => p.id === docId);
+            if (!pedido) return;
+            pedidoAtualId = docId;
+
+            document.getElementById("modalTituloId").textContent = `Pedido #${pedido.idPedido || docId.substring(0, 6)}`;
+            const conteudo = document.getElementById("modalConteudoDetalhes");
+
+            let htmlArquivos = "";
+            if (pedido.caminhoArquivo || pedido.arquivoUrl || pedido.storagePath) {
+                const caminho = pedido.caminhoArquivo || pedido.storagePath;
+                let urlDownload = pedido.arquivoUrl || "#";
+                if (caminho && !pedido.arquivoUrl) {
+                    try {
+                        urlDownload = await getDownloadURL(storageRef(storage, caminho));
+                    } catch (e) {
+                        console.error("Erro ao obter URL do Storage:", e);
+                    }
+                }
+                htmlArquivos = `
+                    <div class="file-box">
+                        <div class="file-info">📎 Arquivo Anexado</div>
+                        <a href="${urlDownload}" target="_blank" class="btn-download">Baixar Arquivo</a>
+                    </div>
+                `;
+            } else {
+                htmlArquivos = `<div style="color: var(--text-muted); font-size: 13px;">Nenhum arquivo anexado a este pedido.</div>`;
+            }
+
+            conteudo.innerHTML = `
+                <div class="info-row"><span>Cliente:</span> <span>${pedido.nomeCliente || pedido.nome || "-"}</span></div>
+                <div class="info-row"><span>Contato / WhatsApp:</span> <span>${pedido.telefone || pedido.whatsapp || "-"}</span></div>
+                <div class="info-row"><span>Origem:</span> <span>${pedido.origem || "-"}</span></div>
+                <div class="info-row"><span>Tipo de Serviço:</span> <span>${pedido.tipoServico || pedido.servico || "-"}</span></div>
+                <div class="info-row"><span>Data / Horário:</span> <span>${pedido.dataHoraEnvio || pedido.data || "-"}</span></div>
+                <div class="info-row"><span>Valor Total:</span> <span style="color: var(--green);">${pedido.valorTotal || pedido.total || "-"}</span></div>
+                
+                <div class="form-group" style="margin-top: 10px;">
+                    <label for="selectStatusModal">Alterar Status do Pedido:</label>
+                    <select id="selectStatusModal" onchange="atualizarStatusPedido('${docId}', this.value)">
+                        <option value="Novo pedido" ${pedido.status === 'Novo pedido' ? 'selected' : ''}>Novo pedido</option>
+                        <option value="Em análise" ${pedido.status === 'Em análise' ? 'selected' : ''}>Em análise</option>
+                        <option value="Aguardando cliente" ${pedido.status === 'Aguardando cliente' ? 'selected' : ''}>Aguardando cliente</option>
+                        <option value="Em andamento" ${pedido.status === 'Em andamento' ? 'selected' : ''}>Em andamento</option>
+                        <option value="Concluído" ${pedido.status === 'Concluído' ? 'selected' : ''}>Concluído</option>
+                        <option value="Cancelado" ${pedido.status === 'Cancelado' ? 'selected' : ''}>Cancelado</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 10px;">
+                    <strong style="font-size: 13px; color: var(--text-muted); display: block; margin-bottom: 6px;">ARQUIVOS DO PEDIDO</strong>
+                    ${htmlArquivos}
+                </div>
+            `;
+
+            document.getElementById("orderModal").classList.remove("hidden");
+        };
+
+        window.fecharModalDetalhes = function() {
+            document.getElementById("orderModal").classList.add("hidden");
+            pedidoAtualId = null;
+        };
+
+        // Atualizar Status no Firestore
+        window.atualizarStatusPedido = async function(docId, novoStatus) {
+            try {
+                const docRef = doc(db, "pedidos", docId);
+                await updateDoc(docRef, { status: novoStatus });
+            } catch (error) {
+                console.error("Erro ao atualizar status:", error);
+                alert("Erro ao atualizar o status do pedido.");
+            }
+        };
+
+        // Configuração de Notificações Push (FCM)
+        async function inicializarFCM() {
+            if (!messaging) return;
+            try {
+                const permission = await Notification.requestPermission();
+                if (permission === "granted") {
+                    const token = await getToken(messaging, { vapidKey: "SUA_CHAVE_VAPID_PUBLIC_AQUI" });
+                    console.log("FCM Token obtido para notificações push:", token);
+                }
+            } catch (error) {
+                console.warn("Não foi possível registrar o token FCM:", error);
+            }
+        }
+
+        // Alternância de Tema Claro/Escuro
+        window.alternarTema = function() {
+            const html = document.documentElement;
+            const atual = html.getAttribute("data-theme");
+            html.setAttribute("data-theme", atual === "dark" ? "light" : "dark");
+        };
+    </script>
+</body>
+</html>
