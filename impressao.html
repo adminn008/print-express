@@ -3368,6 +3368,8 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
     const modalLoadingPdf = document.getElementById("modalLoadingPdf");
 
     formImpressao.addEventListener("submit", function (e) {
+        e.preventDefault();
+
         const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
         const isPresencial = modalidadeVal === "presencial";
         const isFolhaBranca = modalidadeVal === "folha_branca";
@@ -3468,61 +3470,82 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             valorTotal: `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`
         };
 
-        geradorComprovantePDF(dadosComprovante);
+        const formData = new FormData(formImpressao);
+        formData.set("fi-text-protocolo", protocolo);
 
-        setTimeout(function () {
+        fetch("https://forminit.com/f/r24fmgp6x96", {
+            method: "POST",
+            body: formData
+        })
+        .then(async (response) => {
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (_) {}
+            if (!response.ok) {
+                const detalhe = (data && (data.message || data.error)) ? (data.message || data.error) : `HTTP ${response.status}`;
+                throw new Error(detalhe);
+            }
+
+            geradorComprovantePDF(dadosComprovante);
+
+            setTimeout(function () {
+                if (modalLoadingPdf) modalLoadingPdf.classList.remove("active");
+
+                formImpressao.classList.add("hidden");
+                const secaoCardChamativo = document.getElementById("secaoCardChamativo");
+                const tabelaCard = document.querySelector(".carrossel-container-wrapper");
+                const conferenciaVitrine = document.querySelector(".conferencia-vitrine-exclusiva");
+                const vitrineTipos = document.querySelector(".vitrine-tipos-card");
+                const vitrineCobertura = document.querySelector(".vitrine-cobertura");
+                const vitrineBeneficios = document.querySelector(".vitrine-beneficios-grid");
+                const textoExplicativo = document.querySelector(".texto-explicativo-bloco");
+                if (secaoCardChamativo) secaoCardChamativo.classList.add("hidden");
+                if (tabelaCard) tabelaCard.classList.add("hidden");
+                if (conferenciaVitrine) conferenciaVitrine.classList.add("hidden");
+                if (vitrineTipos) vitrineTipos.classList.add("hidden");
+                if (vitrineCobertura) vitrineCobertura.classList.add("hidden");
+                if (vitrineBeneficios) vitrineBeneficios.classList.add("hidden");
+                if (textoExplicativo) textoExplicativo.classList.add("hidden");
+
+                const valorFormatado = `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`;
+
+                if (pagForm === "PIX") {
+                    if (boxDetalhesPagamento) {
+                        boxDetalhesPagamento.innerHTML = `
+                            <div class="pix-box-novo">
+                                <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar:</div>
+                                <div class="valor-destaque">${valorFormatado}</div>
+                                <img src="qrcode-pix.jpg" alt="QR Code Pix" class="qr-code-pix">
+                                <button type="button" class="btn-copiar-pix" onclick="navigator.clipboard.writeText('${CHAVE_PIX_TEXTO}'); alert('Chave PIX copiada!');">📋 Copiar Chave PIX</button>
+                            </div>
+                        `;
+                    }
+                } else {
+                    if (boxDetalhesPagamento) {
+                        boxDetalhesPagamento.innerHTML = `
+                            <div class="dinheiro-box-novo">
+                                <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar na retirada:</div>
+                                <div class="valor-destaque">${valorFormatado}</div>
+                            </div>
+                        `;
+                    }
+                }
+
+                if (btnNotificarWhats) {
+                    const msgWhats = encodeURIComponent(`Olá! Fiz um pedido no site WelGrafx (Protocolo ${protocolo}) no valor de ${valorFormatado} em nome de ${nomeCliente}.`);
+                    btnNotificarWhats.href = `https://wa.me/5541999682836?text=${msgWhats}`;
+                }
+
+                if (telaSucesso) telaSucesso.classList.remove("hidden");
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1200);
+        })
+        .catch((err) => {
             if (modalLoadingPdf) modalLoadingPdf.classList.remove("active");
-
-            formImpressao.classList.add("hidden");
-            const secaoCardChamativo = document.getElementById("secaoCardChamativo");
-            const tabelaCard = document.querySelector(".carrossel-container-wrapper");
-            const conferenciaVitrine = document.querySelector(".conferencia-vitrine-exclusiva");
-            const vitrineTipos = document.querySelector(".vitrine-tipos-card");
-            const vitrineCobertura = document.querySelector(".vitrine-cobertura");
-            const vitrineBeneficios = document.querySelector(".vitrine-beneficios-grid");
-            const textoExplicativo = document.querySelector(".texto-explicativo-bloco");
-            if (secaoCardChamativo) secaoCardChamativo.classList.add("hidden");
-            if (tabelaCard) tabelaCard.classList.add("hidden");
-            if (conferenciaVitrine) conferenciaVitrine.classList.add("hidden");
-            if (vitrineTipos) vitrineTipos.classList.add("hidden");
-            if (vitrineCobertura) vitrineCobertura.classList.add("hidden");
-            if (vitrineBeneficios) vitrineBeneficios.classList.add("hidden");
-            if (textoExplicativo) textoExplicativo.classList.add("hidden");
-
-            const valorFormatado = `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`;
-
-            if (pagForm === "PIX") {
-                if (boxDetalhesPagamento) {
-                    boxDetalhesPagamento.innerHTML = `
-                        <div class="pix-box-novo">
-                            <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar:</div>
-                            <div class="valor-destaque">${valorFormatado}</div>
-                            <img src="qrcode-pix.jpg" alt="QR Code Pix" class="qr-code-pix">
-                            <button type="button" class="btn-copiar-pix" onclick="navigator.clipboard.writeText('${CHAVE_PIX_TEXTO}'); alert('Chave PIX copiada!');">📋 Copiar Chave PIX</button>
-                        </div>
-                    `;
-                }
-            } else {
-                if (boxDetalhesPagamento) {
-                    boxDetalhesPagamento.innerHTML = `
-                        <div class="dinheiro-box-novo">
-                            <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar na retirada:</div>
-                            <div class="valor-destaque">${valorFormatado}</div>
-                        </div>
-                    `;
-                }
-            }
-
-            if (btnNotificarWhats) {
-                const msgWhats = encodeURIComponent(`Olá! Fiz um pedido no site WelGrafx (Protocolo ${protocolo}) no valor de ${valorFormatado} em nome de ${nomeCliente}.`);
-                btnNotificarWhats.href = `https://wa.me/5541999682836?text=${msgWhats}`;
-            }
-
-            if (telaSucesso) telaSucesso.classList.remove("hidden");
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 1200);
-
-        // Permite o envio nativo do formulário para o Forminit sem chamar e.preventDefault()
+            naAbaPagamento = false;
+            alert("Erro ao enviar pedido para o Forminit: " + (err && err.message ? err.message : "Falha na conexão"));
+        });
     });
 
     document.addEventListener("DOMContentLoaded", function() {
