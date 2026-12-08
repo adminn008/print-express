@@ -12,6 +12,8 @@
     <meta name="theme-color" content="#0284c7">
     <!-- jsPDF para geração do comprovante PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Forminit SDK -->
+    <script src="https://forminit.com/sdk/v1/forminit.js"></script>
     <style>
     :root {
         --bg-body: #f8fafc;
@@ -1874,26 +1876,24 @@
         <p>Exemplo: <i>P&B R$ 0,50 → Frente e Verso = R$ 0,75</i></p></div>
     </div>
 
-    <form id="formImpressao" class="step-card" action="https://formsubmit.co/ws8530135@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe">    
+    <form id="formImpressao" class="step-card" enctype="multipart/form-data">    
 
-        <input type="hidden" name="_captcha" value="false">    
-        <input type="hidden" name="_template" value="table">    
-        <input type="hidden" id="hidden_servico_nome" name="Servico Selecionado" value="Impressao / Xerox A4">    
-        <input type="hidden" id="hidden_tipo_texto" name="Opcao de Impressao Detalhada" value="">    
-        <input type="hidden" id="hidden_total" name="Valor Total Estimado" value="">    
+        <input type="hidden" id="hidden_servico_nome" name="fi-text-servicoSelecionado" value="Impressao / Xerox A4">    
+        <input type="hidden" id="hidden_tipo_texto" name="fi-text-opcaoImpressaoDetalhada" value="">    
+        <input type="hidden" id="hidden_total" name="fi-text-valorTotalEstimado" value="">    
 
-        <input type="hidden" id="hidden_qtd_paginas" name="Qtd Paginas Documento" value="1">
-        <input type="hidden" id="hidden_paginas_selecionadas_texto" name="Paginas Selecionadas" value="Todas as paginas">
-        <input type="hidden" id="hidden_total_paginas_impressas" name="Total Paginas Impressas" value="1">
-        <input type="hidden" id="hidden_folhas_utilizadas" name="Folhas Utilizadas Estimadas" value="1">
-        <input type="hidden" id="hidden_tamanho_papel" name="Tamanho do Papel" value="A4">
-        <input type="hidden" id="hidden_orientacao" name="Orientacao do Cliente" value="">
-        <input type="hidden" id="hidden_redimensionamento" name="Servico adicional: Redimensionamento do Documento" value="Nao">
-        <input type="hidden" id="hidden_etiquetas" name="Servico adicional: Folha com etiquetas simples" value="Nao">
-        <input type="hidden" id="hidden_guilhotina" name="Servico adicional: Recorte com guilhotina" value="Nao">
-        <input type="hidden" id="hidden_clipes" name="Servico adicional: Organizacao com clipes" value="Nao">
-        <input type="hidden" id="hidden_contact" name="Servico adicional: Aplicacao de papel contact" value="Nao">
-        <input type="hidden" id="hidden_conferencia" name="Servico adicional: Conferencia do Arquivo" value="Nao">
+        <input type="hidden" id="hidden_qtd_paginas" name="fi-number-qtdPaginasDocumento" value="1">
+        <input type="hidden" id="hidden_paginas_selecionadas_texto" name="fi-text-paginasSelecionadas" value="Todas as paginas">
+        <input type="hidden" id="hidden_total_paginas_impressas" name="fi-number-totalPaginasImpressas" value="1">
+        <input type="hidden" id="hidden_folhas_utilizadas" name="fi-number-folhasUtilizadasEstimadas" value="1">
+        <input type="hidden" id="hidden_tamanho_papel" name="fi-text-tamanhoDoPapel" value="A4">
+        <input type="hidden" id="hidden_orientacao" name="fi-text-orientacaoDoCliente" value="">
+        <input type="hidden" id="hidden_redimensionamento" name="fi-text-adicionalRedimensionamento" value="Nao">
+        <input type="hidden" id="hidden_etiquetas" name="fi-text-adicionalEtiquetasSimples" value="Nao">
+        <input type="hidden" id="hidden_guilhotina" name="fi-text-adicionalRecorteGuilhotina" value="Nao">
+        <input type="hidden" id="hidden_clipes" name="fi-text-adicionalOrganizacaoClipes" value="Nao">
+        <input type="hidden" id="hidden_contact" name="fi-text-adicionalPapelContact" value="Nao">
+        <input type="hidden" id="hidden_conferencia" name="fi-text-adicionalConferenciaArquivo" value="Nao">
 
         <div class="alerta-desconsiderar">    
             ⚠️ ATENÇÃO: Pedidos sem pagamento confirmado serão desconsiderados e cancelados automaticamente.    
@@ -1903,17 +1903,17 @@
 
         <div class="form-group">    
             <label for="nome">Seu Nome Completo:</label>    
-            <input type="text" id="nome" name="Nome do Cliente" placeholder="EX: João da Silva" required>    
+            <input type="text" id="nome" name="fi-sender-fullName" placeholder="EX: João da Silva" required>    
         </div>    
 
         <div class="form-group">    
             <label for="telefone">WhatsApp para Contato:</label>    
-            <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 99999-9999" maxlength="15" required>    
+            <input type="tel" id="telefone" name="fi-sender-phone" placeholder="(41) 99999-9999" maxlength="15" required>    
         </div>    
 
         <div class="form-group">
             <label for="modalidade_pedido">📌 Tipo de Pedido:</label>
-            <select id="modalidade_pedido" name="Modalidade do Pedido">
+            <select id="modalidade_pedido" name="fi-select-modalidadePedido">
                 <option value="digital" selected>Impressão / Envio de Arquivo Digital</option>
                 <option value="presencial">Fotocópia Presencial (Trazer documento físico)</option>
                 <option value="folha_branca">Compra de Folha Sulfite Branca (Sem impressão)</option>
@@ -1927,7 +1927,7 @@
             </div>
             <div class="form-group">
                 <label for="horario_presencial">Data e horário aproximado em que pretende trazer o documento:</label>
-                <input type="datetime-local" id="horario_presencial" name="Previsao de Comparecimento Documento Fisico">
+                <input type="datetime-local" id="horario_presencial" name="fi-date-previsaoComparecimento">
                 <span class="field-hint">O horário informado representa uma previsão de comparecimento, não uma confirmação automática de agendamento.</span>
             </div>
         </div>
@@ -1939,7 +1939,7 @@
             </div>
             <div class="form-group">
                 <label for="qtd_folha_branca">Quantidade de folhas em branco:</label>
-                <input type="number" id="qtd_folha_branca" name="Quantidade Folhas Brancas" value="1" min="1">
+                <input type="number" id="qtd_folha_branca" name="fi-number-quantidadeFolhasBrancas" value="1" min="1">
             </div>
         </div>
 
@@ -1959,7 +1959,7 @@
 
             <div id="blocoTipoUnico" class="form-group" style="margin-bottom: 12px;">    
                 <label for="tipo_impressao">🎨 Tipo de Impressão / Xerox:</label>    
-                <select id="tipo_impressao" name="Codigo Opcao Cor">    
+                <select id="tipo_impressao" name="fi-select-codigoOpcaoCor">    
                     <option value="pb">🖤 Preto e Branco (P&B) Simples (R$ 0,50 a R$ 0,35)</option>    
                     <option value="pb_cobertura_alta">⚫ P&B — Cobertura Alta - R$ 1,00/folha</option>    
                     <option value="pouca_cor">🎨 Colorida — Pouca Cor - R$ 1,00/folha</option>    
@@ -1972,10 +1972,10 @@
                 <label>🖨️ Lado da Impressão:</label>    
                 <div class="radio-group">    
                     <label class="radio-label">    
-                        <input type="radio" name="Lado da Impressao" value="Frente" checked> Somente frente (um lado)    
+                        <input type="radio" name="fi-radio-ladoImpressao" value="Frente" checked> Somente frente (um lado)    
                     </label>    
                     <label class="radio-label">    
-                        <input type="radio" name="Lado da Impressao" value="Frente e verso"> Frente e verso (dois lados)    
+                        <input type="radio" name="fi-radio-ladoImpressao" value="Frente e verso"> Frente e verso (dois lados)    
                     </label>    
                 </div>    
                 <span class="field-hint">Acréscimo de 50% sobre o valor de cada lado impresso. Cada lado impresso é contabilizado individualmente, e o papel não é cobrado em dobro.</span>    
@@ -1983,7 +1983,7 @@
 
             <div class="form-group" style="margin-bottom: 12px;" id="grupoQuantidadeCopias">    
                 <label for="quantidade">📄 Quantidade de Cópias:</label>    
-                <input type="number" id="quantidade" name="Quantidade de Copias" value="1" min="1">    
+                <input type="number" id="quantidade" name="fi-number-quantidadeCopias" value="1" min="1">    
                 <div class="example-badge" style="margin-top: 6px;" id="badgeCalculoPaginas">    
                     💡 <strong>Cálculo:</strong> 1 página × 1 cópia = 1 página impressa.
                 </div>    
@@ -1991,7 +1991,7 @@
 
             <div class="form-group" style="margin-bottom: 12px;" id="grupoOrganizacaoCopias">    
                 <label>🔄 Organização das Cópias (para várias cópias):</label>    
-                <select id="organizacao_copias" name="Organizacao das Copias">    
+                <select id="organizacao_copias" name="fi-select-organizacaoCopias">    
                     <option value="Ordem normal (Colacionado)">Ordem normal (Documento 1 completo, depois Documento 2 completo...)</option>    
                     <option value="Agrupar por página">📑 Agrupadas por página (Imprime todas as cópias de cada página antes de passar para a próxima)</option>    
                 </select>    
@@ -1999,11 +1999,11 @@
 
             <div class="form-group" style="margin-bottom: 12px;">    
                 <label for="refile">✂️ Acabamento do Pedido:</label>    
-                <select id="refile" name="Refile de Bordas">    
+                <select id="refile" name="fi-select-refileBordas">    
                     <option value="manter">Sem acabamento (Folhas soltas / Bordas padrão)</option>    
                     <option value="grampeado">📎 Grampeado (no canto superior esquerdo)</option>    
                 </select>    
-                <input type="hidden" id="acabamento_grampo" name="Acabamento Grampo" value="Sem acabamento">
+                <input type="hidden" id="acabamento_grampo" name="fi-text-acabamentoGrampo" value="Sem acabamento">
             </div>    
 
             <div class="form-group" id="grupoEnvioArquivo">    
@@ -2014,7 +2014,7 @@
                     
                 <div id="campoArquivoContainer">    
                     <div class="file-upload-box">
-                        <input type="file" id="arquivo" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">    
+                        <input type="file" id="arquivo" name="fi-file-documento" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">    
                         <div id="filePreview" class="file-preview-card hidden">
                             <div class="file-preview-info">
                                 📎 <span id="fileNameDisplay">trabalho.pdf</span>
@@ -2037,7 +2037,7 @@
                 </div>    
 
                 <div id="campoTextoContainer" class="hidden">    
-                    <textarea id="textoDireto" name="Texto para Impressao" rows="3" placeholder="Cole aqui o texto que deseja imprimir..."></textarea>    
+                    <textarea id="textoDireto" name="fi-text-textoParaImpressao" rows="3" placeholder="Cole aqui o texto que deseja imprimir..."></textarea>    
                 </div>    
             </div>    
         </div>    
@@ -2046,7 +2046,7 @@
             <label>Serviços e Opções Extras:</label>    
 
             <label class="checkbox-card">    
-                <input type="checkbox" id="opt_contact" name="Aplicacao de papel contact" value="Sim">    
+                <input type="checkbox" id="opt_contact" name="fi-checkbox-opcoesExtras" value="Aplicacao de papel contact">    
                 <div style="display:flex; flex-direction:column; gap:4px;">
                     <span>🛡️ <strong>Aplicação de papel contact transparente — R$ 2,00 por folha A4:</strong> Proteção contra sujeira, umidade leve e desgaste.</span>
                     <span class="field-hint" style="color:var(--text-muted); font-weight:normal;">
@@ -2056,27 +2056,27 @@
             </label>
 
             <label class="checkbox-card">    
-                <input type="checkbox" id="opt_guilhotina" name="Recorte com guilhotina" value="Sim (R$ 0,80 por folha)">    
+                <input type="checkbox" id="opt_guilhotina" name="fi-checkbox-opcoesExtras" value="Recorte com guilhotina (R$ 0,80 por folha)">    
                 <span>✂️ <strong>Recorte com guilhotina — R$ 0,80 por folha:</strong> Corte preciso e reto para seus documentos e materiais.</span>    
             </label>
 
             <label class="checkbox-card">    
-                <input type="checkbox" id="opt_clipes" name="Organizacao com clipes" value="Sim">    
+                <input type="checkbox" id="opt_clipes" name="fi-checkbox-opcoesExtras" value="Organizacao com clipes">    
                 <span>📎 <strong>Organização com clipes:</strong> Utilizar clipes para manter as folhas organizadas.</span>    
             </label>
 
             <label class="checkbox-card">    
-                <input type="checkbox" id="opt_etiquetas" name="Impressao de folha com etiquetas simples" value="Sim (A partir de R$ 1,50)">    
+                <input type="checkbox" id="opt_etiquetas" name="fi-checkbox-opcoesExtras" value="Impressao de folha com etiquetas simples (A partir de R$ 1,50)">    
                 <span>🏷️ <strong>Impressão de folha com etiquetas simples — A partir de R$ 1,50:</strong> Imprimimos suas etiquetas em folha A4, conforme o arquivo enviado. Serviço de impressão sem recorte.</span>    
             </label>
 
             <label class="checkbox-card">    
-                <input type="checkbox" id="opt_redimensionamento" name="Redimensionamento do Documento" value="Sim (A partir de R$ 2,00)">    
+                <input type="checkbox" id="opt_redimensionamento" name="fi-checkbox-opcoesExtras" value="Redimensionamento do Documento (A partir de R$ 2,00)">    
                 <span>📐 <strong>Redimensionamento do Documento (Adicional — A partir de R$ 2,00):</strong> Ajuste do conteúdo para outro tamanho de impressão, mantendo a proporção adequada.</span>  
             </label>
 
             <label class="checkbox-card">    
-                <input type="checkbox" id="opt_suporte" name="Suporte Atendimento Direto Site" value="Sim (Gratis)">    
+                <input type="checkbox" id="opt_suporte" name="fi-checkbox-opcoesExtras" value="Suporte Atendimento Direto Site (Gratis)">    
                 <span>💬 <strong>Suporte Direto e Atendimento (Grátis):</strong> Suporte via WhatsApp para tirar dúvidas e acompanhar seu envio.</span>    
             </label>    
         </div>    
@@ -2085,17 +2085,17 @@
             <label>Forma de Pagamento:</label>    
             <div class="radio-group">    
                 <label class="radio-label">    
-                    <input type="radio" name="Forma de Pagamento" value="PIX" checked> PIX    
+                    <input type="radio" name="fi-radio-formaPagamento" value="PIX" checked> PIX    
                 </label>    
                 <label class="radio-label">    
-                    <input type="radio" name="Forma de Pagamento" value="Dinheiro"> Dinheiro (Na Retirada)    
+                    <input type="radio" name="fi-radio-formaPagamento" value="Dinheiro"> Dinheiro (Na Retirada)    
                 </label>    
             </div>    
         </div>    
 
         <div class="form-group">    
             <label for="observacoes">📝 Alguma orientação para a impressão?</label>    
-            <textarea id="observacoes" name="Observacoes" rows="2" placeholder="Ex: Imprimir somente páginas 3 a 8. Não imprimir a capa. Grampear no canto superior esquerdo."></textarea>    
+            <textarea id="observacoes" name="fi-text-observacoes" rows="2" placeholder="Ex: Imprimir somente páginas 3 a 8. Não imprimir a capa. Grampear no canto superior esquerdo."></textarea>    
             <span class="field-hint">Especifique detalhes como intervalo de páginas, observações de troco ou instruções especiais.</span>
         </div>    
 
@@ -2208,8 +2208,6 @@
         <button type="submit" id="btnSubmit" class="btn-primary">Enviar Pedido e Baixar Comprovante PDF 🚀</button>    
     </form>    
 
-    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>    
-
     <div id="modalLoadingPdf" class="modal-loading-pdf">
         <div class="loading-card-content">
             <div class="spinner-animado"></div>
@@ -2309,6 +2307,8 @@
 
 <script>    
     const CHAVE_PIX_TEXTO = "b8bbc0cc-afe0-4544-8f18-b2d462178317";    
+    const FORMINIT_FORM_ID = "SEU_FORM_ID"; // Endpoint: https://forminit.com/f/SEU_FORM_ID
+    const forminit = new Forminit();
 
     let permitirSaida = false;    
     let naAbaPagamento = false;    
@@ -2744,7 +2744,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             let copias = parseInt(inputQtd ? inputQtd.value : 1);
             if (isNaN(copias) || copias < 1) copias = 1;
 
-            const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+            const ladoOpcaoObj = document.querySelector('input[name="fi-radio-ladoImpressao"]:checked');
             const ehFrenteVerso = ladoOpcaoObj && ladoOpcaoObj.value === "Frente e verso";
 
             let totalPaginasImpressas = totalPaginasDoc * copias;
@@ -2788,7 +2788,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             let copias = parseInt(inputQtd ? inputQtd.value : 1);
             if (isNaN(copias) || copias < 1) copias = 1;
 
-            const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+            const ladoOpcaoObj = document.querySelector('input[name="fi-radio-ladoImpressao"]:checked');
             const ehFrenteVerso = ladoOpcaoObj && ladoOpcaoObj.value === "Frente e verso";
 
             let totalPaginasImpressas = totalPaginasDoc * copias;
@@ -2829,7 +2829,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
         let copias = parseInt(inputQtd ? inputQtd.value : 1);
         if (isNaN(copias) || copias < 1) copias = 1;
 
-        const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+        const ladoOpcaoObj = document.querySelector('input[name="fi-radio-ladoImpressao"]:checked');
         const ehFrenteVerso = ladoOpcaoObj && ladoOpcaoObj.value === "Frente e verso";
         let folhasFisicasTotais = 0;
 
@@ -3051,7 +3051,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
         let cCop = parseInt(inputQtd ? inputQtd.value : 1);
         if (isNaN(cCop) || cCop < 1) cCop = 1;
 
-        const ladoOpcao = document.querySelector('input[name="Lado da Impressao"]:checked');
+        const ladoOpcao = document.querySelector('input[name="fi-radio-ladoImpressao"]:checked');
         const strLado = ladoOpcao ? ladoOpcao.value : 'Somente frente';
         
         let numFolhas = 1;
@@ -3205,11 +3205,11 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
     if (optClipes) optClipes.addEventListener("change", calcularValor);
     if (optContact) optContact.addEventListener("change", calcularValor);
 
-    document.querySelectorAll('input[name="Lado da Impressao"]').forEach(r => {
+    document.querySelectorAll('input[name="fi-radio-ladoImpressao"]').forEach(r => {
         r.addEventListener("change", calcularValor);
     });
 
-    document.querySelectorAll('input[name="Forma de Pagamento"]').forEach(r => {
+    document.querySelectorAll('input[name="fi-radio-formaPagamento"]').forEach(r => {
         r.addEventListener("change", calcularValor);
     });
 
@@ -3369,7 +3369,9 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
     const btnNotificarWhats = document.getElementById("btnNotificarWhats");
     const modalLoadingPdf = document.getElementById("modalLoadingPdf");
 
-    formImpressao.addEventListener("submit", function (e) {
+    formImpressao.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
         const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
         const isPresencial = modalidadeVal === "presencial";
         const isFolhaBranca = modalidadeVal === "folha_branca";
@@ -3394,6 +3396,16 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
 
         if (modalLoadingPdf) modalLoadingPdf.classList.add("active");
 
+        const formData = new FormData(e.target);
+        const { error } = await forminit.submit(FORMINIT_FORM_ID, formData);
+
+        if (error) {
+            if (modalLoadingPdf) modalLoadingPdf.classList.remove("active");
+            naAbaPagamento = false;
+            alert(error.message || "Erro ao enviar pedido.");
+            return;
+        }
+
         const protocolo = "WG-" + Math.floor(100000 + Math.random() * 900000);
         const agora = new Date();
         const dataHoraStr = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR");
@@ -3405,7 +3417,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
         if (arq) nomeArquivo = arq.name;
 
         const qtdP = isFolhaBranca ? (qtdFolhaBranca ? qtdFolhaBranca.value : "1") : document.getElementById("qtd_paginas").value;
-        const ladoOpObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+        const ladoOpObj = document.querySelector('input[name="fi-radio-ladoImpressao"]:checked');
         const ladoStr = isFolhaBranca ? "N/A" : (ladoOpObj ? ladoOpObj.value : "Somente frente");
         const qtdC = isFolhaBranca ? "1" : document.getElementById("quantidade").value;
         const pDocNum = parseInt(qtdP) || 1;
@@ -3418,7 +3430,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             totalFolhasFisicas = folhasPorCopia * cCopNum;
         }
         const acab = document.getElementById("refile").value === 'grampeado' ? 'Grampeado' : 'Sem acabamento';
-        const pagForm = document.querySelector('input[name="Forma de Pagamento"]:checked').value;
+        const pagForm = document.querySelector('input[name="fi-radio-formaPagamento"]:checked').value;
         const obsText = document.getElementById("observacoes").value;
         const horarioStr = horarioPresencial ? horarioPresencial.value : "";
 
@@ -3523,8 +3535,6 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             if (telaSucesso) telaSucesso.classList.remove("hidden");
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 1200);
-
-        // Permite o envio nativo do formulário para o FormSubmit sem chamar e.preventDefault()
     });
 
     document.addEventListener("DOMContentLoaded", function() {
