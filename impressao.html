@@ -44,22 +44,22 @@
         --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
     }
 
-    * { 
-        box-sizing: border-box; 
-        margin: 0; 
-        padding: 0; 
-        font-family: 'Plus Jakarta Sans', sans-serif; 
-        transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease; 
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease, opacity 0.25s ease;
     }
-        
+
     html {
         font-size: var(--font-scale);
     }
 
-    body { 
-        background-color: var(--bg-body); 
-        color: var(--text-main); 
-        padding: 32px 16px 80px 16px; 
+    body {
+        background-color: var(--bg-body);
+        color: var(--text-main);
+        padding: 32px 16px 80px 16px;
         line-height: 1.6;
     }
 
@@ -80,9 +80,9 @@
         top: 10px;
     }
 
-    .container { 
-        max-width: 680px; 
-        margin: 0 auto; 
+    .container {
+        max-width: 680px;
+        margin: 0 auto;
         display: flex;
         flex-direction: column;
         gap: 24px;
@@ -708,36 +708,41 @@
         color: var(--text-muted);
     }
 
+    /* MODAL ZOOM CORRIGIDO E SUAVE */
     .modal-fullscreen {
         display: none;
         position: fixed;
         z-index: 9999;
         left: 0;
         top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.92);
-        backdrop-filter: blur(5px);
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(2, 6, 23, 0.92);
+        backdrop-filter: blur(6px);
         overflow: hidden;
         touch-action: none;
+        opacity: 0;
+        transition: opacity 0.25s ease;
     }
 
     .modal-fullscreen.active {
         display: flex;
         align-items: center;
         justify-content: center;
+        opacity: 1;
     }
 
     .btn-fechar-modal {
-        position: absolute;
+        position: fixed;
         top: 20px;
-        right: 25px;
+        right: 24px;
         color: #ffffff;
-        font-size: 32px;
+        font-size: 28px;
         font-weight: bold;
         cursor: pointer;
-        z-index: 10000;
-        background: rgba(255, 255, 255, 0.2);
+        z-index: 10002;
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.25);
         width: 44px;
         height: 44px;
         border-radius: 50%;
@@ -749,8 +754,9 @@
     }
 
     .btn-fechar-modal:hover {
-        background: rgba(255, 255, 255, 0.4);
-        transform: scale(1.1);
+        background: var(--danger);
+        border-color: var(--danger);
+        transform: scale(1.08);
     }
 
     .wrapper-zoom {
@@ -760,14 +766,18 @@
         align-items: center;
         justify-content: center;
         overflow: auto;
-        padding: 20px;
+        padding: 24px;
     }
 
     .img-zoomable {
-        max-width: 90vw;
-        max-height: 90vh;
+        max-width: min(92vw, 1100px);
+        max-height: 86vh;
+        width: auto;
+        height: auto;
         object-fit: contain;
-        transition: transform 0.1s ease-out;
+        border-radius: 10px;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         cursor: zoom-in;
         transform-origin: center center;
         image-rendering: -webkit-optimize-contrast;
@@ -775,6 +785,8 @@
 
     .img-zoomable.zoomed {
         cursor: zoom-out;
+        max-width: none;
+        max-height: none;
     }
 
     .step-card {
@@ -788,11 +800,11 @@
         box-shadow: var(--shadow);
     }
 
-    .step-card h2 { 
-        font-size: 20px; 
+    .step-card h2 {
+        font-size: 20px;
         font-weight: 700;
-        color: var(--text-main); 
-        border-bottom: 1px solid var(--border-color); 
+        color: var(--text-main);
+        border-bottom: 1px solid var(--border-color);
         padding-bottom: 12px;
     }
 
@@ -845,11 +857,80 @@
         font-size: 15px;
     }
 
-    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { 
-        border-color: var(--primary); 
-        outline: 2px solid var(--primary); 
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+        border-color: var(--primary);
+        outline: 2px solid var(--primary);
         outline-offset: 1px;
         box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    /* CONTATO SALVO LOCALMENTE */
+    .contato-storage-box {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 4px;
+    }
+
+    .contato-storage-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .contato-storage-checkbox {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+        cursor: pointer;
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .contato-storage-checkbox input[type="checkbox"] {
+        margin-top: 2px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .btn-apagar-dados-salvos {
+        background: transparent;
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .btn-apagar-dados-salvos:hover {
+        background: var(--danger);
+        color: #ffffff;
+    }
+
+    .contato-status-nota {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.4;
+    }
+
+    .contato-status-salvo {
+        color: var(--green);
+        font-weight: 700;
     }
 
     .checkbox-card {
@@ -967,9 +1048,9 @@
     .price-box {
         background: var(--bg-input);
         border: 1px solid var(--border-color);
-        padding: 20px; 
+        padding: 20px;
         border-radius: 14px;
-        display: flex; 
+        display: flex;
         flex-direction: column;
         gap: 12px;
         font-size: 14px;
@@ -1023,10 +1104,10 @@
         color: var(--text-main);
     }
 
-    .price-row-total strong { 
-        color: var(--green); 
-        font-size: 24px; 
-        font-weight: 800; 
+    .price-row-total strong {
+        color: var(--green);
+        font-size: 24px;
+        font-weight: 800;
     }
 
     .btn-primary {
@@ -1038,7 +1119,158 @@
         display: flex; justify-content: center; align-items: center; gap: 8px;
         box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
     }
-    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-2px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+        background: var(--bg-input);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        padding: 14px 18px;
+        font-size: 15px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-secondary:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    /* MODAL DE REVISÃO E CONFIRMAÇÃO DO PEDIDO */
+    .modal-revisao-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 99997;
+        background-color: rgba(15, 23, 42, 0.78);
+        backdrop-filter: blur(6px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow-y: auto;
+    }
+    .modal-revisao-overlay.active {
+        display: flex;
+    }
+    .modal-revisao-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 22px;
+        padding: 28px;
+        max-width: 600px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        animation: fadeIn 0.3s ease;
+    }
+    .revisao-topo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 12px;
+    }
+    .revisao-topo h3 {
+        font-size: 20px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+    .revisao-lista {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 13px;
+    }
+    .revisao-linha {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed var(--border-color);
+    }
+    .revisao-linha:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .revisao-rotulo {
+        color: var(--text-muted);
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    .revisao-valor {
+        color: var(--text-main);
+        font-weight: 700;
+        text-align: right;
+        word-break: break-word;
+    }
+    .revisao-financeiro {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 13px;
+    }
+    .revisao-total-destaque {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid var(--border-color);
+        padding-top: 10px;
+        font-size: 16px;
+        font-weight: 800;
+    }
+    .revisao-total-destaque strong {
+        color: var(--green);
+        font-size: 22px;
+    }
+    .revisao-confirm-box {
+        background: var(--accent-light);
+        border: 1px solid var(--primary);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-main);
+        cursor: pointer;
+    }
+    .revisao-confirm-box input[type="checkbox"] {
+        margin-top: 2px;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--primary);
+        flex-shrink: 0;
+    }
+    .revisao-acoes {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 12px;
+    }
+    @media (max-width: 520px) {
+        .revisao-acoes {
+            grid-template-columns: 1fr;
+        }
+    }
 
     .btn-whatsapp {
         background: #25D366;
@@ -1233,10 +1465,11 @@
         top: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(15, 23, 42, 0.75);
+        background-color: rgba(15, 23, 42, 0.78);
         backdrop-filter: blur(6px);
         align-items: center;
         justify-content: center;
+        padding: 16px;
     }
     .modal-loading-pdf.active {
         display: flex;
@@ -1246,13 +1479,13 @@
         border: 1px solid var(--border-color);
         border-radius: 20px;
         padding: 32px;
-        max-width: 400px;
-        width: 90%;
+        max-width: 420px;
+        width: 100%;
         text-align: center;
-        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.35);
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 14px;
         animation: fadeIn 0.3s ease;
     }
     .spinner-animado {
@@ -1264,6 +1497,37 @@
         margin: 0 auto;
         animation: spin 0.8s linear infinite;
     }
+    .progress-bar-track {
+        width: 100%;
+        height: 8px;
+        background: var(--bg-input);
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+    }
+    .progress-bar-fill {
+        height: 100%;
+        width: 20%;
+        background: linear-gradient(90deg, var(--primary), var(--green));
+        border-radius: 999px;
+        transition: width 0.35s ease;
+    }
+    .erro-envio-box {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid var(--danger);
+        color: var(--text-main);
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: left;
+    }
+    .erro-envio-box strong {
+        color: var(--danger);
+        display: block;
+        margin-bottom: 4px;
+    }
+
     @keyframes spin {
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
@@ -1338,6 +1602,7 @@
         margin-bottom: 4px;
     }
 
+    /* WELLY CHAT & AVATAR */
     .welly-launcher {
         position: fixed;
         bottom: 20px;
@@ -1346,7 +1611,7 @@
         color: white;
         border: none;
         border-radius: 50px;
-        padding: 12px 18px;
+        padding: 8px 16px 8px 8px;
         font-weight: 700;
         font-size: 14px;
         box-shadow: 0 10px 20px rgba(0,0,0,0.2);
@@ -1358,13 +1623,31 @@
     }
     .welly-launcher:hover { transform: scale(1.05); background: var(--primary-hover); }
 
+    .welly-avatar-img {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: block;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    .welly-avatar-header {
+        width: 38px;
+        height: 38px;
+    }
+    .welly-avatar-msg {
+        width: 30px;
+        height: 30px;
+        margin-top: 2px;
+    }
+
     .welly-chat-window {
         position: fixed;
         bottom: 80px;
         left: 20px;
-        width: 360px;
+        width: 375px;
         max-width: calc(100vw - 40px);
-        height: 500px;
+        height: 520px;
         max-height: calc(100vh - 120px);
         background: var(--bg-card);
         border: 1px solid var(--border-color);
@@ -1387,7 +1670,7 @@
     .welly-chat-header {
         background: var(--primary);
         color: white;
-        padding: 14px 16px;
+        padding: 12px 16px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1396,16 +1679,30 @@
     .welly-header-info {
         display: flex;
         align-items: center;
-        gap: 8px;
-        font-size: 15px;
+        gap: 10px;
+        font-size: 14px;
+    }
+    .welly-header-titulos {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.2;
+    }
+    .welly-header-sub {
+        font-size: 11px;
+        opacity: 0.9;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 2px;
     }
     .welly-status-dot {
-        width: 10px;
-        height: 10px;
+        width: 8px;
+        height: 8px;
         background: #10b981;
         border-radius: 50%;
         display: inline-block;
-        border: 2px solid white;
+        border: 1.5px solid white;
     }
     .welly-header-actions {
         display: flex;
@@ -1435,8 +1732,20 @@
         gap: 12px;
         background: var(--bg-body);
     }
+    .welly-message-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        width: 100%;
+    }
+    .welly-message-row.bot {
+        justify-content: flex-start;
+    }
+    .welly-message-row.user {
+        justify-content: flex-end;
+    }
     .welly-message {
-        max-width: 85%;
+        max-width: 82%;
         padding: 10px 14px;
         border-radius: 14px;
         font-size: 13px;
@@ -1447,15 +1756,40 @@
         background: var(--bg-card);
         color: var(--text-main);
         border: 1px solid var(--border-color);
-        align-self: flex-start;
         border-bottom-left-radius: 4px;
     }
     .welly-message.user {
         background: var(--primary);
         color: white;
-        align-self: flex-end;
         border-bottom-right-radius: 4px;
     }
+
+    /* EFEITO DE DIGITAÇÃO (TRÊS PONTINHOS) */
+    .welly-typing-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 4px;
+    }
+    .welly-typing-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--primary);
+        opacity: 0.4;
+        animation: wellyDotPulse 1.2s infinite ease-in-out;
+    }
+    .welly-typing-dots span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    .welly-typing-dots span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+    @keyframes wellyDotPulse {
+        0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+        40% { transform: translateY(-4px); opacity: 1; }
+    }
+
     .welly-chat-footer {
         padding: 12px;
         background: var(--bg-card);
@@ -1536,9 +1870,9 @@
         .welly-chat-window { bottom: 0; left: 0; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
     }
 </style>
-</head>    
-<body>    
-<a href="#formImpressao" class="skip-link">Pular para o Formulário de Pedido</a>    
+</head>
+<body>
+<a href="#formImpressao" class="skip-link">Pular para o Formulário de Pedido</a>
 
     <div class="container">
         <header role="banner">
@@ -1553,9 +1887,9 @@
                     </button>
                 </div>
             </div>
-        <h1>WelGrafx</h1>    
-        <p>Impressões, Xerox, Currículos e Serviços Rápidos</p>    
-    </header>    
+        <h1>WelGrafx</h1>
+        <p>Impressões, Xerox, Currículos e Serviços Rápidos</p>
+    </header>
 
     <div class="vitrine-cobertura">
         <h3>🎨 Como funciona a classificação da impressão?</h3>
@@ -1564,7 +1898,7 @@
             <strong>⚠️ IMPORTANTE:</strong>
             <span>A categoria escolhida pelo cliente será conferida antes da impressão. Se o arquivo possuir cobertura de tinta superior à categoria selecionada, o pedido será ajustado para a categoria correta e poderá haver cobrança da diferença de valor.</span>
         </div>
-        
+
         <div class="guia-cobertura-card-expansivel" id="guiaCoberturaCard">
             <button type="button" class="guia-cobertura-toggle-btn" onclick="toggleGuiaCobertura()" aria-expanded="false" aria-controls="guiaCoberturaConteudo">
                 <div class="guia-cobertura-header-info">
@@ -1874,13 +2208,13 @@
         <p>Exemplo: <i>P&B R$ 0,50 → Frente e Verso = R$ 0,75</i></p></div>
     </div>
 
-    <form id="formImpressao" class="step-card" action="https://formsubmit.co/ws8530135@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe">    
+    <form id="formImpressao" class="step-card" action="https://formsubmit.co/ws8530135@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe" novalidate>
 
-        <input type="hidden" name="_captcha" value="false">    
-        <input type="hidden" name="_template" value="table">    
-        <input type="hidden" id="hidden_servico_nome" name="Servico Selecionado" value="Impressao / Xerox A4">    
-        <input type="hidden" id="hidden_tipo_texto" name="Opcao de Impressao Detalhada" value="">    
-        <input type="hidden" id="hidden_total" name="Valor Total Estimado" value="">    
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" id="hidden_servico_nome" name="Servico Selecionado" value="Impressao / Xerox A4">
+        <input type="hidden" id="hidden_tipo_texto" name="Opcao de Impressao Detalhada" value="">
+        <input type="hidden" id="hidden_total" name="Valor Total Estimado" value="">
 
         <input type="hidden" id="hidden_qtd_paginas" name="Qtd Paginas Documento" value="1">
         <input type="hidden" id="hidden_paginas_selecionadas_texto" name="Paginas Selecionadas" value="Todas as paginas">
@@ -1895,21 +2229,36 @@
         <input type="hidden" id="hidden_contact" name="Servico adicional: Aplicacao de papel contact" value="Nao">
         <input type="hidden" id="hidden_conferencia" name="Servico adicional: Conferencia do Arquivo" value="Nao">
 
-        <div class="alerta-desconsiderar">    
-            ⚠️ ATENÇÃO: Pedidos sem pagamento confirmado serão desconsiderados e cancelados automaticamente.    
-        </div>    
+        <div class="alerta-desconsiderar">
+            ⚠️ ATENÇÃO: Pedidos sem pagamento confirmado serão desconsiderados e cancelados automaticamente.
+        </div>
 
-        <h2>Monte seu Pedido</h2>    
+        <h2>Monte seu Pedido</h2>
 
-        <div class="form-group">    
-            <label for="nome">Seu Nome Completo:</label>    
-            <input type="text" id="nome" name="Nome do Cliente" placeholder="EX: João da Silva" required>    
-        </div>    
+        <div class="form-group">
+            <label for="nome">Seu Nome Completo:</label>
+            <input type="text" id="nome" name="Nome do Cliente" placeholder="EX: João da Silva" required>
+        </div>
 
-        <div class="form-group">    
-            <label for="telefone">WhatsApp para Contato:</label>    
-            <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 99999-9999" maxlength="15" required>    
-        </div>    
+        <div class="form-group">
+            <label for="telefone">WhatsApp para Contato:</label>
+            <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 99999-9999" maxlength="15" required>
+        </div>
+
+        <div class="contato-storage-box" id="boxContatoStorage">
+            <div class="contato-storage-top">
+                <label class="contato-storage-checkbox" for="chkSalvarContato">
+                    <input type="checkbox" id="chkSalvarContato">
+                    <span>Salvar meus dados neste dispositivo para próximos pedidos</span>
+                </label>
+                <button type="button" class="btn-apagar-dados-salvos hidden" id="btnApagarDadosSalvos" onclick="apagarDadosContatoSalvos()">
+                    🗑️ Apagar dados salvos
+                </button>
+            </div>
+            <div class="contato-status-nota" id="statusContatoSalvo">
+                Salva apenas seu nome e telefone/WhatsApp localmente neste navegador (sem arquivos, pagamentos ou histórico de pedidos).
+            </div>
+        </div>
 
         <div class="form-group">
             <label for="modalidade_pedido">📌 Tipo de Pedido:</label>
@@ -1943,78 +2292,78 @@
             </div>
         </div>
 
-        <div id="blocoA4">    
-            <div class="form-group" style="margin-bottom: 12px;">    
-                <label for="tamanho_papel">📄 Tamanho do Papel:</label>    
-                <select id="tamanho_papel" disabled style="opacity: 0.8; cursor: not-allowed;">    
-                    <option value="A4" selected>A4 (Padrão - 21cm x 29,7cm)</option>    
-                </select>    
+        <div id="blocoA4">
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label for="tamanho_papel">📄 Tamanho do Papel:</label>
+                <select id="tamanho_papel" disabled style="opacity: 0.8; cursor: not-allowed;">
+                    <option value="A4" selected>A4 (Padrão - 21cm x 29,7cm)</option>
+                </select>
             </div>
 
-            <div class="form-group" style="margin-bottom: 12px;" id="grupoQtdPaginas">    
-                <label for="qtd_paginas" id="labelQtdPaginas">📄 Quantidade total de páginas do documento:</label>    
-                <input type="number" id="qtd_paginas" value="1" min="1">    
+            <div class="form-group" style="margin-bottom: 12px;" id="grupoQtdPaginas">
+                <label for="qtd_paginas" id="labelQtdPaginas">📄 Quantidade total de páginas do documento:</label>
+                <input type="number" id="qtd_paginas" value="1" min="1">
                 <span class="field-hint" id="hintQtdPaginas">Informe quantas páginas tem o seu arquivo ou documento original.</span>
             </div>
 
-            <div id="blocoTipoUnico" class="form-group" style="margin-bottom: 12px;">    
-                <label for="tipo_impressao">🎨 Tipo de Impressão / Xerox:</label>    
-                <select id="tipo_impressao" name="Codigo Opcao Cor">    
-                    <option value="pb">🖤 Preto e Branco (P&B) Simples (R$ 0,50 a R$ 0,35)</option>    
-                    <option value="pb_cobertura_alta">⚫ P&B — Cobertura Alta - R$ 1,00/folha</option>    
-                    <option value="pouca_cor">🎨 Colorida — Pouca Cor - R$ 1,00/folha</option>    
-                    <option value="media_cor">🌈 Colorida — Média Cor - R$ 1,35 / R$ 1,20</option>    
-                    <option value="cobertura_total">🖼️ Colorida — Alta Cobertura - R$ 2,00/folha</option>    
-                </select>    
-            </div>    
+            <div id="blocoTipoUnico" class="form-group" style="margin-bottom: 12px;">
+                <label for="tipo_impressao">🎨 Tipo de Impressão / Xerox:</label>
+                <select id="tipo_impressao" name="Codigo Opcao Cor">
+                    <option value="pb">🖤 Preto e Branco (P&B) Simples (R$ 0,50 a R$ 0,35)</option>
+                    <option value="pb_cobertura_alta">⚫ P&B — Cobertura Alta - R$ 1,00/folha</option>
+                    <option value="pouca_cor">🎨 Colorida — Pouca Cor - R$ 1,00/folha</option>
+                    <option value="media_cor">🌈 Colorida — Média Cor - R$ 1,35 / R$ 1,20</option>
+                    <option value="cobertura_total">🖼️ Colorida — Alta Cobertura - R$ 2,00/folha</option>
+                </select>
+            </div>
 
-            <div class="form-group" style="margin-bottom: 12px;">    
-                <label>🖨️ Lado da Impressão:</label>    
-                <div class="radio-group">    
-                    <label class="radio-label">    
-                        <input type="radio" name="Lado da Impressao" value="Frente" checked> Somente frente (um lado)    
-                    </label>    
-                    <label class="radio-label">    
-                        <input type="radio" name="Lado da Impressao" value="Frente e verso"> Frente e verso (dois lados)    
-                    </label>    
-                </div>    
-                <span class="field-hint">Acréscimo de 50% sobre o valor de cada lado impresso. Cada lado impresso é contabilizado individualmente, e o papel não é cobrado em dobro.</span>    
-            </div>    
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label>🖨️ Lado da Impressão:</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="Lado da Impressao" value="Frente" checked> Somente frente (um lado)
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="Lado da Impressao" value="Frente e verso"> Frente e verso (dois lados)
+                    </label>
+                </div>
+                <span class="field-hint">Acréscimo de 50% sobre o valor de cada lado impresso. Cada lado impresso é contabilizado individualmente, e o papel não é cobrado em dobro.</span>
+            </div>
 
-            <div class="form-group" style="margin-bottom: 12px;" id="grupoQuantidadeCopias">    
-                <label for="quantidade">📄 Quantidade de Cópias:</label>    
-                <input type="number" id="quantidade" name="Quantidade de Copias" value="1" min="1">    
-                <div class="example-badge" style="margin-top: 6px;" id="badgeCalculoPaginas">    
+            <div class="form-group" style="margin-bottom: 12px;" id="grupoQuantidadeCopias">
+                <label for="quantidade">📄 Quantidade de Cópias:</label>
+                <input type="number" id="quantidade" name="Quantidade de Copias" value="1" min="1">
+                <div class="example-badge" style="margin-top: 6px;" id="badgeCalculoPaginas">
                     💡 <strong>Cálculo:</strong> 1 página × 1 cópia = 1 página impressa.
-                </div>    
-            </div>    
+                </div>
+            </div>
 
-            <div class="form-group" style="margin-bottom: 12px;" id="grupoOrganizacaoCopias">    
-                <label>🔄 Organização das Cópias (para várias cópias):</label>    
-                <select id="organizacao_copias" name="Organizacao das Copias">    
-                    <option value="Ordem normal (Colacionado)">Ordem normal (Documento 1 completo, depois Documento 2 completo...)</option>    
-                    <option value="Agrupar por página">📑 Agrupadas por página (Imprime todas as cópias de cada página antes de passar para a próxima)</option>    
-                </select>    
-            </div>    
+            <div class="form-group" style="margin-bottom: 12px;" id="grupoOrganizacaoCopias">
+                <label>🔄 Organização das Cópias (para várias cópias):</label>
+                <select id="organizacao_copias" name="Organizacao das Copias">
+                    <option value="Ordem normal (Colacionado)">Ordem normal (Documento 1 completo, depois Documento 2 completo...)</option>
+                    <option value="Agrupar por página">📑 Agrupadas por página (Imprime todas as cópias de cada página antes de passar para a próxima)</option>
+                </select>
+            </div>
 
-            <div class="form-group" style="margin-bottom: 12px;">    
-                <label for="refile">✂️ Acabamento do Pedido:</label>    
-                <select id="refile" name="Refile de Bordas">    
-                    <option value="manter">Sem acabamento (Folhas soltas / Bordas padrão)</option>    
-                    <option value="grampeado">📎 Grampeado (no canto superior esquerdo)</option>    
-                </select>    
+            <div class="form-group" style="margin-bottom: 12px;">
+                <label for="refile">✂️ Acabamento do Pedido:</label>
+                <select id="refile" name="Refile de Bordas">
+                    <option value="manter">Sem acabamento (Folhas soltas / Bordas padrão)</option>
+                    <option value="grampeado">📎 Grampeado (no canto superior esquerdo)</option>
+                </select>
                 <input type="hidden" id="acabamento_grampo" name="Acabamento Grampo" value="Sem acabamento">
-            </div>    
+            </div>
 
-            <div class="form-group" id="grupoEnvioArquivo">    
-                <div style="display:flex; justify-content:space-between; align-items:center;">    
-                    <label for="arquivo">📎 Anexar Documento(s) – Máx. 10.00MB:</label>    
-                    <button type="button" class="btn-toggle-modo" id="btnToggleModo">✏️ Prefiro colar um texto</button>    
-                </div>    
-                    
-                <div id="campoArquivoContainer">    
+            <div class="form-group" id="grupoEnvioArquivo">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <label for="arquivo">📎 Anexar Documento(s) – Máx. 10.00MB:</label>
+                    <button type="button" class="btn-toggle-modo" id="btnToggleModo">✏️ Prefiro colar um texto</button>
+                </div>
+
+                <div id="campoArquivoContainer">
                     <div class="file-upload-box">
-                        <input type="file" id="arquivo" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">    
+                        <input type="file" id="arquivo" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
                         <div id="filePreview" class="file-preview-card hidden">
                             <div class="file-preview-info">
                                 📎 <span id="fileNameDisplay">trabalho.pdf</span>
@@ -2033,20 +2382,20 @@
                             📄 Converter meu arquivo para PDF
                         </a>
                     </div>
-                    <div id="fileDetails" class="file-info hidden"></div>    
-                </div>    
+                    <div id="fileDetails" class="file-info hidden"></div>
+                </div>
 
-                <div id="campoTextoContainer" class="hidden">    
-                    <textarea id="textoDireto" name="Texto para Impressao" rows="3" placeholder="Cole aqui o texto que deseja imprimir..."></textarea>    
-                </div>    
-            </div>    
-        </div>    
+                <div id="campoTextoContainer" class="hidden">
+                    <textarea id="textoDireto" name="Texto para Impressao" rows="3" placeholder="Cole aqui o texto que deseja imprimir..."></textarea>
+                </div>
+            </div>
+        </div>
 
-        <div class="form-group">    
-            <label>Serviços e Opções Extras:</label>    
+        <div class="form-group">
+            <label>Serviços e Opções Extras:</label>
 
-            <label class="checkbox-card">    
-                <input type="checkbox" id="opt_contact" name="Aplicacao de papel contact" value="Sim">    
+            <label class="checkbox-card">
+                <input type="checkbox" id="opt_contact" name="Aplicacao de papel contact" value="Sim">
                 <div style="display:flex; flex-direction:column; gap:4px;">
                     <span>🛡️ <strong>Aplicação de papel contact transparente — R$ 2,00 por folha A4:</strong> Proteção contra sujeira, umidade leve e desgaste.</span>
                     <span class="field-hint" style="color:var(--text-muted); font-weight:normal;">
@@ -2055,49 +2404,49 @@
                 </div>
             </label>
 
-            <label class="checkbox-card">    
-                <input type="checkbox" id="opt_guilhotina" name="Recorte com guilhotina" value="Sim (R$ 0,80 por folha)">    
-                <span>✂️ <strong>Recorte com guilhotina — R$ 0,80 por folha:</strong> Corte preciso e reto para seus documentos e materiais.</span>    
+            <label class="checkbox-card">
+                <input type="checkbox" id="opt_guilhotina" name="Recorte com guilhotina" value="Sim (R$ 0,80 por folha)">
+                <span>✂️ <strong>Recorte com guilhotina — R$ 0,80 por folha:</strong> Corte preciso e reto para seus documentos e materiais.</span>
             </label>
 
-            <label class="checkbox-card">    
-                <input type="checkbox" id="opt_clipes" name="Organizacao com clipes" value="Sim">    
-                <span>📎 <strong>Organização com clipes:</strong> Utilizar clipes para manter as folhas organizadas.</span>    
+            <label class="checkbox-card">
+                <input type="checkbox" id="opt_clipes" name="Organizacao com clipes" value="Sim">
+                <span>📎 <strong>Organização com clipes:</strong> Utilizar clipes para manter as folhas organizadas.</span>
             </label>
 
-            <label class="checkbox-card">    
-                <input type="checkbox" id="opt_etiquetas" name="Impressao de folha com etiquetas simples" value="Sim (A partir de R$ 1,50)">    
-                <span>🏷️ <strong>Impressão de folha com etiquetas simples — A partir de R$ 1,50:</strong> Imprimimos suas etiquetas em folha A4, conforme o arquivo enviado. Serviço de impressão sem recorte.</span>    
+            <label class="checkbox-card">
+                <input type="checkbox" id="opt_etiquetas" name="Impressao de folha com etiquetas simples" value="Sim (A partir de R$ 1,50)">
+                <span>🏷️ <strong>Impressão de folha com etiquetas simples — A partir de R$ 1,50:</strong> Imprimimos suas etiquetas em folha A4, conforme o arquivo enviado. Serviço de impressão sem recorte.</span>
             </label>
 
-            <label class="checkbox-card">    
-                <input type="checkbox" id="opt_redimensionamento" name="Redimensionamento do Documento" value="Sim (A partir de R$ 2,00)">    
-                <span>📐 <strong>Redimensionamento do Documento (Adicional — A partir de R$ 2,00):</strong> Ajuste do conteúdo para outro tamanho de impressão, mantendo a proporção adequada.</span>  
+            <label class="checkbox-card">
+                <input type="checkbox" id="opt_redimensionamento" name="Redimensionamento do Documento" value="Sim (A partir de R$ 2,00)">
+                <span>📐 <strong>Redimensionamento do Documento (Adicional — A partir de R$ 2,00):</strong> Ajuste do conteúdo para outro tamanho de impressão, mantendo a proporção adequada.</span>
             </label>
 
-            <label class="checkbox-card">    
-                <input type="checkbox" id="opt_suporte" name="Suporte Atendimento Direto Site" value="Sim (Gratis)">    
-                <span>💬 <strong>Suporte Direto e Atendimento (Grátis):</strong> Suporte via WhatsApp para tirar dúvidas e acompanhar seu envio.</span>    
-            </label>    
-        </div>    
+            <label class="checkbox-card">
+                <input type="checkbox" id="opt_suporte" name="Suporte Atendimento Direto Site" value="Sim (Gratis)">
+                <span>💬 <strong>Suporte Direto e Atendimento (Grátis):</strong> Suporte via WhatsApp para tirar dúvidas e acompanhar seu envio.</span>
+            </label>
+        </div>
 
-        <div class="form-group">    
-            <label>Forma de Pagamento:</label>    
-            <div class="radio-group">    
-                <label class="radio-label">    
-                    <input type="radio" name="Forma de Pagamento" value="PIX" checked> PIX    
-                </label>    
-                <label class="radio-label">    
-                    <input type="radio" name="Forma de Pagamento" value="Dinheiro"> Dinheiro (Na Retirada)    
-                </label>    
-            </div>    
-        </div>    
+        <div class="form-group">
+            <label>Forma de Pagamento:</label>
+            <div class="radio-group">
+                <label class="radio-label">
+                    <input type="radio" name="Forma de Pagamento" value="PIX" checked> PIX
+                </label>
+                <label class="radio-label">
+                    <input type="radio" name="Forma de Pagamento" value="Dinheiro"> Dinheiro (Na Retirada)
+                </label>
+            </div>
+        </div>
 
-        <div class="form-group">    
-            <label for="observacoes">📝 Alguma orientação para a impressão?</label>    
-            <textarea id="observacoes" name="Observacoes" rows="2" placeholder="Ex: Imprimir somente páginas 3 a 8. Não imprimir a capa. Grampear no canto superior esquerdo."></textarea>    
+        <div class="form-group">
+            <label for="observacoes">📝 Alguma orientação para a impressão?</label>
+            <textarea id="observacoes" name="Observacoes" rows="2" placeholder="Ex: Imprimir somente páginas 3 a 8. Não imprimir a capa. Grampear no canto superior esquerdo."></textarea>
             <span class="field-hint">Especifique detalhes como intervalo de páginas, observações de troco ou instruções especiais.</span>
-        </div>    
+        </div>
 
         <div class="summary-box">
             <h3>📋 RESUMO DO PEDIDO</h3>
@@ -2145,53 +2494,53 @@
             </div>
         </div>
 
-        <div class="price-box">    
+        <div class="price-box">
             <div class="price-table-header">Resumo de Valores</div>
-            
-            <div class="price-item-row" id="rowItemPrincipal">    
-                <span id="itemPrincipalNome">Impressão P&B simples</span>    
-                <span id="itemPrincipalValor">R$ 0,50</span>    
-            </div>    
 
-            <div class="price-item-row" id="rowAdicional1" style="display: none;">    
-                <span id="adicional1Nome">Serviço adicional selecionado</span>    
-                <span id="adicional1Valor">R$ 0,00</span>    
+            <div class="price-item-row" id="rowItemPrincipal">
+                <span id="itemPrincipalNome">Impressão P&B simples</span>
+                <span id="itemPrincipalValor">R$ 0,50</span>
             </div>
 
-            <div class="price-item-row" id="rowAdicional2" style="display: none;">    
-                <span id="adicional2Nome">Outro item selecionado</span>    
-                <span id="adicional2Valor">R$ 0,00</span>    
+            <div class="price-item-row" id="rowAdicional1" style="display: none;">
+                <span id="adicional1Nome">Serviço adicional selecionado</span>
+                <span id="adicional1Valor">R$ 0,00</span>
             </div>
 
-            <div class="price-item-row" id="rowAdicional3" style="display: none;">    
-                <span id="adicional3Nome">Outro item selecionado</span>    
-                <span id="adicional3Valor">R$ 0,00</span>    
+            <div class="price-item-row" id="rowAdicional2" style="display: none;">
+                <span id="adicional2Nome">Outro item selecionado</span>
+                <span id="adicional2Valor">R$ 0,00</span>
             </div>
 
-            <div class="price-item-row" id="rowAdicional4" style="display: none;">    
-                <span id="adicional4Nome">Outro item selecionado</span>    
-                <span id="adicional4Valor">R$ 0,00</span>    
+            <div class="price-item-row" id="rowAdicional3" style="display: none;">
+                <span id="adicional3Nome">Outro item selecionado</span>
+                <span id="adicional3Valor">R$ 0,00</span>
             </div>
 
-            <div class="price-discount-row" id="rowDesconto" style="display: none;">    
-                <span id="descontoNome">Desconto aplicado</span>    
-                <span id="descontoValor">- R$ 0,00</span>    
+            <div class="price-item-row" id="rowAdicional4" style="display: none;">
+                <span id="adicional4Nome">Outro item selecionado</span>
+                <span id="adicional4Valor">R$ 0,00</span>
             </div>
 
-            <div class="price-item-row" style="border-top: 1px solid var(--border-color); padding-top: 8px;">    
-                <span style="font-weight: 700; color: var(--text-muted);">Subtotal:</span>    
-                <span id="subtotalExibicao" style="font-weight: 700; color: var(--text-main);">R$ 0,50</span>    
+            <div class="price-discount-row" id="rowDesconto" style="display: none;">
+                <span id="descontoNome">Desconto aplicado</span>
+                <span id="descontoValor">- R$ 0,00</span>
             </div>
 
-            <div class="price-row-total">    
-                <span>Total Final:</span>    
-                <strong id="valorTotalExibicao">R$ 0,50</strong>    
-            </div>    
+            <div class="price-item-row" style="border-top: 1px solid var(--border-color); padding-top: 8px;">
+                <span style="font-weight: 700; color: var(--text-muted);">Subtotal:</span>
+                <span id="subtotalExibicao" style="font-weight: 700; color: var(--text-main);">R$ 0,50</span>
+            </div>
+
+            <div class="price-row-total">
+                <span>Total Final:</span>
+                <strong id="valorTotalExibicao">R$ 0,50</strong>
+            </div>
 
             <span class="field-hint" style="margin-top: 2px; font-size: 11px; text-align: center;" id="avisoEstimativaPreco">
                 📌 O valor apresentado reflete exatamente o cálculo das páginas sem cobrança mínima artificial.
             </span>
-        </div>    
+        </div>
 
         <div class="checklist-box">
             <h4>Antes de enviar, confira:</h4>
@@ -2205,24 +2554,75 @@
             </div>
         </div>
 
-        <button type="submit" id="btnSubmit" class="btn-primary">Enviar Pedido e Baixar Comprovante PDF 🚀</button>    
-    </form>    
+        <button type="submit" id="btnSubmit" class="btn-primary">Enviar Pedido e Baixar Comprovante PDF 🚀</button>
+    </form>
 
-    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>    
+    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
 
-    <div id="modalLoadingPdf" class="modal-loading-pdf">
-        <div class="loading-card-content">
-            <div class="spinner-animado"></div>
-            <h3 style="font-size: 18px; color: var(--text-main);">📄 Preparando seu comprovante!</h3>
-            <p style="font-size: 14px; color: var(--text-muted); line-height: 1.5;">
-                "Estamos organizando os detalhes do seu pedido para deixar tudo prontinho para você."
-            </p>
+    <!-- MODAL DE REVISÃO E CONFIRMAÇÃO ANTES DO ENVIO -->
+    <div id="modalRevisaoPedido" class="modal-revisao-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloRevisaoPedido">
+        <div class="modal-revisao-card" onclick="event.stopPropagation()">
+            <div class="revisao-topo">
+                <h3 id="tituloRevisaoPedido">🔎 Revisar e Confirmar Pedido</h3>
+                <button type="button" class="popup-close-btn" style="position: static;" onclick="fecharModalRevisao()" aria-label="Fechar revisão">&times;</button>
+            </div>
+            <p class="field-hint">Confira atentamente os dados abaixo antes de enviar sua solicitação ao WelGrafx.</p>
+
+            <div class="revisao-lista" id="revisaoListaDados"></div>
+
+            <div class="revisao-financeiro" id="revisaoResumoFinanceiro"></div>
+
+            <label class="revisao-confirm-box" for="chkConfirmarRevisao">
+                <input type="checkbox" id="chkConfirmarRevisao">
+                <span>Conferi as informações e confirmo que estão corretas.</span>
+            </label>
+
+            <div id="revisaoErroMsg" class="erro-envio-box hidden"></div>
+
+            <div class="revisao-acoes">
+                <button type="button" class="btn-secondary" id="btnVoltarCorrigir" onclick="fecharModalRevisao()">
+                    ← Voltar e corrigir
+                </button>
+                <button type="button" class="btn-primary" id="btnConfirmarEnviarPedido" onclick="confirmarEEnviarPedido()">
+                    Confirmar e enviar pedido ✓
+                </button>
+            </div>
         </div>
     </div>
 
-    <div id="modalZoomGuia" class="modal-fullscreen" onclick="fecharModalZoomGuia()">
-        <span class="btn-fechar-modal" onclick="fecharModalZoomGuia()">&times;</span>
-        <div class="wrapper-zoom" onclick="event.stopPropagation()">
+    <!-- MODAL DE PROCESSAMENTO / ERRO NO ENVIO -->
+    <div id="modalLoadingPdf" class="modal-loading-pdf" role="alertdialog" aria-modal="true">
+        <div class="loading-card-content">
+            <div id="loadingEstadoProcessando">
+                <div class="spinner-animado" style="margin-bottom: 14px;"></div>
+                <h3 id="loadingTitulo" style="font-size: 18px; color: var(--text-main); margin-bottom: 6px;">Processando seu pedido...</h3>
+                <p id="loadingDescricao" style="font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
+                    Estamos enviando os dados do seu pedido com segurança e preparando seu comprovante.
+                </p>
+                <div class="progress-bar-track">
+                    <div class="progress-bar-fill" id="barraProgressoEnvio"></div>
+                </div>
+                <span class="field-hint" id="textoProgressoEnvio" style="display: block; margin-top: 8px;">Validando informações...</span>
+            </div>
+
+            <div id="loadingEstadoErro" class="hidden">
+                <div style="font-size: 42px; margin-bottom: 8px;">⚠️</div>
+                <h3 style="font-size: 18px; color: var(--danger); margin-bottom: 8px;">Não foi possível concluir o envio</h3>
+                <p id="mensagemErroEnvio" style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
+                    Ocorreu uma falha de comunicação ao enviar o pedido. Seus dados e arquivos continuam preservados nesta tela.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button type="button" class="btn-primary" onclick="tentarNovamenteEnvio()">🔄 Tentar novamente</button>
+                    <button type="button" class="btn-secondary" onclick="fecharModalProcessamentoErro()">← Voltar ao formulário</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ZOOM CORRIGIDO -->
+    <div id="modalZoomGuia" class="modal-fullscreen" onclick="fecharModalZoomGuia()" role="dialog" aria-modal="true" aria-label="Guia de Cobertura Ampliado">
+        <button type="button" class="btn-fechar-modal" onclick="fecharModalZoomGuia()" aria-label="Fechar ampliação">&times;</button>
+        <div class="wrapper-zoom" onclick="fecharModalZoomGuia()">
             <img src="guia-cobertura.jpg" alt="Guia de Cobertura Ampliado" class="img-zoomable" id="imgZoomGuia" onclick="toggleZoomImagem(event)" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
         </div>
     </div>
@@ -2245,114 +2645,583 @@
         </div>
     </div>
 
-    <div id="secaoCardChamativo" class="card-chamativo">    
-        <h3 style="font-size: 18px; color: var(--primary);">✨ Impressão Rápida e Cuidadosa!</h3>    
-        <p style="font-size: 14px; color: var(--text-muted);">    
-            Impressões A4 para documentos, trabalhos e materiais gráficos. Arte gráfica sob encomenda. Dúvidas? Fale diretamente conosco pelo WhatsApp!    
-        </p>    
-            
-        <div class="status-fila">    
-            ⚡ <strong>Tempo Médio de Produção:</strong> 5 a 15 minutos após a confirmação conforme o horário do pedido.    
-        </div>    
-    </div>    
+    <div id="secaoCardChamativo" class="card-chamativo">
+        <h3 style="font-size: 18px; color: var(--primary);">✨ Impressão Rápida e Cuidadosa!</h3>
+        <p style="font-size: 14px; color: var(--text-muted);">
+            Impressões A4 para documentos, trabalhos e materiais gráficos. Arte gráfica sob encomenda. Dúvidas? Fale diretamente conosco pelo WhatsApp!
+        </p>
 
-    <div id="telaSucesso" class="sucesso-card hidden">    
-        <div style="font-size: 60px; margin-bottom: 8px;">🎉</div>    
-        <h2 style="font-size: 24px; color: var(--primary);">Pedido Confirmado!</h2>    
-        <p style="color: var(--text-muted); font-size: 15px; margin-top: 4px;">Tudo certo! Recebemos sua solicitação e o comprovante PDF foi baixado em seu aparelho.</p>    
+        <div class="status-fila">
+            ⚡ <strong>Tempo Médio de Produção:</strong> 5 a 15 minutos após a confirmação conforme o horário do pedido.
+        </div>
+    </div>
 
-        <div id="boxDetalhesPagamento"></div>    
+    <div id="telaSucesso" class="sucesso-card hidden">
+        <div style="font-size: 60px; margin-bottom: 8px;">🎉</div>
+        <h2 style="font-size: 24px; color: var(--primary);">Pedido Confirmado!</h2>
+        <p style="color: var(--text-muted); font-size: 15px; margin-top: 4px;">Tudo certo! Recebemos sua solicitação e o comprovante PDF foi baixado em seu aparelho.</p>
 
-        <a id="btnNotificarWhats" href="#" target="_blank" class="btn-whatsapp">    
-            💬 Confirmar Pedido no WhatsApp    
-        </a>    
+        <div id="boxDetalhesPagamento"></div>
 
-        <div class="alerta-pagamento-pendente">    
-            ⚠️ Não feche esta página antes de realizar o pagamento do pedido!    
-        </div>    
+        <a id="btnNotificarWhats" href="#" target="_blank" class="btn-whatsapp">
+            💬 Confirmar Pedido no WhatsApp
+        </a>
 
-        <button class="btn-primary" onclick="permitirSaida = true; window.onbeforeunload = null; location.reload();" style="margin-top: 18px; background: transparent; color: var(--text-muted); border: 1px solid var(--border-color);">    
-            🔄 Fazer Novo Pedido    
-        </button>    
-    </div>    
-</div>    
+        <div class="alerta-pagamento-pendente">
+            ⚠️ Não feche esta página antes de realizar o pagamento do pedido!
+        </div>
+
+        <button type="button" class="btn-primary" onclick="reiniciarNovoPedido()" style="margin-top: 18px; background: transparent; color: var(--text-muted); border: 1px solid var(--border-color);">
+            🔄 Fazer Novo Pedido
+        </button>
+    </div>
+</div>
 
 <footer style="text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 13px;">
     <p>© 2026 WelGrafx. Todos os direitos reservados.</p>
 </footer>
 
+<!-- FOTO DE PERFIL SVG DA WELLY (REUTILIZÁVEL EM TODO O CHAT) -->
+<svg id="wellyAvatarSvgTemplate" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" style="display:none;" aria-hidden="true">
+    <defs>
+        <linearGradient id="wellyBgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0284c7"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+        </linearGradient>
+        <linearGradient id="wellyFaceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#e0f2fe"/>
+        </linearGradient>
+    </defs>
+    <circle cx="60" cy="60" r="60" fill="url(#wellyBgGrad)"/>
+    <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+    <!-- Antena -->
+    <line x1="60" y1="22" x2="60" y2="33" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="60" cy="19" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2.5"/>
+    <!-- Orelhas/Fones -->
+    <rect x="20" y="50" width="10" height="22" rx="5" fill="#0369a1" stroke="#ffffff" stroke-width="2"/>
+    <rect x="90" y="50" width="10" height="22" rx="5" fill="#0369a1" stroke="#ffffff" stroke-width="2"/>
+    <!-- Cabeça -->
+    <rect x="30" y="33" width="60" height="52" rx="22" fill="url(#wellyFaceGrad)" stroke="#0369a1" stroke-width="2.5"/>
+    <!-- Visor / Olhos -->
+    <circle cx="47" cy="56" r="6.5" fill="#0f172a"/>
+    <circle cx="45" cy="54" r="2.2" fill="#ffffff"/>
+    <circle cx="73" cy="56" r="6.5" fill="#0f172a"/>
+    <circle cx="71" cy="54" r="2.2" fill="#ffffff"/>
+    <!-- Bochechas -->
+    <ellipse cx="39" cy="65" rx="4.5" ry="2.5" fill="#38bdf8" opacity="0.55"/>
+    <ellipse cx="81" cy="65" rx="4.5" ry="2.5" fill="#38bdf8" opacity="0.55"/>
+    <!-- Sorriso -->
+    <path d="M 48 69 Q 60 79 72 69" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Colarinho WelGrafx -->
+    <path d="M 38 92 Q 60 104 82 92 L 88 120 L 32 120 Z" fill="#0f172a" opacity="0.22"/>
+</svg>
+
 <button type="button" class="welly-launcher" onclick="alternarChatWelly()" aria-label="Abrir assistente virtual Welly">
-    💬 Atendimento com Welly
+    <span class="welly-avatar-slot" data-avatar-size="launcher"></span>
+    <span>Atendimento com Welly</span>
 </button>
 
 <div id="wellyChatWindow" class="welly-chat-window" role="dialog" aria-label="Assistente Virtual Welly">
     <div class="welly-chat-header">
         <div class="welly-header-info">
-            <span class="welly-status-dot"></span>
-            <span>Welly — Assistente WelGrafx</span>
+            <span class="welly-avatar-slot" data-avatar-size="header"></span>
+            <div class="welly-header-titulos">
+                <span>Welly — Assistente WelGrafx</span>
+                <span class="welly-header-sub"><span class="welly-status-dot"></span> Online • Atendimento automático</span>
+            </div>
         </div>
         <div class="welly-header-actions">
-            <button type="button" class="welly-header-btn" onclick="alternarChatWelly()" title="Minimizar">_</button>
-            <button type="button" class="welly-header-btn" onclick="alternarChatWelly()" title="Fechar">✕</button>
+            <button type="button" class="welly-header-btn" onclick="alternarChatWelly()" title="Minimizar" aria-label="Minimizar chat">_</button>
+            <button type="button" class="welly-header-btn" onclick="alternarChatWelly()" title="Fechar" aria-label="Fechar chat">✕</button>
         </div>
     </div>
-    <div class="welly-chat-messages" id="wellyMessagesContainer"></div>
+    <div class="welly-chat-messages" id="wellyMessagesContainer" aria-live="polite"></div>
     <div class="welly-chat-footer">
-        <input type="text" id="wellyUserInput" class="welly-chat-input" placeholder="Digite um número ou sua dúvida..." onkeypress="wellyHandleKeyPress(event)">
+        <input type="text" id="wellyUserInput" class="welly-chat-input" placeholder="Escreva sua dúvida ou digite um número..." onkeydown="wellyHandleKeyPress(event)">
         <button type="button" class="welly-send-btn" onclick="wellyEnviarMensagem()">Enviar</button>
     </div>
 </div>
 
-<a href="https://wa.me/5541999682836?text=Olá,%20preciso%20de%20ajuda%20com%20meu%20pedido!" target="_blank" class="btn-flutuante" aria-label="Suporte via WhatsApp">    
-    💬 Dúvidas?    
-</a>    
+<a href="https://wa.me/5541999682836?text=Olá,%20preciso%20de%20ajuda%20com%20meu%20pedido!" target="_blank" class="btn-flutuante" aria-label="Suporte via WhatsApp">
+    💬 Dúvidas?
+</a>
 
-<script>    
-    const CHAVE_PIX_TEXTO = "b8bbc0cc-afe0-4544-8f18-b2d462178317";    
+<script>
+    const CHAVE_PIX_TEXTO = "b8bbc0cc-afe0-4544-8f18-b2d462178317";
+    const STORAGE_CONTATO_KEY = "welgrafx_contato_cliente_v1";
 
-    let permitirSaida = false;    
-    let naAbaPagamento = false;    
+    let permitirSaida = false;
+    let naAbaPagamento = false;
+    let envioEmAndamento = false;
+    let dadosPedidoPendenteEnvio = null;
+    let timeoutEnvioWatchdog = null;
 
-    const WELNY_MENSAGEM_INICIAL = `Olá! Eu sou o Welly, assistente virtual do WelGrafx! 😊
+    // =========================================================================
+    // FOTO DE PERFIL SVG DA WELLY (SEM DEPENDÊNCIA EXTERNA)
+    // =========================================================================
+    function criarElementoAvatarWelly(tipoClasse) {
+        const template = document.getElementById("wellyAvatarSvgTemplate");
+        if (!template) return null;
+        const svgClone = template.cloneNode(true);
+        svgClone.removeAttribute("id");
+        svgClone.style.display = "block";
+        svgClone.setAttribute("aria-label", "Foto de perfil da Welly");
+        svgClone.classList.add("welly-avatar-img");
+        if (tipoClasse === "header") svgClone.classList.add("welly-avatar-header");
+        if (tipoClasse === "msg") svgClone.classList.add("welly-avatar-msg");
+        return svgClone;
+    }
 
-Estou aqui para ajudar você com seu pedido de impressão.
+    function montarAvataresFixosWelly() {
+        document.querySelectorAll(".welly-avatar-slot").forEach(slot => {
+            if (slot.children.length > 0) return;
+            const sizeType = slot.getAttribute("data-avatar-size") || "msg";
+            const avatar = criarElementoAvatarWelly(sizeType);
+            if (avatar) slot.appendChild(avatar);
+        });
+    }
 
-Você pode digitar o número de uma opção ou escrever sua dúvida diretamente.
+    // =========================================================================
+    // ASSISTENTE VIRTUAL WELLY — MOTOR INTELIGENTE SEM API EXTERNA
+    // =========================================================================
+    const WELNY_MENSAGEM_INICIAL = `Olá! Eu sou a Welly, assistente virtual do WelGrafx! 😊
 
-Como posso ajudar?
+Estou aqui para ajudar você com seu pedido de impressão, fotocópia, papéis, acabamentos, pagamentos ou horários.
 
-1 — Consultar preços de impressão.
-2 — Entender os tipos de cobertura.
-3 — Saber sobre impressão frente e verso.
-4 — Conhecer os tipos de papel.
-5 — Entender os acabamentos disponíveis.
-6 — Saber como enviar meus arquivos.
-7 — Dúvidas sobre fotocópias presenciais.
-8 — Dúvidas sobre pagamento.
-9 — Consultar os horários de impressão.
-10 — Converter meu arquivo para PDF.
-11 — Falar sobre outra dúvida.
-12 — Como faço meu pedido de impressão?`;
+Você pode escrever sua dúvida com as suas palavras (mesmo se fizer mais de uma pergunta) ou digitar um número:
+
+1 — Preços de impressão • 2 — Cobertura de tinta • 3 — Frente e verso • 4 — Tipos de papel • 5 — Acabamentos • 6 — Envio e formatos de arquivo • 7 — Fotocópia presencial • 8 — Pagamento (PIX / Dinheiro) • 9 — Horários de produção • 10 — Conversor de PDF • 11 — Outras dúvidas • 12 — Passo a passo para preencher o pedido`;
+
+    const wellyContexto = {
+        ultimoTopico: null,
+        historicoTopicos: [],
+        interacoes: 0
+    };
+
+    function normalizarTexto(texto) {
+        return String(texto || "")
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9\s\?]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function distanciaLevenshtein(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        const matriz = [];
+        for (let i = 0; i <= b.length; i++) matriz[i] = [i];
+        for (let j = 0; j <= a.length; j++) matriz[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                const custo = b.charAt(i - 1) === a.charAt(j - 1) ? 0 : 1;
+                matriz[i][j] = Math.min(
+                    matriz[i - 1][j] + 1,
+                    matriz[i][j - 1] + 1,
+                    matriz[i - 1][j - 1] + custo
+                );
+            }
+        }
+        return matriz[b.length][a.length];
+    }
+
+    function contemTermoTolerante(textoNorm, candidatos) {
+        const palavras = textoNorm.split(" ").filter(Boolean);
+        return candidatos.some(cand => {
+            const cNorm = normalizarTexto(cand);
+            if (!cNorm) return false;
+            if (textoNorm.includes(cNorm)) return true;
+            if (cNorm.length >= 4 && !cNorm.includes(" ")) {
+                const tolMax = cNorm.length >= 7 ? 2 : 1;
+                return palavras.some(p => {
+                    if (Math.abs(p.length - cNorm.length) > tolMax) return false;
+                    return distanciaLevenshtein(p, cNorm) <= tolMax;
+                });
+            }
+            return false;
+        });
+    }
+
+    const WELLY_TOPICOS = [
+        {
+            id: "precos",
+            numeros: ["1"],
+            frases: [
+                "preco", "precos", "valor", "valores", "quanto custa", "quanto fica",
+                "tabela", "cobram", "tarifa", "orcamento", "custo da impressao",
+                "quanto e", "quanto sai", "valor da folha", "pb simples", "media cor", "cobertura total"
+            ],
+            resposta: () => `💰 **Preços de impressão (Papel Sulfite 75g):**
+- **Folha Sulfite Branca (sem impressão):** R$ 0,25 por folha.
+- **P&B Simples:** R$ 0,50 (1ª a 19ª), R$ 0,40 (20ª a 99ª) e R$ 0,35 (100ª ou mais).
+- **P&B Alta Cobertura / Imagens:** R$ 1,00 por folha.
+- **Colorida — Pouca Cor / Logos:** R$ 1,00 por folha.
+- **Colorida — Média Cobertura:** R$ 1,35 (avulsa) ou R$ 1,20 cada (a partir de 6).
+- **Colorida — Alta Cobertura / Fundo Cheio:** R$ 2,00 por folha.
+- **Frente e Verso:** acréscimo de 50% sobre o valor de cada lado impresso (o papel não é cobrado em dobro).
+
+Os papéis **Offset 180g** e **Offset 250g** já têm tabela informativa na vitrine, mas continuam marcados como **Em breve** (ainda não disponíveis para seleção no pedido).`
+        },
+        {
+            id: "pb_vs_colorida",
+            numeros: [],
+            frases: [
+                "diferenca entre pb e colorida", "pb ou colorida", "preto e branco e colorida",
+                "qual a diferenca entre preto e branco e colorido", "colorido ou preto e branco",
+                "quando escolher pb", "quando escolher colorido"
+            ],
+            resposta: () => `🎨 **Diferença entre Impressão P&B e Colorida:**
+- **P&B (Preto e Branco):** usa apenas tinta preta. Ideal para textos, documentos, boletos, currículos e trabalhos escolares (P&B Simples) ou páginas com áreas pretas/fundos escuros (P&B Alta Cobertura).
+- **Colorida:** usa tinta colorida e varia conforme a quantidade de área colorida na página (Pouca Cor/Logos, Média Cobertura ou Alta Cobertura/Fundo Cheio).
+
+Na vitrine acima você encontra o aviso de conferência: se a cobertura de tinta do arquivo for maior que a categoria escolhida, o pedido é ajustado para a categoria correta e pode haver cobrança da diferença.`
+        },
+        {
+            id: "cobertura",
+            numeros: ["2"],
+            frases: [
+                "cobertura", "nivel de cobertura", "niveis de cobertura", "pouca cor",
+                "media cobertura", "alta cobertura", "cobertura total", "quantidade de tinta",
+                "area colorida", "fundo escuro", "fundo colorido", "guia de cobertura"
+            ],
+            resposta: () => `🎨 **Níveis de Cobertura de Tinta:**
+A classificação considera a quantidade de tinta ou área preenchida na página:
+- **Pouca cobertura / Pouca cor (até ~20%):** pequenos detalhes, títulos e logotipos simples (R$ 1,00/folha colorida; P&B simples para textos).
+- **Média cobertura (20% a 60%):** gráficos, diagramas e algumas imagens (R$ 1,35 avulsa ou R$ 1,20 a partir de 6 na colorida).
+- **Alta cobertura / Cobertura total (acima de 60% ou grandes áreas/fundos):** fotografias, fundos cheios ou grandes áreas pretas (R$ 1,00 P&B alta cobertura; R$ 2,00 colorida alta cobertura).
+
+Você pode expandir o bloco **"Entenda a cobertura de impressão"** no topo da página e clicar na imagem para ampliar e conferir os exemplos visuais.`
+        },
+        {
+            id: "papeis_futuros",
+            numeros: [],
+            frases: [
+                "offset", "180g", "250g", "cartolina", "cartao rigido", "papel grosso",
+                "novos papeis", "em breve"
+            ],
+            resposta: () => `📄 **Papéis Offset 180g e Offset 250g:**
+- **Offset 180g (cartolina fosca):** indicado para certificados, convites, tags, cardápios e lembrancinhas.
+- **Offset 250g (cartão rígido fosco):** indicado para cartões de visita, capas, topos de bolo e embalagens.
+
+Ambos ainda estão em preparação/estudo e permanecem **indisponíveis ("Em breve")** para seleção no formulário — apenas o **Sulfite 75g** está ativo para pedidos atuais.`
+        },
+        {
+            id: "papel",
+            numeros: ["4"],
+            frases: [
+                "tipo de papel", "tipos de papel", "qual papel", "sulfite", "75g",
+                "gramatura", "tamanho do papel", "a4", "folha branca", "comprar folha"
+            ],
+            resposta: () => `📄 **Escolha do Tipo de Papel:**
+- **Papel Sulfite 75g (A4):** é o papel padrão atual para impressões, fotocópias e compra de folha sulfite em branco (R$ 0,25 por folha sem impressão). É leve e flexível, ideal para textos, documentos e trabalhos do dia a dia.
+- **Offset 180g e Offset 250g:** estão identificados como **Em breve** nas tabelas de preços e ainda não podem ser selecionados nos pedidos.
+
+Deslize o carrossel de tabelas de preços na página para visualizar cada opção.`
+        },
+        {
+            id: "frente_verso",
+            numeros: ["3"],
+            frases: [
+                "frente e verso", "dois lados", "duas faces", "verso", "somente frente",
+                "um lado", "acrescimo frente e verso", "50%"
+            ],
+            resposta: () => `🖨️ **Impressão Frente e Verso:**
+- Você pode escolher entre **Somente frente (um lado)** ou **Frente e verso (dois lados)** no formulário.
+- Na opção **Frente e verso**, há **acréscimo de 50% sobre o valor de cada lado impresso**.
+- Cada lado impresso é contabilizado individualmente, e o papel físico não é cobrado em dobro (ex.: em um documento de várias páginas, as folhas físicas em frente e verso consideram dois lados por folha).`
+        },
+        {
+            id: "paginas_copias",
+            numeros: [],
+            frases: [
+                "quantidade de paginas", "numero de paginas", "copias", "quantidade de copias",
+                "organizar copias", "colacionado", "agrupar por pagina", "total de paginas",
+                "folhas fisicas"
+            ],
+            resposta: () => `📄 **Quantidade de Páginas e Cópias:**
+No formulário, você informa:
+1. **Quantidade total de páginas do documento** (quantas páginas tem seu arquivo ou documento original).
+2. **Quantidade de cópias** desejadas.
+3. **Organização das cópias** (ordem normal/colacionado ou agrupadas por página).
+
+O campo de cálculo automático mostra o total de páginas e a estimativa de folhas físicas.`
+        },
+        {
+            id: "arquivos",
+            numeros: ["6"],
+            frases: [
+                "enviar arquivo", "anexar", "documento", "formato", "formatos",
+                "pdf", "word", "docx", "doc", "imagem", "jpg", "jpeg", "png",
+                "10mb", "10.00mb", "colar texto", "nao consigo enviar", "upload"
+            ],
+            resposta: () => `📁 **Envio e Formatos de Arquivos:**
+- Você pode anexar arquivos de até **10.00MB** nos formatos aceitos pelo campo de envio: **.pdf, .doc, .docx, .png, .jpg e .jpeg**.
+- Também é possível colar um texto direto clicando no botão **"✏️ Prefiro colar um texto"**.
+- Recomendamos enviar em **PDF** para manter a formatação exatamente como você preparou.`
+        },
+        {
+            id: "presencial",
+            numeros: ["7"],
+            frases: [
+                "fotocopia", "fotocopias", "presencial", "xerox", "documento fisico",
+                "trazer documento", "comparecimento", "horario presencial"
+            ],
+            resposta: () => `📍 **Fotocópia Presencial:**
+- Se você tem o documento físico em mãos, selecione **"Fotocópia Presencial (Trazer documento físico)"** no campo **"Tipo de Pedido"**.
+- Configure o tipo de impressão, frente e verso, cópias e acabamentos para o cálculo, e informe a **data e horário aproximado** em que pretende levar o documento (que funciona como previsão de comparecimento, não como agendamento automático).`
+        },
+        {
+            id: "acabamentos",
+            numeros: ["5"],
+            frases: [
+                "acabamento", "acabamentos", "grampo", "grampeado", "clips", "clipes",
+                "guilhotina", "corte", "refile", "contact", "papel contact", "etiquetas",
+                "redimensionamento"
+            ],
+            resposta: () => `✂️ **Acabamentos e Opções Extras Disponíveis:**
+- **Grampeado (canto superior esquerdo):** disponível na seleção de acabamento do pedido.
+- **Organização com clipes:** opção extra para manter as folhas organizadas.
+- **Recorte com guilhotina:** opção extra por folha (conforme exibido no formulário e tabela de extras).
+- **Aplicação de papel contact transparente:** película autoadesiva aplicada manualmente por folha A4 (não é plastificação térmica a quente/máquina).
+- **Impressão de folha com etiquetas simples** e **Redimensionamento do Documento** também estão disponíveis nas opções extras do formulário.`
+        },
+        {
+            id: "pagamento",
+            numeros: ["8"],
+            frases: [
+                "pagamento", "pagar", "pix", "dinheiro", "troco", "retirada",
+                "chave pix", "qr code", "cancelado", "pagamento pendente"
+            ],
+            resposta: () => `💳 **Formas de Pagamento:**
+- Aceitamos **PIX** e **Dinheiro (Na Retirada)**.
+- Ao concluir o envio do pedido, a tela de confirmação exibe os detalhes conforme a forma de pagamento escolhida (QR Code e chave PIX para cópia imediata ou valor para pagamento na retirada).
+- Lembre-se do aviso do formulário: pedidos sem pagamento confirmado podem ser desconsiderados/cancelados conforme as regras exibidas na página.`
+        },
+        {
+            id: "horarios",
+            numeros: ["9"],
+            frases: [
+                "horario", "horarios", "funcionamento", "que horas", "abre", "fecha",
+                "segunda", "sabado", "domingo", "feriado", "fora do horario",
+                "24 horas", "madrugada", "producao", "prazo"
+            ],
+            resposta: () => `⏱️ **Horários de Produção e Pedidos Fora do Horário:**
+- **Segunda a sexta-feira:** 13h às 20h.
+- **Sábado:** 07h às 20h.
+- **Domingo:** 07h às 19h.
+- **Feriados:** 08h às 18h.
+
+Os pedidos podem ser enviados **a qualquer momento (24h)**, inclusive fora do horário de produção; a produção ocorre dentro dos horários informados após a confirmação.`
+        },
+        {
+            id: "conversor_pdf",
+            numeros: ["10"],
+            frases: [
+                "conversor", "converter pdf", "transformar em pdf", "virar pdf",
+                "preparar arquivo", "conversor-pdf"
+            ],
+            resposta: () => `📄 **Conversor de PDF:**
+Antes de enviar seu pedido, você pode usar o **Conversor de PDF** do WelGrafx para preparar seu arquivo e evitar que a formatação mude na impressão.<br><br><a href="conversor-pdf.html" class="welly-action-chip">🚀 Abrir Conversor de PDF</a>`
+        },
+        {
+            id: "como_pedir_comprovante",
+            numeros: ["12"],
+            frases: [
+                "como preencher", "preencher o formulario", "passo a passo", "como fazer pedido",
+                "como faco pedido", "revisar", "finalizar", "confirmar pedido",
+                "comprovante", "pdf do pedido", "baixar comprovante"
+            ],
+            resposta: () => `📝 **Passo a Passo para Preencher, Revisar e Finalizar:**
+1. Preencha seu **Nome Completo** e **WhatsApp** (opcionalmente marque salvar dados neste dispositivo).
+2. Escolha o **Tipo de Pedido** (Digital, Fotocópia Presencial ou Folha Sulfite Branca).
+3. Informe páginas, tipo de impressão/cobertura, frente e verso, quantidade de cópias, acabamentos e anexe o arquivo (ou cole o texto).
+4. Confira o **Resumo do Pedido** e o **Resumo de Valores**, escolha **PIX** ou **Dinheiro** e clique em **"Enviar Pedido e Baixar Comprovante PDF 🚀"**.
+5. Na janela de revisão, confira todos os dados, marque **"Conferi as informações e confirmo que estão corretas."** e clique em **"Confirmar e enviar pedido ✓"**.
+6. Após o envio, o **Comprovante PDF** é gerado/baixado e a tela de pagamento é exibida.`
+        },
+        {
+            id: "outras_duvidas",
+            numeros: ["11"],
+            frases: [
+                "outra duvida", "falar com atendente", "whatsapp", "suporte", "contato", "humano"
+            ],
+            resposta: () => `💬 **Atendimento Direto WelGrafx:**
+Se precisar de suporte humano ou tiver uma dúvida específica que não cobri aqui, fale diretamente pelo botão **"💬 Dúvidas?"** no canto da tela ou pelo WhatsApp oficial do WelGrafx.`
+        }
+    ];
+
+    function detectarTopicosNaMensagem(textoOriginal) {
+        const pNorm = normalizarTexto(textoOriginal);
+        const encontrados = [];
+
+        // 1. Checagem exata por número de menu
+        for (const topico of WELLY_TOPICOS) {
+            if (topico.numeros.includes(pNorm)) {
+                return [topico];
+            }
+        }
+
+        // 2. Checagem por múltiplas perguntas ou múltiplos assuntos na mesma mensagem
+        for (const topico of WELLY_TOPICOS) {
+            if (contemTermoTolerante(pNorm, topico.frases)) {
+                encontrados.push(topico);
+            }
+        }
+
+        // 3. Se não encontrou nada direto, usar contexto anterior quando a mensagem é curta ou de continuação
+        if (encontrados.length === 0 && wellyContexto.ultimoTopico) {
+            const termosContinuacao = [
+                "e nisso", "e nesse caso", "e se", "quanto da", "qual o valor",
+                "como funciona isso", "mais detalhes", "e o preco", "e o valor",
+                "e o prazo", "e o horario", "e o arquivo", "e o pagamento"
+            ];
+            const pareceContinuacao = termosContinuacao.some(t => pNorm.includes(t)) || pNorm.split(" ").length <= 3;
+            if (pareceContinuacao) {
+                const anterior = WELLY_TOPICOS.find(t => t.id === wellyContexto.ultimoTopico);
+                if (anterior) return [anterior];
+            }
+        }
+
+        return encontrados;
+    }
+
+    function classificarIntencaoSocial(textoOriginal) {
+        const pNorm = normalizarTexto(textoOriginal);
+        const temInterrogacaoOuDuvida = pNorm.includes("?") || /\b(qual|quais|como|quanto|quando|onde|por que|porque|pode|posso|tem|ha|existe|funciona|aceita|cobra|custa)\b/.test(pNorm);
+
+        const agradecimentos = ["obrigado", "obrigada", "valeu", "agradeço", "agradeco", "muito obrigado", "muito obrigada", "ajudou", "perfeito", "show", "otimo", "ótimo", "top"];
+        const despedidas = ["tchau", "ate logo", "até logo", "ate mais", "até mais", "flw", "falou", "boa noite", "bom dia", "boa tarde", "encerrar"];
+        const confirmacoes = ["sim", "ok", "okay", "beleza", "certo", "combinado", "entendi", "entendido", "claro", "isso mesmo"];
+        const reclamacoes = ["reclamacao", "reclamar", "ruim", "pessimo", "péssimo", "demora", "demorado", "errado", "problema", "erro", "nao funciona", "não funciona", "chateado", "insatisfeito"];
+
+        const ehReclamacao = contemTermoTolerante(pNorm, reclamacoes);
+        const ehAgradecimento = contemTermoTolerante(pNorm, agradecimentos);
+        const ehDespedida = contemTermoTolerante(pNorm, despedidas);
+        const ehConfirmacao = !temInterrogacaoOuDuvida && confirmacoes.includes(pNorm);
+
+        return { ehReclamacao, ehAgradecimento, ehDespedida, ehConfirmacao, temInterrogacaoOuDuvida };
+    }
+
+    function wellyProcessarResposta(pergunta) {
+        const pLimpo = pergunta.trim();
+        wellyContexto.interacoes += 1;
+
+        const social = classificarIntencaoSocial(pLimpo);
+        const topicos = detectarTopicosNaMensagem(pLimpo);
+
+        // Se há tópicos identificados, responde aos tópicos (mesmo que haja agradecimento junto)
+        if (topicos.length > 0) {
+            const unicos = topicos.slice(0, 3);
+            wellyContexto.ultimoTopico = unicos[unicos.length - 1].id;
+            wellyContexto.historicoTopicos.push(wellyContexto.ultimoTopico);
+
+            let partes = [];
+            if (social.ehAgradecimento) {
+                partes.push("Fico feliz em ajudar! 😊 Sobre a sua nova dúvida:");
+            } else if (social.ehReclamacao) {
+                partes.push("Sinto muito pelo transtorno e entendo sua preocupação. Veja o que consta nas regras atuais do site:");
+            } else if (unicos.length > 1) {
+                partes.push(`Vi que você trouxe **${unicos.length} assuntos** na mesma mensagem — respondo cada um abaixo:`);
+            }
+
+            unicos.forEach(t => partes.push(t.resposta()));
+            return partes.join("\n\n");
+        }
+
+        if (social.ehReclamacao) {
+            return `Sinto muito que você esteja passando por um problema ou insatisfação. 😔\n\nNão consigo resolver alterações manuais de pedidos por aqui, mas você pode falar diretamente com o atendimento do WelGrafx pelo botão **"💬 Dúvidas?"** no canto da tela para que verifiquem o seu caso.`;
+        }
+
+        if (social.ehAgradecimento && social.ehDespedida) {
+            return `Eu que agradeço o contato! 😊 Foi um prazer ajudar com as informações do WelGrafx. Até a próxima e bom pedido!`;
+        }
+
+        if (social.ehAgradecimento) {
+            return `Por nada! 😊 Fico feliz em ajudar. Se surgir qualquer outra dúvida sobre impressão, fotocópia, pagamento ou horários, é só perguntar por aqui.`;
+        }
+
+        if (social.ehDespedida) {
+            return `Até mais! 👋 Sempre que precisar de ajuda com seu pedido no WelGrafx, estarei por aqui.`;
+        }
+
+        if (social.ehConfirmacao) {
+            if (wellyContexto.ultimoTopico === "como_pedir_comprovante") {
+                return `Perfeito! Se quiser conferir algum ponto específico do preenchimento, da revisão ou do comprovante PDF, é só me dizer qual parte você quer ver.`;
+            }
+            return `Certo! 👍 Qual dúvida você gostaria de esclarecer agora — preços, cobertura, frente e verso, tipos de papel, acabamentos, envio de arquivo ou horários?`;
+        }
+
+        return `Não consegui ter certeza do que você precisa a partir dessa mensagem, e não quero inventar nenhuma informação. 😊\n\nTente me dizer de outro jeito (por exemplo: *"quanto custa impressão colorida e frente e verso?"*, *"quais formatos de arquivo aceita?"* ou *"qual o horário de funcionamento?"*) ou fale pelo botão **"💬 Dúvidas?"** no WhatsApp.`;
+    }
 
     function alternarChatWelly() {
         const win = document.getElementById('wellyChatWindow');
         if (win) {
             const isOpen = win.classList.toggle('active');
             if (isOpen) {
+                montarAvataresFixosWelly();
                 const input = document.getElementById('wellyUserInput');
                 if (input) input.focus();
             }
         }
     }
 
+    function formatarTextoWellyHtml(texto) {
+        return String(texto || "")
+            .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n/g, '<br>');
+    }
+
     function wellyAdicionarMensagem(texto, remetente, extraHtml = "") {
         const container = document.getElementById('wellyMessagesContainer');
         if (!container) return;
+
+        const rowDiv = document.createElement('div');
+        rowDiv.className = `welly-message-row ${remetente}`;
+
+        if (remetente === 'bot') {
+            const avatar = criarElementoAvatarWelly('msg');
+            if (avatar) rowDiv.appendChild(avatar);
+        }
+
         const msgDiv = document.createElement('div');
         msgDiv.className = `welly-message ${remetente}`;
-        msgDiv.innerHTML = texto.replace(/\n/g, '<br>') + extraHtml;
-        container.appendChild(msgDiv);
+        msgDiv.innerHTML = (remetente === 'bot' ? formatarTextoWellyHtml(texto) : texto.replace(/\n/g, '<br>')) + extraHtml;
+
+        rowDiv.appendChild(msgDiv);
+        container.appendChild(rowDiv);
         container.scrollTop = container.scrollHeight;
+    }
+
+    function criarIndicadorDigitacaoWelly() {
+        const container = document.getElementById('wellyMessagesContainer');
+        if (!container) return null;
+
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'welly-message-row bot';
+        rowDiv.id = 'wellyTypingIndicatorRow';
+
+        const avatar = criarElementoAvatarWelly('msg');
+        if (avatar) rowDiv.appendChild(avatar);
+
+        const bubble = document.createElement('div');
+        bubble.className = 'welly-message bot';
+        bubble.innerHTML = `<div class="welly-typing-dots" aria-label="Welly está digitando"><span></span><span></span><span></span></div>`;
+
+        rowDiv.appendChild(bubble);
+        container.appendChild(rowDiv);
+        container.scrollTop = container.scrollHeight;
+        return rowDiv;
+    }
+
+    function calcularIntervaloDigitacaoMs(respostaTexto) {
+        const len = String(respostaTexto || "").length;
+        const calculado = 420 + len * 9;
+        return Math.min(2200, Math.max(550, calculado));
     }
 
     function wellyExibirMenuPrincipal() {
@@ -2368,13 +3237,24 @@ Como posso ajudar?
         wellyAdicionarMensagem(texto, 'user');
         input.value = '';
 
+        // Prepara a resposta imediatamente sem simular processamento demorado
+        const respostaPreparada = wellyProcessarResposta(texto);
+        const intervaloDigitacao = calcularIntervaloDigitacaoMs(respostaPreparada);
+        const botoesNav = wellyGerarBotoesNavegacao();
+
+        const typingRow = criarIndicadorDigitacaoWelly();
+
         setTimeout(() => {
-            wellyProcessarResposta(texto);
-        }, 300);
+            if (typingRow && typingRow.parentNode) {
+                typingRow.parentNode.removeChild(typingRow);
+            }
+            wellyAdicionarMensagem(respostaPreparada, 'bot', botoesNav);
+        }, intervaloDigitacao);
     }
 
     function wellyHandleKeyPress(e) {
         if (e.key === 'Enter') {
+            e.preventDefault();
             wellyEnviarMensagem();
         }
     }
@@ -2382,7 +3262,7 @@ Como posso ajudar?
     function wellyGerarBotoesNavegacao() {
         return `
             <div class="welly-actions-row">
-                <button type="button" class="welly-action-chip" onclick="wellyExibirMenuPrincipal()">🏠 Voltar ao início</button>
+                <button type="button" class="welly-action-chip" onclick="wellyExibirMenuPrincipal()">🏠 Ver opções</button>
                 <button type="button" class="welly-action-chip" onclick="wellyEncerrarConversa()">✕ Encerrar conversa</button>
             </div>
         `;
@@ -2396,112 +3276,184 @@ Como posso ajudar?
         }, 1500);
     }
 
-    function wellyProcessarResposta(pergunta) {
-        const p = pergunta.toLowerCase().trim();
-        let resposta = "";
+    // =========================================================================
+    // SALVAR / CARREGAR / APAGAR DADOS DE CONTATO DO CLIENTE (LOCALSTORAGE)
+    // =========================================================================
+    function formatarTelefoneBR(valor) {
+        const digitos = String(valor || "").replace(/\D/g, "").slice(0, 11);
+        if (!digitos) return "";
+        if (digitos.length <= 2) return `(${digitos}`;
+        if (digitos.length <= 6) return `(${digitos.slice(0, 2)}) ${digitos.slice(2)}`;
+        if (digitos.length <= 10) return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 6)}-${digitos.slice(6)}`;
+        return `(${digitos.slice(0, 2)}) ${digitos.slice(2, 7)}-${digitos.slice(7)}`;
+    }
 
-        const agraregamentos = ['obrigado', 'obrigada', 'muito obrigado', 'muito obrigada', 'valeu', 'agradeço', 'ajudou bastante', 'era isso, obrigado', 'perfeito, obrigado'];
-        const ehAgradecimento = agraregamentos.some(ag => p.includes(ag));
-        const temOutraPergunta = p.includes('qual') || p.includes('como') || p.includes('quanto') || p.includes('onde') || p.includes('quando') || p.includes('horário') || p.includes('preco') || p.includes('preço');
+    function atualizarEstadoVisualContatoStorage() {
+        const chkSalvar = document.getElementById("chkSalvarContato");
+        const btnApagar = document.getElementById("btnApagarDadosSalvos");
+        const statusEl = document.getElementById("statusContatoSalvo");
 
-        if (ehAgradecimento && !temOutraPergunta) {
-            resposta = "Por nada! 😊 Fico feliz em ajudar! Sempre que precisar de informações sobre os serviços do WelGrafx, estarei por aqui!";
-            wellyAdicionarMensagem(resposta, 'bot', wellyGerarBotoesNavegacao());
+        let temSalvo = false;
+        try {
+            const bruto = localStorage.getItem(STORAGE_CONTATO_KEY);
+            if (bruto) {
+                const obj = JSON.parse(bruto);
+                temSalvo = Boolean((obj && (obj.nome || obj.telefone)));
+            }
+        } catch (_) {
+            temSalvo = false;
+        }
+
+        if (btnApagar) {
+            if (temSalvo || (chkSalvar && chkSalvar.checked)) {
+                btnApagar.classList.remove("hidden");
+            } else {
+                btnApagar.classList.add("hidden");
+            }
+        }
+
+        if (statusEl) {
+            if (temSalvo && chkSalvar && chkSalvar.checked) {
+                statusEl.innerHTML = `<span class="contato-status-salvo">✓ Dados salvos neste dispositivo.</span> Revise antes de enviar caso precise atualizar.`;
+            } else if (chkSalvar && chkSalvar.checked) {
+                statusEl.textContent = "Preencha seu nome e WhatsApp para salvar localmente neste dispositivo.";
+            } else {
+                statusEl.textContent = "Salva apenas seu nome e telefone/WhatsApp localmente neste navegador (sem arquivos, pagamentos ou histórico de pedidos).";
+            }
+        }
+    }
+
+    function persistirContatoLocalSeAtivo() {
+        const chkSalvar = document.getElementById("chkSalvarContato");
+        const nomeInput = document.getElementById("nome");
+        const telInput = document.getElementById("telefone");
+
+        if (!chkSalvar || !chkSalvar.checked) {
+            atualizarEstadoVisualContatoStorage();
             return;
         }
 
-        if (p === '12' || p.includes('como faço meu pedido') || p.includes('como faço um pedido') || p.includes('como imprimo') || p.includes('quero fazer um pedido') || p.includes('orientação do formulário')) {
-            resposta = `📝 **Tutorial de Pedido de Impressão:**
-Você já está na página de impressão! Siga estas etapas no formulário abaixo:
-1. Escolha o tipo de serviço desejado (Digital, Fotocópia Presencial ou Compra de Folha Sulfite Branca).
-2. Selecione ou envie seu arquivo (ou cole seu texto, se preferir).
-3. Escolha as características da impressão (P&B ou Colorida, Lado da Impressão).
-4. Informe a quantidade de páginas e cópias desejadas.
-5. Selecione os acabamentos disponíveis, caso queira (como grampo ou papel contact).
-6. Confira o resumo completo e os valores apresentados na tela.
-7. Revise suas informações, escolha a forma de pagamento (PIX ou Dinheiro) e clique em "Enviar Pedido e Baixar Comprovante PDF 🚀".`;
-        } else if (p === '1' || p.includes('preço') || p.includes('valor') || p.includes('quanto custa') || p.includes('tabela') || p.includes('quanto fica')) {
-            resposta = `💰 **Preços de impressão (Sulfite 75g):**
-- Folha Sulfite Branca (sem impressão): R$ 0,25 / folha.
-- P&B Simples: R$ 0,50 (1ª a 19ª), R$ 0,40 (20ª a 99ª), R$ 0,35 (100ª ou mais).
-- P&B Cobertura Alta: R$ 1,00 / folha.
-- Colorida Pouca Cor: R$ 1,00 / folha.
-- Colorida Média Cor: R$ 1,35 (avulsa) ou R$ 1,20 (a partir de 6).
-- Colorida Cobertura Total: R$ 2,00 / folha.`;
-        } else if (p === '2' || p.includes('cobertura') || p.includes('tinta') || p.includes('muita cor') || p.includes('fundo colorido')) {
-            resposta = `🎨 **Tipos de Cobertura:**
-A classificação varia conforme a quantidade de tinta na página (de P&B simples até cobertura total). Recomendamos consultar o Guia de Cobertura de Impressão na página principal para ver exemplos visuais detalhados.`;
-        } else if (p === '3' || p.includes('frente e verso') || p.includes('duas faces') || p.includes('verso') || p.includes('como coloco frente e verso')) {
-            resposta = `📄 **Impressão Frente e Verso:**
-Na opção frente e verso, há um acréscimo de 50% sobre o valor de cada lado impresso. Cada lado impresso é contabilizado individualmente, e o papel não é cobrado em dobro. Você pode selecionar essa opção diretamente no formulário de impressão.`;
-        } else if (p === '4' || p.includes('papel') || p.includes('papel grosso') || p.includes('offset') || p.includes('gramatura')) {
-            resposta = `📄 **Tipos de Papel:**
-Atualmente trabalhamos com Papel Sulfite Comum (75g), ideal para documentos e textos do dia a dia, e venda de folhas em branco. Novos papéis (Offset 180g e Offset 250g) estão em preparação para breve!`;
-        } else if (p === '5' || p.includes('acabamento') || p.includes('clips') || p.includes('corte') || p.includes('guilhotina') || p.includes('grampo') || p.includes('contact')) {
-            resposta = `✂️ **Acabamentos Disponíveis:**
-- Grampeado: Grátis (no canto superior esquerdo).
-- Aplicação de Papel Contact: R$ 2,00 por folha A4.
-- Recorte com guilhotina: R$ 0,80 por folha.
-- Organização com clipes: Disponível.`;
-        } else if (p === '6' || p.includes('arquivo') || p.includes('documento') || p.includes('anexar') || p.includes('enviar') || p.includes('onde envio meu arquivo') || p.includes('não estou conseguindo enviar')) {
-            resposta = `📁 **Envio de Arquivos:**
-Você pode anexar arquivos (PDF, DOCX, imagens) diretamente no campo de envio do formulário ou colar um texto clicando no botão "Prefiro colar um texto". Para garantir que o documento seja impresso exatamente como você preparou, recomendamos o envio em PDF.`;
-        } else if (p === '7' || p.includes('xerox') || p.includes('fotocópia') || p.includes('cópia') || p.includes('presencial')) {
-            resposta = `📍 **Fotocópias Presenciais:**
-Caso precise copiar um documento físico, selecione a modalidade "Fotocópia Presencial" no formulário e informe o horário aproximado em que trará o documento até a WelGrafx.`;
-        } else if (p === '8' || p.includes('pix') || p.includes('pagamento') || p.includes('dinheiro')) {
-            resposta = `💳 **Formas de Pagamento:**
-Aceitamos PIX (com QR Code e chave para cópia imediata exibidos ao concluir o pedido) e Dinheiro (na retirada).`;
-        } else if (p === '9' || p.includes('horário') || p.includes('funcionamento') || p.includes('quando imprime') || p.includes('que horas imprime')) {
-            resposta = `⏱️ **Horários de Produção:**
-- Segunda a sexta-feira: 13h às 20h.
-- Sábado: 07h às 20h.
-- Domingo: 07h às 19h.
-- Feriados: 08h às 18h.
+        const nomeVal = nomeInput ? nomeInput.value.trim() : "";
+        const telVal = telInput ? telInput.value.trim() : "";
 
-Os pedidos são recebidos 24 horas por dia, inclusive fora dos horários de produção. A impressão é realizada conforme os horários informados.<br><br><a href="index.html" class="welly-action-chip">📄 Ver informações do WelGrafx</a>`;
-        } else if (p === '10' || p.includes('pdf') || p.includes('converter') || p.includes('conversor') || p.includes('onde converto')) {
-            resposta = `📄 **Conversor de PDF:**
-Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! Acesse nosso Conversor de PDF.<br><br><a href="conversor-pdf.html" class="welly-action-chip">🚀 Converter meu arquivo</a>`;
-        } else if (p === '11' || p.includes('outra') || p.includes('duvida') || p.includes('ajuda')) {
-            resposta = `💬 Para outras dúvidas específicas, você pode entrar em contato diretamente conosco pelo botão do WhatsApp disponível no canto da tela!`;
-        } else {
-            resposta = `Não consegui identificar exatamente sua dúvida. 😊 Você pode escolher uma das opções do menu ou tentar escrever de outra maneira.`;
-        }
+        try {
+            localStorage.setItem(STORAGE_CONTATO_KEY, JSON.stringify({
+                nome: nomeVal,
+                telefone: telVal
+            }));
+        } catch (_) {}
 
-        wellyAdicionarMensagem(resposta, 'bot', wellyGerarBotoesNavegacao());
+        atualizarEstadoVisualContatoStorage();
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
-        wellyExibirMenuPrincipal();
-        calcularValor();
-    });
+    function apagarDadosContatoSalvos() {
+        const chkSalvar = document.getElementById("chkSalvarContato");
+        try {
+            localStorage.removeItem(STORAGE_CONTATO_KEY);
+        } catch (_) {}
+        if (chkSalvar) chkSalvar.checked = false;
+        atualizarEstadoVisualContatoStorage();
+    }
 
+    function carregarContatoSalvoNaVisita() {
+        const chkSalvar = document.getElementById("chkSalvarContato");
+        const nomeInput = document.getElementById("nome");
+        const telInput = document.getElementById("telefone");
+
+        try {
+            const bruto = localStorage.getItem(STORAGE_CONTATO_KEY);
+            if (!bruto) {
+                atualizarEstadoVisualContatoStorage();
+                return;
+            }
+            const dados = JSON.parse(bruto);
+            if (dados && (dados.nome || dados.telefone)) {
+                if (chkSalvar) chkSalvar.checked = true;
+                if (nomeInput && dados.nome && !nomeInput.value) {
+                    nomeInput.value = String(dados.nome).trim();
+                }
+                if (telInput && dados.telefone && !telInput.value) {
+                    telInput.value = formatarTelefoneBR(dados.telefone);
+                }
+            }
+        } catch (_) {}
+        atualizarEstadoVisualContatoStorage();
+    }
+
+    function inicializarContatoStorage() {
+        const chkSalvar = document.getElementById("chkSalvarContato");
+        const nomeInput = document.getElementById("nome");
+        const telInput = document.getElementById("telefone");
+
+        carregarContatoSalvoNaVisita();
+
+        if (chkSalvar) {
+            chkSalvar.addEventListener("change", function () {
+                if (this.checked) {
+                    persistirContatoLocalSeAtivo();
+                } else {
+                    try {
+                        localStorage.removeItem(STORAGE_CONTATO_KEY);
+                    } catch (_) {}
+                    atualizarEstadoVisualContatoStorage();
+                }
+            });
+        }
+
+        if (nomeInput) {
+            nomeInput.addEventListener("input", persistirContatoLocalSeAtivo);
+        }
+
+        if (telInput) {
+            telInput.addEventListener("input", function () {
+                const formatado = formatarTelefoneBR(this.value);
+                if (this.value !== formatado) {
+                    this.value = formatado;
+                }
+                persistirContatoLocalSeAtivo();
+            });
+        }
+    }
+
+    // =========================================================================
+    // GUIA DE COBERTURA E ZOOM CORRIGIDO
+    // =========================================================================
     function toggleGuiaCobertura() {
         const card = document.getElementById('guiaCoberturaCard');
-        const btn = card.querySelector('.guia-cobertura-toggle-btn');
+        const btn = card ? card.querySelector('.guia-cobertura-toggle-btn') : null;
         if (card) {
             const isOpen = card.classList.toggle('aberto');
             if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         }
     }
 
-    function abrirModalZoomGuia() {
-        const modal = document.getElementById('modalZoomGuia');
-        if (modal) modal.classList.add('active');
-    }
+    let isZoomedGuia = false;
 
-    function fecharModalZoomGuia() {
-        const modal = document.getElementById('modalZoomGuia');
+    function resetarZoomImagemGuia() {
         const img = document.getElementById('imgZoomGuia');
-        if (modal) modal.classList.remove('active');
+        isZoomedGuia = false;
         if (img) {
             img.classList.remove('zoomed');
             img.style.transform = 'scale(1)';
         }
     }
 
-    let isZoomedGuia = false;
+    function abrirModalZoomGuia() {
+        const modal = document.getElementById('modalZoomGuia');
+        resetarZoomImagemGuia();
+        if (modal) {
+            modal.classList.add('active');
+        }
+    }
+
+    function fecharModalZoomGuia() {
+        const modal = document.getElementById('modalZoomGuia');
+        resetarZoomImagemGuia();
+        if (modal) {
+            modal.classList.remove('active');
+        }
+    }
+
     function toggleZoomImagem(event) {
         event.stopPropagation();
         const img = document.getElementById('imgZoomGuia');
@@ -2509,13 +3461,16 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
         isZoomedGuia = !isZoomedGuia;
         if (isZoomedGuia) {
             img.classList.add('zoomed');
-            img.style.transform = 'scale(2)';
+            img.style.transform = 'scale(1.85)';
         } else {
             img.classList.remove('zoomed');
             img.style.transform = 'scale(1)';
         }
     }
 
+    // =========================================================================
+    // CARROSSEL E POPUP DE ATUALIZAÇÃO
+    // =========================================================================
     let indiceTabelaAtual = 0;
     const totalTabelas = 3;
 
@@ -2567,85 +3522,101 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
     function fecharPopupAtualizacao() {
         const popup = document.getElementById("popupAtualizacao");
         if (popup) popup.classList.remove("active");
-        sessionStorage.setItem("welgrafx_atualizacao_vista", "true");
+        try {
+            sessionStorage.setItem("welgrafx_atualizacao_vista", "true");
+        } catch (_) {}
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
-        if (!sessionStorage.getItem("welgrafx_atualizacao_vista")) {
-            const popup = document.getElementById("popupAtualizacao");
-            if (popup) popup.classList.add("active");
+    // =========================================================================
+    // ACESSIBILIDADE, TEMA E ESC (SEM RECARREGAMENTOS INDESEJADOS)
+    // =========================================================================
+    let fonteAmpliada = false;
+    function alternarTamanhoFonte() {
+        fonteAmpliada = !fonteAmpliada;
+        document.documentElement.style.setProperty('--font-scale', fonteAmpliada ? '1.12rem' : '1rem');
+    }
+
+    function temCamposPreenchidos() {
+        const nomeEl = document.getElementById("nome");
+        const telEl = document.getElementById("telefone");
+        const arqEl = document.getElementById("arquivo");
+        const txtEl = document.getElementById("textoDireto");
+        const obsEl = document.getElementById("observacoes");
+
+        const nome = nomeEl ? nomeEl.value.trim() : "";
+        const tel = telEl ? telEl.value.trim() : "";
+        const arqA4 = arqEl && arqEl.files ? arqEl.files.length : 0;
+        const texto = txtEl ? txtEl.value.trim() : "";
+        const obs = obsEl ? obsEl.value.trim() : "";
+        return (nome.length > 0 || tel.length > 0 || arqA4 > 0 || texto.length > 0 || obs.length > 0);
+    }
+
+    window.addEventListener("beforeunload", function (e) {
+        if (!permitirSaida && (temCamposPreenchidos() || naAbaPagamento)) {
+            e.preventDefault();
+            e.returnValue = naAbaPagamento
+                ? "Atenção! Você possui um pagamento pendente. Deseja realmente fechar?"
+                : "Você iniciou um preenchimento! Deseja realmente sair sem concluir?";
+            return e.returnValue;
         }
     });
 
-    let fonteAmpliada = false;    
-    function alternarTamanhoFonte() {    
-        fonteAmpliada = !fonteAmpliada;    
-        document.documentElement.style.setProperty('--font-scale', fonteAmpliada ? '1.12rem' : '1rem');    
-    }    
+    window.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+            const modalZoom = document.getElementById("modalZoomGuia");
+            if (modalZoom && modalZoom.classList.contains("active")) {
+                e.preventDefault();
+                fecharModalZoomGuia();
+                return;
+            }
 
-    function temCamposPreenchidos() {    
-        const nome = document.getElementById("nome").value.trim();    
-        const tel = document.getElementById("telefone").value.trim();    
-        const arqA4 = document.getElementById("arquivo").files.length;    
-        const texto = document.getElementById("textoDireto").value.trim();    
-        const obs = document.getElementById("observacoes").value.trim();    
-        return (nome.length > 0 || tel.length > 0 || arqA4 > 0 || texto.length > 0 || obs.length > 0);    
-    }    
+            const modalRevisao = document.getElementById("modalRevisaoPedido");
+            if (modalRevisao && modalRevisao.classList.contains("active")) {
+                e.preventDefault();
+                fecharModalRevisao();
+                return;
+            }
 
-    window.addEventListener("beforeunload", function (e) {    
-        if (!permitirSaida && (temCamposPreenchidos() || naAbaPagamento)) {    
-            e.preventDefault();    
-            e.returnValue = naAbaPagamento     
-                ? "Atenção! Você possui um pagamento pendente. Deseja realmente fechar?"     
-                : "Você iniciou um preenchimento! Deseja realmente sair sem concluir?";    
-            return e.returnValue;    
-        }    
-    });    
+            const popupAtual = document.getElementById("popupAtualizacao");
+            if (popupAtual && popupAtual.classList.contains("active")) {
+                e.preventDefault();
+                fecharPopupAtualizacao();
+                return;
+            }
+        }
+    });
 
-    let escCount = 0;    
-    window.addEventListener("keydown", function(e) {    
-        if (e.key === "Escape") {    
-            const precisaConfirmar = temCamposPreenchidos() || naAbaPagamento;    
-            if (!precisaConfirmar) {    
-                permitirSaida = true;    
-                history.back();    
-                return;    
-            }    
-            escCount++;    
-            if (escCount === 1) {    
-                alert("⚠️ Pressione ESC novamente para confirmar a saída do site.");    
-                setTimeout(() => escCount = 0, 3000);    
-            } else if (escCount >= 2) {    
-                permitirSaida = true;    
-                history.back();    
-            }    
-        }    
-    });    
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
 
-    const themeToggleBtn = document.getElementById('themeToggleBtn');    
-    const themeIcon = document.getElementById('themeIcon');    
-    const themeText = document.getElementById('themeText');    
+    function aplicarTema(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (theme === 'dark') {
+            themeIcon.innerText = '☀️';
+            themeText.innerText = 'Claro';
+        } else {
+            themeIcon.innerText = '🌙';
+            themeText.innerText = 'Escuro';
+        }
+        try {
+            localStorage.setItem('theme', theme);
+        } catch (_) {}
+    }
 
-    function aplicarTema(theme) {    
-        document.documentElement.setAttribute('data-theme', theme);    
-        if (theme === 'dark') {    
-            themeIcon.innerText = '☀️';    
-            themeText.innerText = 'Claro';    
-        } else {    
-            themeIcon.innerText = '🌙';    
-            themeText.innerText = 'Escuro';    
-        }    
-        localStorage.setItem('theme', theme);    
-    }    
+    const savedTheme = (function() {
+        try { return localStorage.getItem('theme') || 'dark'; } catch (_) { return 'dark'; }
+    })();
+    aplicarTema(savedTheme);
 
-    const savedTheme = localStorage.getItem('theme') || 'dark';    
-    aplicarTema(savedTheme);    
+    themeToggleBtn.addEventListener('click', () => {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        aplicarTema(currentTheme === 'dark' ? 'light' : 'dark');
+    });
 
-    themeToggleBtn.addEventListener('click', () => {    
-        const currentTheme = document.documentElement.getAttribute('data-theme');    
-        aplicarTema(currentTheme === 'dark' ? 'light' : 'dark');    
-    });    
-
+    // =========================================================================
+    // CÁLCULOS DE PREÇO E RESUMO (PRESERVADOS INTEGRALMENTE)
+    // =========================================================================
     const selectModalidade = document.getElementById("modalidade_pedido");
     const blocoPresencial = document.getElementById("blocoPresencial");
     const blocoFolhaBranca = document.getElementById("blocoFolhaBranca");
@@ -2653,8 +3624,8 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
     const horarioPresencial = document.getElementById("horario_presencial");
     const qtdFolhaBranca = document.getElementById("qtd_folha_branca");
 
-    const selectTipo = document.getElementById("tipo_impressao");    
-    const inputQtd = document.getElementById("quantidade");    
+    const selectTipo = document.getElementById("tipo_impressao");
+    const inputQtd = document.getElementById("quantidade");
     const inputQtdPaginas = document.getElementById("qtd_paginas");
     const selectAcabamento = document.getElementById("refile");
     const optRedimensionamento = document.getElementById("opt_redimensionamento");
@@ -2663,8 +3634,8 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
     const optClipes = document.getElementById("opt_clipes");
     const optContact = document.getElementById("opt_contact");
 
-    const valorExibicao = document.getElementById("valorTotalExibicao");    
-    const subtotalExibicao = document.getElementById("subtotalExibicao");    
+    const valorExibicao = document.getElementById("valorTotalExibicao");
+    const subtotalExibicao = document.getElementById("subtotalExibicao");
     const itemPrincipalNome = document.getElementById("itemPrincipalNome");
     const itemPrincipalValor = document.getElementById("itemPrincipalValor");
     const rowAdicional1 = document.getElementById("rowAdicional1");
@@ -2710,9 +3681,9 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
         return { custo, detalhe: dParts.join(" + ") };
     }
 
-    function calcularValor() {    
-        let subtotal = 0;    
-        let extras = 0;    
+    function calcularValor() {
+        let subtotal = 0;
+        let extras = 0;
         let nomeServicoPrincipal = "Impressão P&B simples";
 
         const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
@@ -3002,12 +3973,12 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
 
         if (itemPrincipalNome) itemPrincipalNome.innerText = nomeServicoPrincipal;
         if (itemPrincipalValor) itemPrincipalValor.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
-        if (subtotalExibicao) subtotalExibicao.innerText = `R$ ${totalFinal.toFixed(2).replace('.', ',')}`;    
-        if (valorExibicao) valorExibicao.innerText = `R$ ${totalFinal.toFixed(2).replace('.', ',')}`;    
-        
+        if (subtotalExibicao) subtotalExibicao.innerText = `R$ ${totalFinal.toFixed(2).replace('.', ',')}`;
+        if (valorExibicao) valorExibicao.innerText = `R$ ${totalFinal.toFixed(2).replace('.', ',')}`;
+
         atualizarResumoConferencia();
-        return totalFinal;    
-    }    
+        return totalFinal;
+    }
 
     function atualizarResumoConferencia() {
         const resumoServico = document.getElementById("resumoServico");
@@ -3031,7 +4002,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             else if (isPresencial) resumoServico.innerText = "Fotocópia Presencial";
             else resumoServico.innerText = "Impressão A4";
         }
-        
+
         const tipoMap = {
             'pb': 'P&B Simples',
             'pb_cobertura_alta': 'P&B Cobertura Alta',
@@ -3044,7 +4015,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             if (isFolhaBranca) resumoTipo.innerText = "Folha Sulfite 75g Branca";
             else resumoTipo.innerText = tipoMap[selectTipo ? selectTipo.value : 'pb'] || 'P&B Simples';
         }
-        
+
         let pDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
         if (isNaN(pDoc) || pDoc < 1) pDoc = 1;
 
@@ -3053,7 +4024,7 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
 
         const ladoOpcao = document.querySelector('input[name="Lado da Impressao"]:checked');
         const strLado = ladoOpcao ? ladoOpcao.value : 'Somente frente';
-        
+
         let numFolhas = 1;
         let totPag = 1;
 
@@ -3217,6 +4188,9 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
         inputTexto.addEventListener("input", atualizarResumoConferencia);
     }
 
+    // =========================================================================
+    // COMPROVANTE PDF REFORMULADO (A4, SEM CORTES, QUEBRA AUTOMÁTICA, MULTI-PÁGINA)
+    // =========================================================================
     function geradorComprovantePDF(dadosPedido) {
         try {
             const { jsPDF } = window.jspdf;
@@ -3226,190 +4200,333 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
                 format: 'a4'
             });
 
-            doc.setFont("Helvetica", "bold");
-            doc.setFontSize(22);
-            doc.setTextColor(2, 132, 199);
-            doc.text("WelGrafx", 20, 20);
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+            const margemEsq = 16;
+            const margemDir = 16;
+            const larguraUtil = pageWidth - margemEsq - margemDir;
+            const limiteInferior = pageHeight - 24;
+            let y = 18;
 
-            doc.setFont("Helvetica", "normal");
-            doc.setFontSize(10);
-            doc.setTextColor(100, 116, 139);
-            doc.text("Comprovante Oficial de Solicitação", 20, 27);
+            function desenharRodapePagina() {
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.3);
+                doc.line(margemEsq, pageHeight - 17, pageWidth - margemDir, pageHeight - 17);
 
-            doc.setDrawColor(203, 213, 225);
-            doc.setLineWidth(0.5);
-            doc.setLineDashPattern([1, 1], 0);
-            doc.line(20, 32, 190, 32);
-            doc.setLineDashPattern([], 0);
-
-            doc.setFont("Helvetica", "bold");
-            doc.setFontSize(13);
-            doc.setTextColor(15, 23, 42);
-            doc.text("Detalhes do Pedido", 20, 42);
-
-            doc.setFont("Helvetica", "normal");
-            doc.setFontSize(10);
-            
-            let y = 50;
-            const addItem = (label, val) => {
-                doc.setFont("Helvetica", "bold");
-                doc.setTextColor(71, 85, 105);
-                doc.text(label + ":", 20, y);
                 doc.setFont("Helvetica", "normal");
-                doc.setTextColor(15, 23, 42);
-                doc.text(String(val || "-"), 75, y);
-                y += 7;
-            };
-
-            addItem("Protocolo / ID", dadosPedido.protocolo);
-            addItem("Data e Hora", dadosPedido.dataHora);
-            addItem("Nome do Cliente", dadosPedido.nome);
-            addItem("WhatsApp", dadosPedido.telefone);
-            addItem("Modalidade", dadosPedido.modalidade);
-            if (dadosPedido.isPresencial) {
-                addItem("Previsão Comparecimento", dadosPedido.horarioPresencial);
-            } else if (!dadosPedido.isFolhaBranca) {
-                addItem("Nome do Arquivo", dadosPedido.arquivoNome);
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                const avisoRodape = "WelGrafx — Comprovante de solicitação de pedido (não equivale à confirmação de conclusão da produção). Obrigado pela preferência!";
+                const linhasRodape = doc.splitTextToSize(avisoRodape, larguraUtil);
+                doc.text(linhasRodape, margemEsq, pageHeight - 12);
             }
-            addItem("Quantidade de Páginas", dadosPedido.qtdPaginas);
-            addItem("Tipo de Impressão", dadosPedido.tipoImpressao);
-            addItem("Lado da Impressão", dadosPedido.lado);
-            addItem("Quantidade de Cópias", dadosPedido.copias);
-            addItem("Folhas Físicas Estimadas", dadosPedido.folhasFisicas);
-            addItem("Acabamento", dadosPedido.acabamento);
-            addItem("Forma de Pagamento", dadosPedido.pagamento);
-            addItem("Observações", dadosPedido.observacoes || "Nenhuma");
 
-            y += 2;
-            doc.setLineDashPattern([1, 1], 0);
-            doc.line(20, y, 190, y);
-            doc.setLineDashPattern([], 0);
-            y += 8;
+            function garantirEspaco(alturaNecessaria) {
+                if (y + alturaNecessaria > limiteInferior) {
+                    desenharRodapePagina();
+                    doc.addPage();
+                    y = 18;
+                    doc.setFont("Helvetica", "bold");
+                    doc.setFontSize(10);
+                    doc.setTextColor(2, 132, 199);
+                    doc.text(`WelGrafx — Comprovante de Pedido (${dadosPedido.protocolo}) [Continuação]`, margemEsq, y);
+                    y += 8;
+                }
+            }
+
+            // CABEÇALHO
+            doc.setFillColor(2, 132, 199);
+            doc.roundedRect(margemEsq, y - 6, larguraUtil, 22, 3, 3, "F");
+
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(17);
+            doc.setTextColor(255, 255, 255);
+            doc.text("WelGrafx", margemEsq + 5, y + 3);
 
             doc.setFont("Helvetica", "bold");
             doc.setFontSize(11);
-            doc.setTextColor(15, 23, 42);
-            doc.text("Resumo de Valores", 20, y);
-            y += 7;
+            doc.text("COMPROVANTE DE PEDIDO", pageWidth - margemDir - 5, y + 3, { align: "right" });
 
             doc.setFont("Helvetica", "normal");
-            doc.setFontSize(10);
+            doc.setFontSize(8.5);
+            doc.text(`ID: ${dadosPedido.protocolo}   |   Data/Hora: ${dadosPedido.dataHora}`, margemEsq + 5, y + 11);
 
-            doc.text(dadosPedido.itemPrincipalNome, 20, y);
-            doc.text(dadosPedido.itemPrincipalValor, 170, y, { align: "right" });
-            y += 6;
+            y += 24;
 
-            if (dadosPedido.temContact) {
-                doc.text(dadosPedido.contactTexto, 20, y);
-                doc.text(dadosPedido.contactValor, 170, y, { align: "right" });
-                y += 6;
+            function adicionarSecaoTitulo(titulo) {
+                garantirEspaco(12);
+                doc.setFillColor(241, 245, 249);
+                doc.rect(margemEsq, y - 4, larguraUtil, 7.5, "F");
+                doc.setFont("Helvetica", "bold");
+                doc.setFontSize(10);
+                doc.setTextColor(2, 132, 199);
+                doc.text(titulo, margemEsq + 2, y + 1);
+                y += 9;
             }
 
-            if (dadosPedido.temGuilhotina) {
-                doc.text(dadosPedido.guilhotinaTexto, 20, y);
-                doc.text(dadosPedido.guilhotinaValor, 170, y, { align: "right" });
-                y += 6;
+            function adicionarLinhaChaveValor(rotulo, valor) {
+                const textoValor = String(valor && String(valor).trim() ? valor : "—");
+                const colRotuloLargura = 46;
+                const xValor = margemEsq + colRotuloLargura + 3;
+                const larguraValor = larguraUtil - colRotuloLargura - 3;
+
+                doc.setFont("Helvetica", "bold");
+                doc.setFontSize(9);
+                const linhasRotulo = doc.splitTextToSize(rotulo + ":", colRotuloLargura);
+
+                doc.setFont("Helvetica", "normal");
+                doc.setFontSize(9);
+                const linhasValor = doc.splitTextToSize(textoValor, larguraValor);
+
+                const qtdLinhas = Math.max(linhasRotulo.length, linhasValor.length);
+                const alturaLinha = 4.3;
+                const espacoBloco = qtdLinhas * alturaLinha + 2.2;
+
+                garantirEspaco(espacoBloco);
+
+                doc.setFont("Helvetica", "bold");
+                doc.setTextColor(71, 85, 105);
+                doc.text(linhasRotulo, margemEsq, y);
+
+                doc.setFont("Helvetica", "normal");
+                doc.setTextColor(15, 23, 42);
+                doc.text(linhasValor, xValor, y);
+
+                y += espacoBloco;
             }
 
-            if (dadosPedido.temClipes) {
-                doc.text("Organização com clipes", 20, y);
-                doc.text("Grátis", 170, y, { align: "right" });
-                y += 6;
+            // IDENTIFICAÇÃO DO CLIENTE
+            adicionarSecaoTitulo("IDENTIFICAÇÃO DO CLIENTE");
+            adicionarLinhaChaveValor("Nome", dadosPedido.nome);
+            adicionarLinhaChaveValor("Telefone / WhatsApp", dadosPedido.telefone);
+            y += 2;
+
+            // DETALHES DO PEDIDO
+            adicionarSecaoTitulo("DETALHES DO PEDIDO");
+            adicionarLinhaChaveValor("Tipo de serviço", dadosPedido.modalidade);
+            if (dadosPedido.isPresencial) {
+                adicionarLinhaChaveValor("Previsão presencial", dadosPedido.horarioPresencial);
+            } else if (!dadosPedido.isFolhaBranca) {
+                adicionarLinhaChaveValor("Arquivo enviado", dadosPedido.arquivoNome);
+            }
+            adicionarLinhaChaveValor("Tipo de papel", dadosPedido.tipoPapel || "Sulfite A4 75g");
+            adicionarLinhaChaveValor("Quantidade", dadosPedido.quantidadeResumo || `Páginas: ${dadosPedido.qtdPaginas} | Cópias: ${dadosPedido.copias} | Folhas: ${dadosPedido.folhasFisicas}`);
+            adicionarLinhaChaveValor("Configurações", `${dadosPedido.tipoImpressao} — ${dadosPedido.lado}`);
+            adicionarLinhaChaveValor("Acabamentos", dadosPedido.acabamentosResumo || dadosPedido.acabamento);
+            adicionarLinhaChaveValor("Forma de pagamento", dadosPedido.pagamento);
+            adicionarLinhaChaveValor("Observações", dadosPedido.observacoes || "Nenhuma");
+            y += 2;
+
+            // RESUMO FINANCEIRO (TABELA AJUSTÁVEL)
+            adicionarSecaoTitulo("RESUMO FINANCEIRO");
+
+            const colItemX = margemEsq + 2;
+            const colQtdX = margemEsq + larguraUtil * 0.56;
+            const colUnitX = margemEsq + larguraUtil * 0.76;
+            const colTotalDirX = pageWidth - margemDir - 2;
+            const larguraItem = larguraUtil * 0.52;
+
+            garantirEspaco(8);
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(8.5);
+            doc.setTextColor(71, 85, 105);
+            doc.text("Item / Serviço", colItemX, y);
+            doc.text("Qtd", colQtdX, y, { align: "center" });
+            doc.text("Unit.", colUnitX, y, { align: "right" });
+            doc.text("Valor", colTotalDirX, y, { align: "right" });
+            y += 2;
+            doc.setDrawColor(148, 163, 184);
+            doc.setLineWidth(0.3);
+            doc.line(margemEsq, y, pageWidth - margemDir, y);
+            y += 4.5;
+
+            function adicionarItemTabelaFinanceira(descricao, qtdStr, unitStr, valorStr) {
+                doc.setFont("Helvetica", "normal");
+                doc.setFontSize(8.8);
+                const linhasDesc = doc.splitTextToSize(String(descricao), larguraItem);
+                const alturaItem = linhasDesc.length * 4.2 + 2.5;
+                garantirEspaco(alturaItem);
+
+                doc.setTextColor(15, 23, 42);
+                doc.text(linhasDesc, colItemX, y);
+                doc.setTextColor(71, 85, 105);
+                doc.text(String(qtdStr || "-"), colQtdX, y, { align: "center" });
+                doc.text(String(unitStr || "-"), colUnitX, y, { align: "right" });
+                doc.setFont("Helvetica", "bold");
+                doc.setTextColor(15, 23, 42);
+                doc.text(String(valorStr), colTotalDirX, y, { align: "right" });
+
+                y += alturaItem;
             }
 
-            if (dadosPedido.temEtiquetas) {
-                doc.text("Etiquetas simples (A4)", 20, y);
-                doc.text("R$ 1,50", 170, y, { align: "right" });
-                y += 6;
-            }
+            const itensFin = Array.isArray(dadosPedido.itensFinanceiros) ? dadosPedido.itensFinanceiros : [
+                {
+                    nome: dadosPedido.itemPrincipalNome,
+                    qtd: dadosPedido.folhasFisicas,
+                    unit: "Tab.",
+                    valor: dadosPedido.itemPrincipalValor
+                }
+            ];
 
-            if (dadosPedido.temRedim) {
-                doc.text("Redimensionamento", 20, y);
-                doc.text("R$ 2,00", 170, y, { align: "right" });
-                y += 6;
-            }
+            itensFin.forEach(item => {
+                adicionarItemTabelaFinanceira(item.nome, item.qtd, item.unit, item.valor);
+            });
 
             y += 2;
-            doc.setLineDashPattern([0.5, 0.5], 0);
-            doc.line(20, y, 190, y);
-            doc.setLineDashPattern([], 0);
-            y += 8;
+            garantirEspaco(24);
+            doc.setDrawColor(203, 213, 225);
+            doc.line(margemEsq, y, pageWidth - margemDir, y);
+            y += 5.5;
 
             doc.setFont("Helvetica", "bold");
-            doc.setFontSize(13);
-            doc.setTextColor(16, 185, 129);
-            doc.text("Valor Final do Pedido:", 20, y);
-            doc.text(dadosPedido.valorTotal, 170, y, { align: "right" });
+            doc.setFontSize(9.5);
+            doc.setTextColor(71, 85, 105);
+            doc.text("Subtotal:", colUnitX - 10, y, { align: "right" });
+            doc.setTextColor(15, 23, 42);
+            doc.text(dadosPedido.subtotalFormatado || dadosPedido.valorTotal, colTotalDirX, y, { align: "right" });
+            y += 5;
 
-            y += 20;
-            if (dadosPedido.isPresencial) {
-                doc.setFont("Helvetica", "italic");
-                doc.setFontSize(8);
-                doc.setTextColor(245, 158, 11);
-                doc.text("Nota: O horário informado é apenas uma previsão de comparecimento,", 20, y);
-                doc.text("não constituindo confirmação automática de agendamento.", 20, y + 4);
-                y += 8;
+            if (dadosPedido.descontoFormatado && dadosPedido.descontoValorNum > 0) {
+                doc.setTextColor(16, 185, 129);
+                doc.text("Descontos:", colUnitX - 10, y, { align: "right" });
+                doc.text(`- ${dadosPedido.descontoFormatado}`, colTotalDirX, y, { align: "right" });
+                y += 5;
             }
 
-            doc.setFont("Helvetica", "italic");
-            doc.setFontSize(9);
-            doc.setTextColor(100, 116, 139);
-            doc.text("WelGrafx — Emitido eletronicamente via sistema de autoatendimento.", 20, y);
-            doc.text("Este documento serve como comprovante oficial de solicitação.", 20, y + 5);
+            doc.setFillColor(236, 253, 245);
+            doc.roundedRect(margemEsq, y - 3.5, larguraUtil, 9.5, 2, 2, "F");
+            doc.setFont("Helvetica", "bold");
+            doc.setFontSize(11);
+            doc.setTextColor(15, 23, 42);
+            doc.text("TOTAL FINAL:", colItemX + 1, y + 2.5);
+            doc.setTextColor(16, 185, 129);
+            doc.text(dadosPedido.valorTotal, colTotalDirX, y + 2.5, { align: "right" });
+            y += 14;
 
+            if (dadosPedido.isPresencial) {
+                garantirEspaco(12);
+                doc.setFont("Helvetica", "italic");
+                doc.setFontSize(8);
+                doc.setTextColor(180, 83, 9);
+                const notaPres = doc.splitTextToSize("Nota: O horário informado é apenas uma previsão de comparecimento, não constituindo confirmação automática de agendamento.", larguraUtil);
+                doc.text(notaPres, margemEsq, y);
+                y += notaPres.length * 4 + 4;
+            }
+
+            desenharRodapePagina();
             doc.save("comprovante-welgrafx.pdf");
         } catch (err) {
             console.error("Erro ao gerar PDF:", err);
         }
     }
 
+    // =========================================================================
+    // VALIDAÇÃO, REVISÃO ANTES DO ENVIO E PROCESSAMENTO REAL
+    // =========================================================================
     const formImpressao = document.getElementById("formImpressao");
     const telaSucesso = document.getElementById("telaSucesso");
     const boxDetalhesPagamento = document.getElementById("boxDetalhesPagamento");
     const btnNotificarWhats = document.getElementById("btnNotificarWhats");
     const modalLoadingPdf = document.getElementById("modalLoadingPdf");
 
-    formImpressao.addEventListener("submit", function (e) {
+    function validarFormularioCompleto() {
+        const erros = [];
+        const nomeEl = document.getElementById("nome");
+        const telEl = document.getElementById("telefone");
+        const nomeVal = nomeEl ? nomeEl.value.trim() : "";
+        const telVal = telEl ? telEl.value.trim() : "";
+        const digitosTel = telVal.replace(/\D/g, "");
+
+        if (!nomeVal || nomeVal.length < 2) {
+            erros.push("Informe seu nome completo.");
+        }
+        if (!digitosTel || digitosTel.length < 10) {
+            erros.push("Informe um número de telefone/WhatsApp válido com DDD.");
+        }
+
         const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
         const isPresencial = modalidadeVal === "presencial";
         const isFolhaBranca = modalidadeVal === "folha_branca";
 
-        if (isPresencial || isFolhaBranca) {
-            const hFile = document.getElementById("arquivo");
-            if (hFile) hFile.value = "";
+        if (isFolhaBranca) {
+            const qBranca = parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : "0", 10);
+            if (isNaN(qBranca) || qBranca < 1) {
+                erros.push("Informe uma quantidade válida de folhas em branco (mínimo 1).");
+            }
+        } else {
+            const pDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : "0", 10);
+            const cCop = parseInt(inputQtd ? inputQtd.value : "0", 10);
+            if (isNaN(pDoc) || pDoc < 1) {
+                erros.push("Informe a quantidade total de páginas do documento (mínimo 1).");
+            }
+            if (isNaN(cCop) || cCop < 1) {
+                erros.push("Informe a quantidade de cópias (mínimo 1).");
+            }
         }
+
+        if (isPresencial) {
+            const hPres = horarioPresencial ? horarioPresencial.value.trim() : "";
+            if (!hPres) {
+                erros.push("Informe a data e horário aproximado para a fotocópia presencial.");
+            }
+        } else if (!isFolhaBranca) {
+            if (modoTextoAtivo) {
+                const txt = inputTexto ? inputTexto.value.trim() : "";
+                if (!txt) {
+                    erros.push("Cole o texto para impressão ou alterne para anexar um arquivo.");
+                }
+            } else {
+                const arq = inputArquivo && inputArquivo.files && inputArquivo.files[0] ? inputArquivo.files[0] : null;
+                if (!arq) {
+                    erros.push("Anexe um arquivo para impressão ou clique em 'Prefiro colar um texto'.");
+                } else {
+                    const maxBytes = 10 * 1024 * 1024;
+                    if (arq.size > maxBytes) {
+                        erros.push("O arquivo excede o limite máximo de 10.00MB.");
+                    }
+                    const extPermitidas = [".pdf", ".doc", ".docx", ".png", ".jpg", ".jpeg"];
+                    const nomeLower = arq.name.toLowerCase();
+                    if (!extPermitidas.some(ext => nomeLower.endsWith(ext))) {
+                        erros.push("Formato de arquivo não suportado. Utilize PDF, DOC, DOCX, PNG, JPG ou JPEG.");
+                    }
+                }
+            }
+        }
+
+        return erros;
+    }
+
+    function coletarSnapshotPedido() {
+        const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
+        const isPresencial = modalidadeVal === "presencial";
+        const isFolhaBranca = modalidadeVal === "folha_branca";
 
         const totalCalculado = calcularValor();
-        const elemHiddenTotal = document.getElementById("hidden_total");
-        if (elemHiddenTotal) elemHiddenTotal.value = `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`;
+        const totalFormatado = `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`;
 
         const tipoTextoObj = selectTipo ? selectTipo.options[selectTipo.selectedIndex] : null;
-        const elemHiddenTipoText = document.getElementById("hidden_tipo_texto");
-        if (elemHiddenTipoText) {
-            if (isFolhaBranca) elemHiddenTipoText.value = "Folha Sulfite Branca";
-            else elemHiddenTipoText.value = tipoTextoObj ? tipoTextoObj.text : "P&B";
-        }
-
-        naAbaPagamento = true;
-
-        if (modalLoadingPdf) modalLoadingPdf.classList.add("active");
-
-        const protocolo = "WG-" + Math.floor(100000 + Math.random() * 900000);
-        const agora = new Date();
-        const dataHoraStr = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR");
         const nomeCliente = document.getElementById("nome") ? document.getElementById("nome").value.trim() : "";
         const telCliente = document.getElementById("telefone") ? document.getElementById("telefone").value.trim() : "";
-        
+
         let nomeArquivo = "Nenhum";
         const arq = inputArquivo && inputArquivo.files && inputArquivo.files[0] ? inputArquivo.files[0] : null;
-        if (arq) nomeArquivo = arq.name;
+        if (isFolhaBranca) {
+            nomeArquivo = "Não se aplica (Folhas em branco)";
+        } else if (isPresencial) {
+            nomeArquivo = "Documento Físico (Presencial)";
+        } else if (modoTextoAtivo) {
+            nomeArquivo = "Texto colado diretamente";
+        } else if (arq) {
+            nomeArquivo = arq.name;
+        }
 
-        const qtdP = isFolhaBranca ? (qtdFolhaBranca ? qtdFolhaBranca.value : "1") : document.getElementById("qtd_paginas").value;
+        const qtdP = isFolhaBranca ? (qtdFolhaBranca ? qtdFolhaBranca.value : "1") : (inputQtdPaginas ? inputQtdPaginas.value : "1");
         const ladoOpObj = document.querySelector('input[name="Lado da Impressao"]:checked');
-        const ladoStr = isFolhaBranca ? "N/A" : (ladoOpObj ? ladoOpObj.value : "Somente frente");
-        const qtdC = isFolhaBranca ? "1" : document.getElementById("quantidade").value;
+        const ladoStr = isFolhaBranca ? "Não se aplica" : (ladoOpObj ? ladoOpObj.value : "Somente frente");
+        const qtdC = isFolhaBranca ? "1" : (inputQtd ? inputQtd.value : "1");
         const pDocNum = parseInt(qtdP) || 1;
         const cCopNum = parseInt(qtdC) || 1;
+
         let totalFolhasFisicas = 1;
         if (isFolhaBranca) {
             totalFolhasFisicas = pDocNum;
@@ -3417,116 +4534,426 @@ Você pode preparar seu arquivo gratuitamente antes de solicitar a impressão! A
             const folhasPorCopia = ladoStr === "Frente e verso" ? Math.ceil(pDocNum / 2) : pDocNum;
             totalFolhasFisicas = folhasPorCopia * cCopNum;
         }
-        const acab = document.getElementById("refile").value === 'grampeado' ? 'Grampeado' : 'Sem acabamento';
-        const pagForm = document.querySelector('input[name="Forma de Pagamento"]:checked').value;
-        const obsText = document.getElementById("observacoes").value;
-        const horarioStr = horarioPresencial ? horarioPresencial.value : "";
 
-        let contactTexto = "";
-        let contactValor = "";
+        const acab = (selectAcabamento && selectAcabamento.value === 'grampeado') ? 'Grampeado (canto superior esquerdo)' : 'Sem acabamento';
+        const extrasLista = [];
+        const itensFinanceiros = [];
+
+        const itemPrincipalStr = itemPrincipalNome ? itemPrincipalNome.innerText : "Serviço Principal";
+        const itemPrincipalValStr = itemPrincipalValor ? itemPrincipalValor.innerText : totalFormatado;
+        itensFinanceiros.push({
+            nome: itemPrincipalStr,
+            qtd: isFolhaBranca ? `${totalFolhasFisicas} fls` : `${pDocNum * cCopNum} págs`,
+            unit: isFolhaBranca ? "R$ 0,25" : "Tabela",
+            valor: itemPrincipalValStr
+        });
+
         if (optContact && optContact.checked) {
             const custoC = totalFolhasFisicas * 2.00;
-            contactTexto = `Aplicação de papel contact (${totalFolhasFisicas} fls)`;
-            contactValor = `R$ ${custoC.toFixed(2).replace('.', ',')}`;
+            const labelC = `Aplicação de papel contact (${totalFolhasFisicas} fls)`;
+            const valC = `R$ ${custoC.toFixed(2).replace('.', ',')}`;
+            extrasLista.push(`${labelC}: ${valC}`);
+            itensFinanceiros.push({ nome: labelC, qtd: `${totalFolhasFisicas} fls`, unit: "R$ 2,00", valor: valC });
         }
-
-        let guilhotinaTexto = "";
-        let guilhotinaValor = "";
         if (optGuilhotina && optGuilhotina.checked) {
             const custoG = totalFolhasFisicas * 0.80;
-            guilhotinaTexto = `Recorte com guilhotina (${totalFolhasFisicas} fls)`;
-            guilhotinaValor = `R$ ${custoG.toFixed(2).replace('.', ',')}`;
+            const labelG = `Recorte com guilhotina (${totalFolhasFisicas} fls)`;
+            const valG = `R$ ${custoG.toFixed(2).replace('.', ',')}`;
+            extrasLista.push(`${labelG}: ${valG}`);
+            itensFinanceiros.push({ nome: labelG, qtd: `${totalFolhasFisicas} fls`, unit: "R$ 0,80", valor: valG });
+        }
+        if (optClipes && optClipes.checked) {
+            extrasLista.push("Organização com clipes (Grátis)");
+            itensFinanceiros.push({ nome: "Organização com clipes", qtd: "1", unit: "Grátis", valor: "Grátis" });
+        }
+        if (optEtiquetas && optEtiquetas.checked) {
+            extrasLista.push("Impressão de folha com etiquetas simples (R$ 1,50)");
+            itensFinanceiros.push({ nome: "Etiquetas simples (A4)", qtd: "1", unit: "R$ 1,50", valor: "R$ 1,50" });
+        }
+        if (optRedimensionamento && optRedimensionamento.checked) {
+            extrasLista.push("Redimensionamento do Documento (R$ 2,00)");
+            itensFinanceiros.push({ nome: "Redimensionamento do Documento", qtd: "1", unit: "R$ 2,00", valor: "R$ 2,00" });
         }
 
-        const dadosComprovante = {
-            protocolo,
-            dataHora: dataHoraStr,
-            nome: nomeCliente,
-            telefone: telCliente,
-            modalidade: isFolhaBranca ? "Compra de Folha Branca" : (isPresencial ? "Fotocópia Presencial" : "Impressão Digital"),
+        const acabamentosResumo = [acab, ...extrasLista].join(" • ");
+        const pagFormObj = document.querySelector('input[name="Forma de Pagamento"]:checked');
+        const pagForm = pagFormObj ? pagFormObj.value : "PIX";
+        const obsText = document.getElementById("observacoes") ? document.getElementById("observacoes").value.trim() : "";
+        const horarioStr = horarioPresencial ? horarioPresencial.value : "";
+
+        return {
+            modalidadeVal,
             isPresencial,
             isFolhaBranca,
-            horarioPresencial: horarioStr,
+            modalidade: isFolhaBranca ? "Compra de Folha Branca" : (isPresencial ? "Fotocópia Presencial" : "Impressão Digital"),
+            nome: nomeCliente,
+            telefone: telCliente,
             arquivoNome: nomeArquivo,
             qtdPaginas: qtdP,
-            tipoImpressao: isFolhaBranca ? "Folha Sulfite 75g Branca" : (tipoTextoObj ? tipoTextoObj.text : "P&B Simples"),
-            lado: ladoStr,
             copias: qtdC,
             folhasFisicas: totalFolhasFisicas + " folhas",
+            totalFolhasFisicas,
+            tipoImpressao: isFolhaBranca ? "Folha Sulfite 75g Branca" : (tipoTextoObj ? tipoTextoObj.text : "P&B Simples"),
+            tipoImpressaoValorCod: selectTipo ? selectTipo.value : "pb",
+            lado: ladoStr,
             acabamento: acab,
+            acabamentosResumo,
+            horarioPresencial: horarioStr,
             pagamento: pagForm,
             observacoes: obsText,
-            itemPrincipalNome: itemPrincipalNome ? itemPrincipalNome.innerText : "Serviço Principal",
-            itemPrincipalValor: itemPrincipalValor ? itemPrincipalValor.innerText : "R$ 0,25",
-            temContact: optContact && optContact.checked,
-            contactTexto,
-            contactValor,
-            temGuilhotina: optGuilhotina && optGuilhotina.checked,
-            guilhotinaTexto,
-            guilhotinaValor,
-            temClipes: optClipes && optClipes.checked,
-            temEtiquetas: optEtiquetas && optEtiquetas.checked,
-            temRedim: optRedimensionamento && optRedimensionamento.checked,
-            valorTotal: `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`
+            itensFinanceiros,
+            itemPrincipalNome: itemPrincipalStr,
+            itemPrincipalValor: itemPrincipalValStr,
+            subtotalFormatado: subtotalExibicao ? subtotalExibicao.innerText : totalFormatado,
+            descontoValorNum: 0,
+            descontoFormatado: "",
+            valorTotal: totalFormatado,
+            totalCalculado
+        };
+    }
+
+    function abrirModalRevisaoPedido(snapshot) {
+        const modal = document.getElementById("modalRevisaoPedido");
+        const listaEl = document.getElementById("revisaoListaDados");
+        const finEl = document.getElementById("revisaoResumoFinanceiro");
+        const chkConf = document.getElementById("chkConfirmarRevisao");
+        const erroBox = document.getElementById("revisaoErroMsg");
+
+        if (!modal || !listaEl || !finEl) return;
+
+        if (chkConf) chkConf.checked = false;
+        if (erroBox) {
+            erroBox.classList.add("hidden");
+            erroBox.innerHTML = "";
+        }
+
+        const linhas = [
+            ["Nome do cliente", snapshot.nome],
+            ["Telefone / WhatsApp", snapshot.telefone],
+            ["Tipo de serviço", snapshot.modalidade]
+        ];
+
+        if (!snapshot.isFolhaBranca && !snapshot.isPresencial) {
+            linhas.push(["Arquivo / Conteúdo", snapshot.arquivoNome]);
+        }
+        if (snapshot.isPresencial) {
+            linhas.push(["Previsão de comparecimento", snapshot.horarioPresencial || "Não informada"]);
+        }
+        if (!snapshot.isFolhaBranca) {
+            linhas.push(["Quantidade de páginas", snapshot.qtdPaginas]);
+            linhas.push(["Quantidade de cópias", snapshot.copias]);
+            linhas.push(["Tipo de papel", "Sulfite A4 75g"]);
+            linhas.push(["Tipo de impressão", snapshot.tipoImpressao]);
+            linhas.push(["Cobertura / Lado", snapshot.lado]);
+        } else {
+            linhas.push(["Quantidade de folhas", snapshot.folhasFisicas]);
+            linhas.push(["Tipo de papel", "Sulfite A4 75g (Sem impressão)"]);
+        }
+
+        linhas.push(["Acabamentos e extras", snapshot.acabamentosResumo]);
+        linhas.push(["Forma de pagamento", snapshot.pagamento]);
+        if (snapshot.observacoes) {
+            linhas.push(["Observações", snapshot.observacoes]);
+        }
+
+        listaEl.innerHTML = linhas.map(([rot, val]) => `
+            <div class="revisao-linha">
+                <span class="revisao-rotulo">${rot}:</span>
+                <span class="revisao-valor">${val}</span>
+            </div>
+        `).join("");
+
+        const itensHtml = snapshot.itensFinanceiros.map(item => `
+            <div class="price-item-row">
+                <span>${item.nome} (${item.qtd})</span>
+                <span>${item.valor}</span>
+            </div>
+        `).join("");
+
+        finEl.innerHTML = `
+            <div style="font-weight: 800; color: var(--primary); margin-bottom: 4px;">Resumo Financeiro</div>
+            ${itensHtml}
+            <div class="price-item-row" style="border-top: 1px dashed var(--border-color); padding-top: 6px;">
+                <span>Subtotal:</span>
+                <span>${snapshot.subtotalFormatado}</span>
+            </div>
+            <div class="revisao-total-destaque">
+                <span>Valor Final:</span>
+                <strong>${snapshot.valorTotal}</strong>
+            </div>
+        `;
+
+        modal.classList.add("active");
+    }
+
+    function fecharModalRevisao() {
+        const modal = document.getElementById("modalRevisaoPedido");
+        if (modal) modal.classList.remove("active");
+    }
+
+    function exibirErroNoProcessamento(mensagem) {
+        envioEmAndamento = false;
+        if (timeoutEnvioWatchdog) {
+            clearTimeout(timeoutEnvioWatchdog);
+            timeoutEnvioWatchdog = null;
+        }
+        const btnConf = document.getElementById("btnConfirmarEnviarPedido");
+        if (btnConf) btnConf.disabled = false;
+
+        const procDiv = document.getElementById("loadingEstadoProcessando");
+        const errDiv = document.getElementById("loadingEstadoErro");
+        const msgEl = document.getElementById("mensagemErroEnvio");
+
+        if (procDiv) procDiv.classList.add("hidden");
+        if (errDiv) errDiv.classList.remove("hidden");
+        if (msgEl) msgEl.innerText = mensagem;
+        if (modalLoadingPdf) modalLoadingPdf.classList.add("active");
+    }
+
+    function fecharModalProcessamentoErro() {
+        envioEmAndamento = false;
+        if (modalLoadingPdf) modalLoadingPdf.classList.remove("active");
+    }
+
+    function tentarNovamenteEnvio() {
+        if (!dadosPedidoPendenteEnvio) {
+            fecharModalProcessamentoErro();
+            return;
+        }
+        executarEnvioReal(dadosPedidoPendenteEnvio);
+    }
+
+    function atualizarProgressoEnvio(pct, etapaTexto) {
+        const barra = document.getElementById("barraProgressoEnvio");
+        const txt = document.getElementById("textoProgressoEnvio");
+        if (barra) barra.style.width = `${pct}%`;
+        if (txt && etapaTexto) txt.innerText = etapaTexto;
+    }
+
+    function executarEnvioReal(snapshot) {
+        if (envioEmAndamento) return;
+        envioEmAndamento = true;
+
+        const btnConf = document.getElementById("btnConfirmarEnviarPedido");
+        if (btnConf) btnConf.disabled = true;
+
+        const procDiv = document.getElementById("loadingEstadoProcessando");
+        const errDiv = document.getElementById("loadingEstadoErro");
+        const tituloEl = document.getElementById("loadingTitulo");
+        const descEl = document.getElementById("loadingDescricao");
+
+        if (errDiv) errDiv.classList.add("hidden");
+        if (procDiv) procDiv.classList.remove("hidden");
+        if (tituloEl) tituloEl.innerText = "Processando seu pedido...";
+        if (descEl) descEl.innerText = "Estamos enviando os dados do seu pedido e gerando o comprovante PDF.";
+        atualizarProgressoEnvio(30, "Preparando dados e comprovante...");
+
+        if (snapshot.isPresencial || snapshot.isFolhaBranca) {
+            const hFile = document.getElementById("arquivo");
+            if (hFile) hFile.value = "";
+        }
+
+        const elemHiddenTotal = document.getElementById("hidden_total");
+        if (elemHiddenTotal) elemHiddenTotal.value = snapshot.valorTotal;
+
+        const elemHiddenTipoText = document.getElementById("hidden_tipo_texto");
+        if (elemHiddenTipoText) {
+            elemHiddenTipoText.value = snapshot.isFolhaBranca ? "Folha Sulfite Branca" : snapshot.tipoImpressao;
+        }
+
+        const protocolo = "WG-" + Math.floor(100000 + Math.random() * 900000);
+        const agora = new Date();
+        const dataHoraStr = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR");
+
+        const dadosComprovante = {
+            ...snapshot,
+            protocolo,
+            dataHora: dataHoraStr,
+            tipoPapel: "Sulfite A4 75g",
+            quantidadeResumo: snapshot.isFolhaBranca
+                ? `${snapshot.folhasFisicas} (Sulfite em branco)`
+                : `${snapshot.qtdPaginas} pág(s) × ${snapshot.copias} cópia(s) (${snapshot.folhasFisicas})`
         };
 
-        geradorComprovantePDF(dadosComprovante);
+        atualizarProgressoEnvio(65, "Enviando pedido para a WelGrafx...");
 
-        setTimeout(function () {
-            if (modalLoadingPdf) modalLoadingPdf.classList.remove("active");
-
-            formImpressao.classList.add("hidden");
-            const secaoCardChamativo = document.getElementById("secaoCardChamativo");
-            const tabelaCard = document.querySelector(".carrossel-container-wrapper");
-            const conferenciaVitrine = document.querySelector(".conferencia-vitrine-exclusiva");
-            const vitrineTipos = document.querySelector(".vitrine-tipos-card");
-            const vitrineCobertura = document.querySelector(".vitrine-cobertura");
-            const vitrineBeneficios = document.querySelector(".vitrine-beneficios-grid");
-            const textoExplicativo = document.querySelector(".texto-explicativo-bloco");
-            if (secaoCardChamativo) secaoCardChamativo.classList.add("hidden");
-            if (tabelaCard) tabelaCard.classList.add("hidden");
-            if (conferenciaVitrine) conferenciaVitrine.classList.add("hidden");
-            if (vitrineTipos) vitrineTipos.classList.add("hidden");
-            if (vitrineCobertura) vitrineCobertura.classList.add("hidden");
-            if (vitrineBeneficios) vitrineBeneficios.classList.add("hidden");
-            if (textoExplicativo) textoExplicativo.classList.add("hidden");
-
-            const valorFormatado = `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`;
-
-            if (pagForm === "PIX") {
-                if (boxDetalhesPagamento) {
-                    boxDetalhesPagamento.innerHTML = `
-                        <div class="pix-box-novo">
-                            <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar:</div>
-                            <div class="valor-destaque">${valorFormatado}</div>
-                            <img src="qrcode-pix.jpg" alt="QR Code Pix" class="qr-code-pix">
-                            <button type="button" class="btn-copiar-pix" onclick="navigator.clipboard.writeText('${CHAVE_PIX_TEXTO}'); alert('Chave PIX copiada!');">📋 Copiar Chave PIX</button>
-                        </div>
-                    `;
-                }
-            } else {
-                if (boxDetalhesPagamento) {
-                    boxDetalhesPagamento.innerHTML = `
-                        <div class="dinheiro-box-novo">
-                            <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar na retirada:</div>
-                            <div class="valor-destaque">${valorFormatado}</div>
-                        </div>
-                    `;
-                }
+        if (timeoutEnvioWatchdog) clearTimeout(timeoutEnvioWatchdog);
+        timeoutEnvioWatchdog = setTimeout(() => {
+            if (envioEmAndamento) {
+                exibirErroNoProcessamento("O envio demorou mais do que o esperado ou não recebeu resposta do servidor. Verifique sua conexão e tente novamente.");
             }
+        }, 12000);
 
-            if (btnNotificarWhats) {
-                const msgWhats = encodeURIComponent(`Olá! Fiz um pedido no site WelGrafx (Protocolo ${protocolo}) no valor de ${valorFormatado} em nome de ${nomeCliente}.`);
-                btnNotificarWhats.href = `https://wa.me/5541999682836?text=${msgWhats}`;
+        const iframeEl = document.getElementById("hidden_iframe");
+        const onIframeLoad = function () {
+            if (!envioEmAndamento) return;
+            clearTimeout(timeoutEnvioWatchdog);
+            timeoutEnvioWatchdog = null;
+            envioEmAndamento = false;
+            if (btnConf) btnConf.disabled = false;
+
+            atualizarProgressoEnvio(92, "Gerando comprovante PDF...");
+            geradorComprovantePDF(dadosComprovante);
+
+            atualizarProgressoEnvio(100, "Pedido confirmado!");
+            naAbaPagamento = true;
+
+            setTimeout(function () {
+                if (modalLoadingPdf) modalLoadingPdf.classList.remove("active");
+
+                formImpressao.classList.add("hidden");
+                const secaoCardChamativo = document.getElementById("secaoCardChamativo");
+                const tabelaCard = document.querySelector(".carrossel-container-wrapper");
+                const conferenciaVitrine = document.querySelector(".conferencia-vitrine-exclusiva");
+                const vitrineTipos = document.querySelector(".vitrine-tipos-card");
+                const vitrineCobertura = document.querySelector(".vitrine-cobertura");
+                const vitrineBeneficios = document.querySelector(".vitrine-beneficios-grid");
+                const textoExplicativo = document.querySelector(".texto-explicativo-bloco");
+                if (secaoCardChamativo) secaoCardChamativo.classList.add("hidden");
+                if (tabelaCard) tabelaCard.classList.add("hidden");
+                if (conferenciaVitrine) conferenciaVitrine.classList.add("hidden");
+                if (vitrineTipos) vitrineTipos.classList.add("hidden");
+                if (vitrineCobertura) vitrineCobertura.classList.add("hidden");
+                if (vitrineBeneficios) vitrineBeneficios.classList.add("hidden");
+                if (textoExplicativo) textoExplicativo.classList.add("hidden");
+
+                const valorFormatado = snapshot.valorTotal;
+
+                if (snapshot.pagamento === "PIX") {
+                    if (boxDetalhesPagamento) {
+                        boxDetalhesPagamento.innerHTML = `
+                            <div class="pix-box-novo">
+                                <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar:</div>
+                                <div class="valor-destaque">${valorFormatado}</div>
+                                <img src="qrcode-pix.jpg" alt="QR Code Pix" class="qr-code-pix">
+                                <button type="button" class="btn-copiar-pix" onclick="navigator.clipboard.writeText('${CHAVE_PIX_TEXTO}'); alert('Chave PIX copiada!');">📋 Copiar Chave PIX</button>
+                            </div>
+                        `;
+                    }
+                } else {
+                    if (boxDetalhesPagamento) {
+                        boxDetalhesPagamento.innerHTML = `
+                            <div class="dinheiro-box-novo">
+                                <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar na retirada:</div>
+                                <div class="valor-destaque">${valorFormatado}</div>
+                            </div>
+                        `;
+                    }
+                }
+
+                if (btnNotificarWhats) {
+                    const msgWhats = encodeURIComponent(`Olá! Fiz um pedido no site WelGrafx (Protocolo ${protocolo}) no valor de ${valorFormatado} em nome de ${snapshot.nome}.`);
+                    btnNotificarWhats.href = `https://wa.me/5541999682836?text=${msgWhats}`;
+                }
+
+                if (telaSucesso) telaSucesso.classList.remove("hidden");
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 350);
+        };
+
+        if (iframeEl) {
+            iframeEl.onload = onIframeLoad;
+            iframeEl.onerror = function () {
+                exibirErroNoProcessamento("Falha de rede ao enviar o formulário. Seus dados continuam salvos na tela para tentar novamente.");
+            };
+        }
+
+        try {
+            formImpressao.submit();
+        } catch (err) {
+            exibirErroNoProcessamento("Não foi possível disparar o envio do formulário. Tente novamente.");
+        }
+    }
+
+    function confirmarEEnviarPedido() {
+        const chkConf = document.getElementById("chkConfirmarRevisao");
+        const erroBox = document.getElementById("revisaoErroMsg");
+
+        if (!chkConf || !chkConf.checked) {
+            if (erroBox) {
+                erroBox.innerHTML = "<strong>Confirmação obrigatória</strong>Marque a caixa <em>\"Conferi as informações e confirmo que estão corretas.\"</em> antes de enviar.";
+                erroBox.classList.remove("hidden");
             }
+            return;
+        }
 
-            if (telaSucesso) telaSucesso.classList.remove("hidden");
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 1200);
+        const errosValidacao = validarFormularioCompleto();
+        if (errosValidacao.length > 0) {
+            if (erroBox) {
+                erroBox.innerHTML = `<strong>Corrija antes de enviar:</strong><br>• ${errosValidacao.join("<br>• ")}`;
+                erroBox.classList.remove("hidden");
+            }
+            return;
+        }
+
+        if (!dadosPedidoPendenteEnvio) {
+            dadosPedidoPendenteEnvio = coletarSnapshotPedido();
+        }
+
+        fecharModalRevisao();
+        executarEnvioReal(dadosPedidoPendenteEnvio);
+    }
+
+    function reiniciarNovoPedido() {
+        permitirSaida = true;
+        naAbaPagamento = false;
+        envioEmAndamento = false;
+        dadosPedidoPendenteEnvio = null;
+
+        formImpressao.reset();
+        ocultarPreviewA4();
+        carregarContatoSalvoNaVisita();
+
+        if (telaSucesso) telaSucesso.classList.add("hidden");
+        formImpressao.classList.remove("hidden");
+
+        const secaoCardChamativo = document.getElementById("secaoCardChamativo");
+        const tabelaCard = document.querySelector(".carrossel-container-wrapper");
+        const conferenciaVitrine = document.querySelector(".conferencia-vitrine-exclusiva");
+        const vitrineTipos = document.querySelector(".vitrine-tipos-card");
+        const vitrineCobertura = document.querySelector(".vitrine-cobertura");
+        const vitrineBeneficios = document.querySelector(".vitrine-beneficios-grid");
+        const textoExplicativo = document.querySelector(".texto-explicativo-bloco");
+        if (secaoCardChamativo) secaoCardChamativo.classList.remove("hidden");
+        if (tabelaCard) tabelaCard.classList.remove("hidden");
+        if (conferenciaVitrine) conferenciaVitrine.classList.remove("hidden");
+        if (vitrineTipos) vitrineTipos.classList.remove("hidden");
+        if (vitrineCobertura) vitrineCobertura.classList.remove("hidden");
+        if (vitrineBeneficios) vitrineBeneficios.classList.remove("hidden");
+        if (textoExplicativo) textoExplicativo.classList.remove("hidden");
+
+        calcularValor();
+        setTimeout(() => { permitirSaida = false; }, 300);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    formImpressao.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (envioEmAndamento) return;
+
+        const erros = validarFormularioCompleto();
+        if (erros.length > 0) {
+            alert("⚠️ Por favor, verifique antes de continuar:\n\n• " + erros.join("\n• "));
+            return;
+        }
+
+        persistirContatoLocalSeAtivo();
+        dadosPedidoPendenteEnvio = coletarSnapshotPedido();
+        abrirModalRevisaoPedido(dadosPedidoPendenteEnvio);
     });
 
     document.addEventListener("DOMContentLoaded", function() {
+        montarAvataresFixosWelly();
+        wellyExibirMenuPrincipal();
+        inicializarContatoStorage();
         calcularValor();
+
+        try {
+            if (!sessionStorage.getItem("welgrafx_atualizacao_vista")) {
+                const popup = document.getElementById("popupAtualizacao");
+                if (popup) popup.classList.add("active");
+            }
+        } catch (_) {}
     });
 </script>
 </body>
