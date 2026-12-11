@@ -63,6 +63,14 @@
         line-height: 1.6;
     }
 
+    body.manutencao-ativa-body {
+        padding: 0;
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+    }
+
     .skip-link {
         position: absolute;
         top: -40px;
@@ -88,19 +96,54 @@
         gap: 24px;
     }
 
-    /* TELA DE MANUTENÇÃO */
-    .manutencao-banner-card {
+    /* TELA DE MANUTENÇÃO EM TELA CHEIA (MODO_MANUTENCAO = 1) */
+    .manutencao-fullscreen-overlay {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 99990;
+        background: var(--bg-body);
+        color: var(--text-main);
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 24px 16px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+    }
+
+    .manutencao-fullscreen-inner {
+        width: 100%;
+        max-width: 720px;
+        margin: auto;
         background: var(--bg-card);
-        border: 2px solid var(--amber);
-        border-radius: 22px;
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
         padding: 28px 24px;
         box-shadow: var(--shadow);
         display: flex;
         flex-direction: column;
+        gap: 20px;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .manutencao-topo-barra {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 12px;
+    }
+
+    .manutencao-hero {
+        display: flex;
+        flex-direction: column;
         align-items: center;
         text-align: center;
-        gap: 14px;
-        animation: fadeIn 0.35s ease;
+        gap: 12px;
     }
 
     .manutencao-icone-box {
@@ -118,7 +161,7 @@
     }
 
     .manutencao-titulo {
-        font-size: 22px;
+        font-size: 24px;
         font-weight: 800;
         color: var(--text-main);
         line-height: 1.25;
@@ -145,35 +188,241 @@
     .manutencao-descricao {
         font-size: 14px;
         color: var(--text-muted);
-        max-width: 540px;
-        line-height: 1.6;
+        max-width: 580px;
+        line-height: 1.65;
+        white-space: pre-line;
     }
 
-    .manutencao-agradecimento {
-        background: var(--accent-light);
-        border: 1px solid rgba(2, 132, 199, 0.25);
+    .manutencao-whatsapp-box {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .manutencao-whatsapp-texto {
+        font-size: 14px;
         color: var(--text-main);
-        padding: 12px 16px;
-        border-radius: 12px;
-        font-size: 13px;
-        font-weight: 600;
-        max-width: 540px;
+        font-weight: 500;
+        line-height: 1.5;
     }
 
-    .form-bloqueado-manutencao {
-        position: relative;
-        border-color: var(--amber);
-    }
-
-    .aviso-bloqueio-envio {
+    .manutencao-whatsapp-aviso {
+        font-size: 12px;
+        color: var(--amber);
+        font-weight: 700;
         background: var(--amber-light);
         border: 1px solid var(--amber);
-        color: var(--text-main);
-        padding: 12px 16px;
+        padding: 10px 12px;
+        border-radius: 10px;
+    }
+
+    .btn-whatsapp-manutencao {
+        background: #25D366;
+        color: #ffffff;
+        text-decoration: none;
+        padding: 15px 20px;
         border-radius: 12px;
+        font-weight: 800;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn-whatsapp-manutencao:hover {
+        transform: translateY(-2px);
+    }
+
+    .manutencao-secao-expansivel {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .manutencao-expansivel-btn {
+        width: 100%;
+        background: var(--bg-input);
+        border: none;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+        text-align: left;
+        color: var(--text-main);
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .manutencao-expansivel-btn:hover {
+        background: var(--accent-light);
+        color: var(--primary);
+    }
+
+    .manutencao-expansivel-seta {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--primary);
+        transition: transform 0.25s ease;
+    }
+
+    .manutencao-secao-expansivel.aberta .manutencao-expansivel-seta {
+        transform: rotate(180deg);
+    }
+
+    .manutencao-expansivel-corpo {
+        display: none;
+        padding: 18px;
+        border-top: 1px solid var(--border-color);
+        background: var(--bg-card);
+        animation: fadeIn 0.25s ease;
+    }
+
+    .manutencao-secao-expansivel.aberta .manutencao-expansivel-corpo {
+        display: block;
+    }
+
+    .manutencao-precos-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
+    }
+
+    .manutencao-preco-card {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .manutencao-preco-card h4 {
         font-size: 13px;
+        font-weight: 800;
+        color: var(--primary);
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 6px;
+    }
+
+    .manutencao-preco-linha {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .manutencao-preco-tag {
+        background: rgba(16, 185, 129, 0.12);
+        color: var(--green);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        padding: 3px 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .manutencao-notificacao-box {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .manutencao-notificacao-box h3 {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .manutencao-notificacao-desc {
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
+    .manutencao-notificacao-escopo {
+        font-size: 12px;
+        color: var(--text-main);
+        background: var(--accent-light);
+        border: 1px solid rgba(2, 132, 199, 0.2);
+        padding: 10px 12px;
+        border-radius: 10px;
+        line-height: 1.45;
+    }
+
+    .manutencao-notificacao-status {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.5;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+    }
+
+    .manutencao-notificacao-compat {
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.4;
+    }
+
+    .manutencao-notificacao-acoes {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .btn-notificacao-acao {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        padding: 12px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-notificacao-acao:hover {
+        background: var(--primary-hover);
+    }
+
+    .btn-notificacao-cancelar {
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--border-color);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
         font-weight: 700;
-        text-align: center;
+        cursor: pointer;
+    }
+
+    .btn-notificacao-cancelar:hover {
+        border-color: var(--danger);
+        color: var(--danger);
     }
 
     header { text-align: center; position: relative; }
@@ -800,7 +1049,7 @@
     .modal-fullscreen {
         display: none;
         position: fixed;
-        z-index: 9999;
+        z-index: 99999;
         left: 0;
         top: 0;
         width: 100vw;
@@ -828,7 +1077,7 @@
         font-size: 28px;
         font-weight: bold;
         cursor: pointer;
-        z-index: 10002;
+        z-index: 100002;
         background: rgba(15, 23, 42, 0.75);
         border: 1px solid rgba(255, 255, 255, 0.25);
         width: 44px;
@@ -873,8 +1122,9 @@
 
     .img-zoomable.zoomed {
         cursor: zoom-out;
-        max-width: none;
-        max-height: none;
+        max-width: min(95vw, 1400px);
+        max-height: 92vh;
+        transform: scale(1.25);
     }
 
     .step-card {
@@ -2016,6 +2266,8 @@
 
     @media (max-width: 500px) {
         body { padding: 16px 10px 80px 10px; }
+        body.manutencao-ativa-body { padding: 0; }
+        .manutencao-fullscreen-inner { padding: 20px 16px; border-radius: 18px; }
         .summary-grid { grid-template-columns: 1fr; }
         .checklist-grid { grid-template-columns: 1fr; }
         .welly-chat-window { bottom: 0; left: 0; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
@@ -2025,7 +2277,134 @@
 <body>
 <a href="#formImpressao" class="skip-link">Pular para o Formulário de Pedido</a>
 
-    <div class="container">
+<!-- TELA DE MANUTENÇÃO EM TELA CHEIA (MODO_MANUTENCAO = 1) -->
+<section id="telaManutencao" class="manutencao-fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="manutencaoTituloPrincipal">
+    <div class="manutencao-fullscreen-inner">
+        <div class="manutencao-topo-barra">
+            <span class="manutencao-subbadge">🛠️ MODO DE MANUTENÇÃO ATIVO</span>
+            <div class="header-controls">
+                <button class="access-btn" id="btnFonteManutencao" type="button" onclick="alternarTamanhoFonte()" aria-label="Aumentar Tamanho da Fonte">
+                    <span>♿ Acessibilidade</span>
+                </button>
+                <button class="theme-toggle" id="themeToggleManutencaoBtn" type="button" onclick="alternarTemaGlobal()" aria-label="Alternar Tema Claro/Escuro">
+                    <span id="themeIconManutencao">🌙</span> <span id="themeTextManutencao">Escuro</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="manutencao-hero">
+            <div class="manutencao-icone-box" aria-hidden="true">🛠️</div>
+            <h2 id="manutencaoTituloPrincipal" class="manutencao-titulo">Estamos passando por uma manutenção temporária!</h2>
+            <p class="manutencao-descricao">Identificamos um conflito técnico que está afetando temporariamente o recebimento de pedidos pelo nosso site. Nossa equipe está trabalhando para normalizar o funcionamento.
+
+No momento, ainda não temos uma previsão de quando o site voltará ao normal. Agradecemos pela compreensão e pedimos desculpas pelo inconveniente.</p>
+        </div>
+
+        <!-- 2. ATENDIMENTO ALTERNATIVO PELO WHATSAPP -->
+        <div class="manutencao-whatsapp-box">
+            <p class="manutencao-whatsapp-texto">
+                Enquanto o recebimento de pedidos pelo site está temporariamente suspenso, seus pedidos e atendimentos podem ser realizados pelo WhatsApp.
+            </p>
+            <div id="avisoNumeroWhatsNaoConfigurado" class="manutencao-whatsapp-aviso hidden">
+                ⚠️ Número do WhatsApp não configurado neste arquivo. Configure a constante <code>WHATSAPP_MANUTENCAO_NUMERO</code> no script de <code>impressao.html</code> antes de utilizar o link direto.
+            </div>
+            <a id="btnContinuarWhatsManutencao" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-manutencao" onclick="return aoClicarWhatsManutencao(event)">
+                💬 Continuar pelo WhatsApp
+            </a>
+        </div>
+
+        <!-- 3A. CONSULTA DE PREÇOS DURANTE A MANUTENÇÃO -->
+        <div class="manutencao-secao-expansivel" id="secaoExpansivelPrecos">
+            <button type="button" class="manutencao-expansivel-btn" onclick="toggleSecaoManutencao('secaoExpansivelPrecos', this)" aria-expanded="false" aria-controls="corpoExpansivelPrecos">
+                <span>💰 Consultar tabela de preços</span>
+                <span class="manutencao-expansivel-seta">▼</span>
+            </button>
+            <div class="manutencao-expansivel-corpo" id="corpoExpansivelPrecos">
+                <p class="field-hint" style="margin-bottom: 12px;">
+                    Valores cadastrados no site para <strong>Sulfite Comum (75g)</strong>, folha sulfite branca e acréscimos/serviços vigentes:
+                </p>
+                <div class="manutencao-precos-grid">
+                    <div class="manutencao-preco-card">
+                        <h4>🖤 P&amp;B Simples (Sulfite 75g)</h4>
+                        <div class="manutencao-preco-linha"><span>1ª a 19ª</span><span class="manutencao-preco-tag">R$ 0,50 cada</span></div>
+                        <div class="manutencao-preco-linha"><span>20ª a 99ª</span><span class="manutencao-preco-tag">R$ 0,40 / adicional</span></div>
+                        <div class="manutencao-preco-linha"><span>100ª ou mais</span><span class="manutencao-preco-tag">R$ 0,35 / adicional</span></div>
+                    </div>
+                    <div class="manutencao-preco-card">
+                        <h4>🖤 P&amp;B Alta Cobertura / Imagens</h4>
+                        <div class="manutencao-preco-linha"><span>Por folha</span><span class="manutencao-preco-tag">R$ 1,00 / folha</span></div>
+                    </div>
+                    <div class="manutencao-preco-card">
+                        <h4>🎨 Colorida — Pouca Cor / Logos</h4>
+                        <div class="manutencao-preco-linha"><span>Pouca Cor</span><span class="manutencao-preco-tag">R$ 1,00 / folha</span></div>
+                    </div>
+                    <div class="manutencao-preco-card">
+                        <h4>🌈 Colorida — Média Cobertura</h4>
+                        <div class="manutencao-preco-linha"><span>Média Cor (Avulsa)</span><span class="manutencao-preco-tag">R$ 1,35</span></div>
+                        <div class="manutencao-preco-linha"><span>A partir de 6</span><span class="manutencao-preco-tag">R$ 1,20 cada</span></div>
+                    </div>
+                    <div class="manutencao-preco-card">
+                        <h4>🖼️ Colorida — Alta Cobertura / Fundo Cheio</h4>
+                        <div class="manutencao-preco-linha"><span>Por folha</span><span class="manutencao-preco-tag">R$ 2,00 / folha</span></div>
+                    </div>
+                    <div class="manutencao-preco-card">
+                        <h4>📄 Folha Sulfite Branca e Extras</h4>
+                        <div class="manutencao-preco-linha"><span>Sulfite A4 75g sem impressão</span><span class="manutencao-preco-tag">R$ 0,25 / folha</span></div>
+                        <div class="manutencao-preco-linha"><span>Frente e Verso</span><span class="manutencao-preco-tag">+50% por lado</span></div>
+                        <div class="manutencao-preco-linha"><span>Papel contact A4</span><span class="manutencao-preco-tag">R$ 2,00 / folha</span></div>
+                        <div class="manutencao-preco-linha"><span>Recorte com guilhotina</span><span class="manutencao-preco-tag">R$ 0,80 / folha</span></div>
+                        <div class="manutencao-preco-linha"><span>Etiquetas simples A4</span><span class="manutencao-preco-tag">A partir de R$ 1,50</span></div>
+                        <div class="manutencao-preco-linha"><span>Redimensionamento</span><span class="manutencao-preco-tag">A partir de R$ 2,00</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3B. GUIA DE COBERTURA DURANTE A MANUTENÇÃO -->
+        <div class="manutencao-secao-expansivel" id="secaoExpansivelGuiaManutencao">
+            <button type="button" class="manutencao-expansivel-btn" onclick="toggleSecaoManutencao('secaoExpansivelGuiaManutencao', this)" aria-expanded="false" aria-controls="corpoExpansivelGuiaManutencao">
+                <span>📊 Ver exemplos de cobertura de impressão</span>
+                <span class="manutencao-expansivel-seta">▼</span>
+            </button>
+            <div class="manutencao-expansivel-corpo" id="corpoExpansivelGuiaManutencao">
+                <div class="guia-cobertura-img-wrap" onclick="abrirModalZoomGuia()">
+                    <img src="images/guia-cobertura.png" alt="Guia de Cobertura de Impressão" class="guia-cobertura-img" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
+                </div>
+                <span class="field-hint" style="text-align: center; display: block; margin-top: 8px;">💡 Clique na imagem para ampliar em tela cheia e clique novamente ou em &times; para fechar.</span>
+            </div>
+        </div>
+
+        <!-- 4. NOTIFICAÇÃO NO CELULAR QUANDO O SITE VOLTAR -->
+        <div class="manutencao-notificacao-box" id="blocoNotificacaoRetorno">
+            <h3>Quer saber quando voltarmos?</h3>
+            <p class="manutencao-notificacao-desc">
+                Ative as notificações e avisaremos você assim que o site do WelGrafx estiver funcionando normalmente novamente.
+            </p>
+            <div class="manutencao-notificacao-escopo">
+                <strong>O que você autoriza:</strong> Permissão de notificações do navegador para este site com o aviso de retorno do WelGrafx (título: <em>"O WelGrafx voltou! 💙"</em> — mensagem: <em>"Nosso site já está funcionando normalmente. Você já pode realizar seus pedidos novamente!"</em>), sem envio repetido. Você pode aceitar ou recusar livremente e cancelar sua inscrição quando quiser.
+            </div>
+
+            <div class="manutencao-notificacao-acoes">
+                <button type="button" class="btn-notificacao-acao" id="btnQueroReceberNotificacao" onclick="solicitarNotificacaoRetorno()">
+                    🔔 Quero receber a notificação
+                </button>
+                <button type="button" class="btn-notificacao-cancelar hidden" id="btnCancelarInscricaoNotificacao" onclick="cancelarInscricaoNotificacao()">
+                    Cancelar inscrição
+                </button>
+            </div>
+
+            <div class="manutencao-notificacao-status" id="statusNotificacaoRetorno">
+                Status: Nenhuma inscrição ativa no momento.
+            </div>
+
+            <p class="manutencao-notificacao-compat">
+                A entrega e o funcionamento de notificações no celular (inclusive com a página fechada) dependem da compatibilidade do dispositivo, do sistema operacional e do navegador, além da configuração externa do Firebase Cloud Messaging (FCM), Service Worker e servidor/função de envio push.
+            </p>
+        </div>
+    </div>
+</section>
+
+<div class="container" id="conteudoPrincipalContainer">
         <header role="banner">
             <div class="header-top">
                 <div style="font-weight: 800; font-size: 18px; color: var(--primary);">📄 Impressões / Xerox</div>
@@ -2041,19 +2420,6 @@
         <h1>WelGrafx</h1>
         <p>Impressões, Xerox, Currículos e Serviços Rápidos</p>
     </header>
-
-    <!-- TELA DE MANUTENÇÃO (EXIBIDA QUANDO MODO_MANUTENCAO === 1) -->
-    <section id="telaManutencao" class="manutencao-banner-card hidden" role="alert" aria-live="polite">
-        <div class="manutencao-icone-box" aria-hidden="true">🛠️</div>
-        <span class="manutencao-subbadge">MODO DE MANUTENÇÃO ATIVO</span>
-        <h2 class="manutencao-titulo">Recebimento de pedidos temporariamente suspenso</h2>
-        <p class="manutencao-descricao">
-            Estamos realizando ajustes operacionais para garantir a estabilidade no envio dos pedidos. O recebimento de novos pedidos está temporariamente suspenso e o serviço retornará normalmente assim que a manutenção for concluída.
-        </p>
-        <div class="manutencao-agradecimento">
-            💙 Agradecemos pela compreensão e paciência. Seus dados preenchidos na página permanecem preservados.
-        </div>
-    </section>
 
     <div class="vitrine-cobertura">
         <h3>🎨 Como funciona a classificação da impressão?</h3>
@@ -2791,7 +3157,7 @@
     <div id="modalZoomGuia" class="modal-fullscreen" onclick="fecharModalZoomGuia()" role="dialog" aria-modal="true" aria-label="Guia de Cobertura Ampliado">
         <button type="button" class="btn-fechar-modal" onclick="fecharModalZoomGuia()" aria-label="Fechar ampliação">&times;</button>
         <div class="wrapper-zoom" onclick="fecharModalZoomGuia()">
-            <img src="guia-cobertura.jpg" alt="Guia de Cobertura Ampliado" class="img-zoomable" id="imgZoomGuia" onclick="toggleZoomImagem(event)" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
+            <img src="images/guia-cobertura.png" alt="Guia de Cobertura Ampliado" class="img-zoomable" id="imgZoomGuia" onclick="toggleZoomImagem(event)" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
         </div>
     </div>
 
@@ -2845,7 +3211,7 @@
     </div>
 </div>
 
-<footer style="text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 13px;">
+<footer id="rodapeSite" style="text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 13px;">
     <p>© 2026 WelGrafx. Todos os direitos reservados.</p>
 </footer>
 
@@ -2922,9 +3288,37 @@
     // 1. CONTROLE DE MODO DE MANUTENÇÃO DO SITE
     // Altere entre:
     //   0 = site funcionando normalmente (recebimento de pedidos liberado)
-    //   1 = modo de manutenção ativado (bloqueia envio de novos pedidos)
+    //   1 = modo de manutenção ativado (tela cheia de manutenção)
     // =========================================================================
     const MODO_MANUTENCAO = 1;
+
+    // =========================================================================
+    // CONFIGURAÇÃO DO NÚMERO DE WHATSAPP PARA ATENDIMENTO EM MANUTENÇÃO
+    // Preencha apenas com dígitos (ex.: DDI + DDD + número) SE houver número
+    // oficial configurado para este fluxo. Se vazio, não será inventado número.
+    // =========================================================================
+    const WHATSAPP_MANUTENCAO_NUMERO = "";
+
+    const MENSAGEM_WHATSAPP_MANUTENCAO = "Olá! Acessei o site do WelGrafx e vi que ele está temporariamente em manutenção. Gostaria de realizar um pedido ou obter atendimento pelo WhatsApp. Poderia me ajudar?";
+
+    // =========================================================================
+    // NOTIFICAÇÕES DE RETORNO DO SITE (REQUISITOS TÉCNICOS E LIMITES)
+    // - Não simula envio de push nem usa credenciais administrativas no HTML.
+    // - Verifica presença de FCM/Service Worker e registra estado local de
+    //   autorização/cancelamento sem duplicar notificações.
+    // =========================================================================
+    const NOTIF_RETORNO_TITULO = "O WelGrafx voltou! 💙";
+    const NOTIF_RETORNO_MENSAGEM = "Nosso site já está funcionando normalmente. Você já pode realizar seus pedidos novamente!";
+    const STORAGE_NOTIF_RETORNO_KEY = "welgrafx_notif_retorno_v1";
+    const STORAGE_NOTIF_ENVIADA_KEY = "welgrafx_notif_retorno_enviada_v1";
+
+    // Gancho opcional de configuração externa (preencher somente se configurado
+    // em infraestrutura própria/FCM com Service Worker; sem segredos/admin keys).
+    const CONFIG_NOTIFICACAO_EXTERNA = {
+        fcmConfigurado: false,
+        serviceWorkerRegistrado: false,
+        endpointCadastroPush: ""
+    };
 
     const CHAVE_PIX_TEXTO = "b8bbc0cc-afe0-4544-8f18-b2d462178317";
     const STORAGE_CONTATO_KEY = "welgrafx_contato_cliente_v1";
@@ -2934,32 +3328,285 @@
     let envioEmAndamento = false;
     let dadosPedidoPendenteEnvio = null;
     let timeoutEnvioWatchdog = null;
+    let estadoAnteriorManutencao = null;
 
     function estaEmManutencao() {
         return Number(MODO_MANUTENCAO) === 1;
     }
 
+    function obterNumeroWhatsManutencao() {
+        const bruto = String(WHATSAPP_MANUTENCAO_NUMERO || "").replace(/\D/g, "");
+        return bruto.length >= 10 ? bruto : "";
+    }
+
+    function atualizarLinkWhatsManutencao() {
+        const btnWhats = document.getElementById("btnContinuarWhatsManutencao");
+        const avisoSemNum = document.getElementById("avisoNumeroWhatsNaoConfigurado");
+        const numero = obterNumeroWhatsManutencao();
+
+        if (!btnWhats) return;
+
+        if (!numero) {
+            btnWhats.setAttribute("href", "#");
+            if (avisoSemNum) avisoSemNum.classList.remove("hidden");
+        } else {
+            const url = `https://wa.me/${numero}?text=${encodeURIComponent(MENSAGEM_WHATSAPP_MANUTENCAO)}`;
+            btnWhats.setAttribute("href", url);
+            if (avisoSemNum) avisoSemNum.classList.add("hidden");
+        }
+    }
+
+    function aoClicarWhatsManutencao(event) {
+        const numero = obterNumeroWhatsManutencao();
+        if (!numero) {
+            if (event) event.preventDefault();
+            atualizarLinkWhatsManutencao();
+            return false;
+        }
+        return true;
+    }
+
+    function toggleSecaoManutencao(idSecao, btnEl) {
+        const sec = document.getElementById(idSecao);
+        if (!sec) return;
+        const aberta = sec.classList.toggle("aberta");
+        if (btnEl) {
+            btnEl.setAttribute("aria-expanded", aberta ? "true" : "false");
+        }
+    }
+
+    function lerInscricaoNotificacao() {
+        try {
+            const raw = localStorage.getItem(STORAGE_NOTIF_RETORNO_KEY);
+            if (!raw) return null;
+            return JSON.parse(raw);
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function salvarInscricaoNotificacao(dados) {
+        try {
+            localStorage.setItem(STORAGE_NOTIF_RETORNO_KEY, JSON.stringify(dados));
+        } catch (_) {}
+    }
+
+    function removerInscricaoNotificacao() {
+        try {
+            localStorage.removeItem(STORAGE_NOTIF_RETORNO_KEY);
+        } catch (_) {}
+    }
+
+    function verificarInfraestruturaPushDisponivel() {
+        const temApiNotificacao = typeof window !== "undefined" && "Notification" in window;
+        const temServiceWorkerApi = typeof navigator !== "undefined" && "serviceWorker" in navigator;
+        const fcmAtivo = Boolean(CONFIG_NOTIFICACAO_EXTERNA.fcmConfigurado);
+        const swAtivo = Boolean(CONFIG_NOTIFICACAO_EXTERNA.serviceWorkerRegistrado);
+        const endpointAtivo = Boolean(CONFIG_NOTIFICACAO_EXTERNA.endpointCadastroPush && CONFIG_NOTIFICACAO_EXTERNA.endpointCadastroPush.trim());
+
+        return {
+            temApiNotificacao,
+            temServiceWorkerApi,
+            fcmAtivo,
+            swAtivo,
+            endpointAtivo,
+            prontoParaPushReal: temApiNotificacao && temServiceWorkerApi && fcmAtivo && swAtivo && endpointAtivo
+        };
+    }
+
+    function atualizarUiNotificacaoRetorno() {
+        const statusEl = document.getElementById("statusNotificacaoRetorno");
+        const btnCancelar = document.getElementById("btnCancelarInscricaoNotificacao");
+        const btnAtivar = document.getElementById("btnQueroReceberNotificacao");
+        if (!statusEl) return;
+
+        const inscricao = lerInscricaoNotificacao();
+        const permAtual = (typeof window !== "undefined" && "Notification" in window)
+            ? Notification.permission
+            : "unsupported";
+
+        if (btnCancelar) {
+            if (inscricao && inscricao.ativa) btnCancelar.classList.remove("hidden");
+            else btnCancelar.classList.add("hidden");
+        }
+
+        if (btnAtivar) {
+            if (inscricao && inscricao.ativa) {
+                btnAtivar.innerText = "✓ Notificação solicitada";
+            } else {
+                btnAtivar.innerText = "🔔 Quero receber a notificação";
+            }
+        }
+
+        if (permAtual === "denied") {
+            statusEl.innerHTML = "<strong>Permissão recusada ou bloqueada no navegador.</strong> Você pode alterar a permissão nas configurações do navegador quando desejar, sem bloqueio à tela de manutenção.";
+            return;
+        }
+
+        if (inscricao && inscricao.ativa) {
+            if (inscricao.cadastroRemotoConcluido) {
+                statusEl.innerHTML = "<strong>Inscrição registrada.</strong> Avisaremos quando o site retornar (sem envio repetido). Use <em>Cancelar inscrição</em> se quiser remover.";
+            } else {
+                statusEl.innerHTML = `<strong>Autorização registrada no navegador (${permAtual}), porém o envio push externo ainda não está configurado.</strong> Para receber notificação real no celular com o site fechado, é necessário configurar Firebase Cloud Messaging (FCM), Service Worker e um serviço/endpoint externo de envio (sem credenciais administrativas no HTML).`;
+            }
+        } else {
+            statusEl.textContent = "Status: Nenhuma inscrição ativa no momento.";
+        }
+    }
+
+    async function solicitarNotificacaoRetorno() {
+        const statusEl = document.getElementById("statusNotificacaoRetorno");
+        if (!("Notification" in window)) {
+            if (statusEl) {
+                statusEl.innerHTML = "<strong>Notificações não suportadas neste navegador/dispositivo.</strong> O envio real também depende de compatibilidade do aparelho/navegador e configuração externa de FCM e Service Worker.";
+            }
+            return;
+        }
+
+        try {
+            const permissao = await Notification.requestPermission();
+
+            if (permissao !== "granted") {
+                removerInscricaoNotificacao();
+                atualizarUiNotificacaoRetorno();
+                if (statusEl) {
+                    statusEl.textContent = permissao === "denied"
+                        ? "Permissão não concedida. Nenhuma notificação será enviada e o acesso à manutenção segue livre."
+                        : "Autorização não concluída. Você pode tentar novamente quando quiser.";
+                }
+                return;
+            }
+
+            const infra = verificarInfraestruturaPushDisponivel();
+
+            if (!infra.prontoParaPushReal) {
+                salvarInscricaoNotificacao({
+                    ativa: true,
+                    cadastroRemotoConcluido: false,
+                    permissao: "granted",
+                    atualizadoEm: new Date().toISOString()
+                });
+                atualizarUiNotificacaoRetorno();
+                if (statusEl) {
+                    statusEl.innerHTML = `<strong>Permissão concedida neste navegador, mas o cadastro para push externo não foi concluído</strong> porque não há infraestrutura ativa de Firebase Cloud Messaging (FCM), Service Worker e endpoint externo configurados neste projeto. Nenhuma notificação falsa ou envio com chave administrativa no navegador é realizado.`;
+                }
+                return;
+            }
+
+            // Quando houver endpoint externo configurado (sem chaves administrativas no HTML),
+            // tenta registrar a inscrição sem afirmar conclusão antes de resposta válida.
+            try {
+                const resp = await fetch(CONFIG_NOTIFICACAO_EXTERNA.endpointCadastroPush, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ evento: "retorno_welgrafx", inscrito: true })
+                });
+                if (!resp.ok) {
+                    salvarInscricaoNotificacao({
+                        ativa: true,
+                        cadastroRemotoConcluido: false,
+                        permissao: "granted",
+                        atualizadoEm: new Date().toISOString()
+                    });
+                    atualizarUiNotificacaoRetorno();
+                    return;
+                }
+                salvarInscricaoNotificacao({
+                    ativa: true,
+                    cadastroRemotoConcluido: true,
+                    permissao: "granted",
+                    atualizadoEm: new Date().toISOString()
+                });
+                try { localStorage.removeItem(STORAGE_NOTIF_ENVIADA_KEY); } catch (_) {}
+                atualizarUiNotificacaoRetorno();
+            } catch (_) {
+                salvarInscricaoNotificacao({
+                    ativa: true,
+                    cadastroRemotoConcluido: false,
+                    permissao: "granted",
+                    atualizadoEm: new Date().toISOString()
+                });
+                atualizarUiNotificacaoRetorno();
+            }
+        } catch (_) {
+            if (statusEl) {
+                statusEl.textContent = "Não foi possível concluir a solicitação de permissão neste momento.";
+            }
+        }
+    }
+
+    function cancelarInscricaoNotificacao() {
+        removerInscricaoNotificacao();
+        atualizarUiNotificacaoRetorno();
+    }
+
+    function verificarRetornoManutencaoNotificacoes() {
+        const emManut = estaEmManutencao();
+        if (estadoAnteriorManutencao === true && !emManut) {
+            const inscricao = lerInscricaoNotificacao();
+            let jaEnviada = false;
+            try { jaEnviada = localStorage.getItem(STORAGE_NOTIF_ENVIADA_KEY) === "1"; } catch (_) {}
+
+            if (inscricao && inscricao.ativa && !jaEnviada) {
+                const infra = verificarInfraestruturaPushDisponivel();
+                if (!infra.prontoParaPushReal) {
+                    console.info(
+                        "[WelGrafx] Retorno de manutenção detectado (MODO_MANUTENCAO = 0). Para enviar a notificação \"" +
+                        NOTIF_RETORNO_TITULO +
+                        "\" aos inscritos em segundo plano, configure Firebase Cloud Messaging (FCM), Service Worker e um serviço backend/Cloud Function externo."
+                    );
+                }
+            }
+        }
+        estadoAnteriorManutencao = emManut;
+    }
+
     function aplicarModoManutencaoUI() {
         const emManutencao = estaEmManutencao();
         const telaManutencao = document.getElementById("telaManutencao");
+        const conteudoPrincipal = document.getElementById("conteudoPrincipalContainer");
+        const rodapeSite = document.getElementById("rodapeSite");
+        const wellyLauncher = document.querySelector(".welly-launcher");
+        const wellyChatWindow = document.getElementById("wellyChatWindow");
+        const btnFlutuante = document.querySelector(".btn-flutuante");
         const avisoForm = document.getElementById("avisoBloqueioManutencaoForm");
         const formEl = document.getElementById("formImpressao");
         const btnSubmitEl = document.getElementById("btnSubmit");
         const btnConfEnvio = document.getElementById("btnConfirmarEnviarPedido");
 
+        document.body.classList.toggle("manutencao-ativa-body", emManutencao);
+
         if (telaManutencao) {
-            if (emManutencao) telaManutencao.classList.remove("hidden");
-            else telaManutencao.classList.add("hidden");
+            telaManutencao.classList.toggle("hidden", !emManutencao);
+            if (emManutencao) telaManutencao.scrollTop = 0;
+        }
+
+        if (conteudoPrincipal) {
+            conteudoPrincipal.classList.toggle("hidden", emManutencao);
+        }
+
+        if (rodapeSite) {
+            rodapeSite.classList.toggle("hidden", emManutencao);
+        }
+
+        if (wellyLauncher) {
+            wellyLauncher.classList.toggle("hidden", emManutencao);
+        }
+
+        if (wellyChatWindow && emManutencao) {
+            wellyChatWindow.classList.remove("active");
+        }
+
+        if (btnFlutuante) {
+            btnFlutuante.classList.toggle("hidden", emManutencao);
         }
 
         if (avisoForm) {
-            if (emManutencao) avisoForm.classList.remove("hidden");
-            else avisoForm.classList.add("hidden");
+            avisoForm.classList.toggle("hidden", !emManutencao);
         }
 
         if (formEl) {
-            if (emManutencao) formEl.classList.add("form-bloqueado-manutencao");
-            else formEl.classList.remove("form-bloqueado-manutencao");
+            formEl.classList.toggle("form-bloqueado-manutencao", emManutencao);
         }
 
         if (btnSubmitEl) {
@@ -2972,6 +3619,10 @@
         if (btnConfEnvio && emManutencao) {
             btnConfEnvio.disabled = true;
         }
+
+        atualizarLinkWhatsManutencao();
+        atualizarUiNotificacaoRetorno();
+        verificarRetornoManutencaoNotificacoes();
     }
 
     // =========================================================================
@@ -3184,6 +3835,7 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     }
 
     function alternarChatWelly() {
+        if (estaEmManutencao()) return;
         const win = document.getElementById('wellyChatWindow');
         if (!win) return;
         const isOpen = win.classList.toggle('active');
@@ -3500,13 +4152,15 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         isZoomedGuia = false;
         if (img) {
             img.classList.remove('zoomed');
-            img.style.transform = 'scale(1)';
+            img.style.transform = '';
         }
     }
 
     function abrirModalZoomGuia() {
         const modal = document.getElementById('modalZoomGuia');
-        const guiaImg = document.querySelector('.guia-cobertura-img');
+        const guiaImg = estaEmManutencao()
+            ? document.querySelector('#corpoExpansivelGuiaManutencao .guia-cobertura-img')
+            : document.querySelector('.guia-cobertura-img');
         const modalImg = document.getElementById('imgZoomGuia');
         if (guiaImg && modalImg && guiaImg.currentSrc) {
             modalImg.src = guiaImg.currentSrc;
@@ -3530,13 +4184,7 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         const img = document.getElementById('imgZoomGuia');
         if (!img) return;
         isZoomedGuia = !isZoomedGuia;
-        if (isZoomedGuia) {
-            img.classList.add('zoomed');
-            img.style.transform = 'scale(1.6)';
-        } else {
-            img.classList.remove('zoomed');
-            img.style.transform = 'scale(1)';
-        }
+        img.classList.toggle('zoomed', isZoomedGuia);
     }
 
     // =========================================================================
@@ -3660,19 +4308,25 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
     const themeText = document.getElementById('themeText');
+    const themeIconManutencao = document.getElementById('themeIconManutencao');
+    const themeTextManutencao = document.getElementById('themeTextManutencao');
 
     function aplicarTema(theme) {
         document.documentElement.setAttribute('data-theme', theme);
-        if (theme === 'dark') {
-            themeIcon.innerText = '☀️';
-            themeText.innerText = 'Claro';
-        } else {
-            themeIcon.innerText = '🌙';
-            themeText.innerText = 'Escuro';
-        }
+        const icone = theme === 'dark' ? '☀️' : '🌙';
+        const rotulo = theme === 'dark' ? 'Claro' : 'Escuro';
+        if (themeIcon) themeIcon.innerText = icone;
+        if (themeText) themeText.innerText = rotulo;
+        if (themeIconManutencao) themeIconManutencao.innerText = icone;
+        if (themeTextManutencao) themeTextManutencao.innerText = rotulo;
         try {
             localStorage.setItem('theme', theme);
         } catch (_) {}
+    }
+
+    function alternarTemaGlobal() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        aplicarTema(currentTheme === 'dark' ? 'light' : 'dark');
     }
 
     const savedTheme = (function() {
@@ -3680,10 +4334,9 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     })();
     aplicarTema(savedTheme);
 
-    themeToggleBtn.addEventListener('click', () => {
-        const currentTheme = document.documentElement.getAttribute('data-theme');
-        aplicarTema(currentTheme === 'dark' ? 'light' : 'dark');
-    });
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', alternarTemaGlobal);
+    }
 
     // =========================================================================
     // CÁLCULOS DE PREÇO E RESUMO (PRESERVADOS INTEGRALMENTE)
@@ -4305,7 +4958,6 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
                 }
             }
 
-            // CABEÇALHO
             doc.setFillColor(2, 132, 199);
             doc.roundedRect(margemEsq, y - 6, larguraUtil, 22, 3, 3, "F");
 
@@ -4366,13 +5018,11 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
                 y += espacoBloco;
             }
 
-            // IDENTIFICAÇÃO DO CLIENTE
             adicionarSecaoTitulo("IDENTIFICAÇÃO DO CLIENTE");
             adicionarLinhaChaveValor("Nome", dadosPedido.nome);
             adicionarLinhaChaveValor("Telefone / WhatsApp", dadosPedido.telefone);
             y += 2;
 
-            // DETALHES DO PEDIDO
             adicionarSecaoTitulo("DETALHES DO PEDIDO");
             adicionarLinhaChaveValor("Tipo de serviço", dadosPedido.modalidade);
             if (dadosPedido.isPresencial) {
@@ -4388,7 +5038,6 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
             adicionarLinhaChaveValor("Observações", dadosPedido.observacoes || "Nenhuma");
             y += 2;
 
-            // RESUMO FINANCEIRO (TABELA AJUSTÁVEL)
             adicionarSecaoTitulo("RESUMO FINANCEIRO");
 
             const colItemX = margemEsq + 2;
@@ -4979,12 +5628,36 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
             return;
         }
 
-        if (!dadosPedidoPendenteEnvio) {
-            dadosPedidoPendenteEnvio = coletarSnapshotPedido();
+        if (erroBox) {
+            erroBox.classList.add("hidden");
+            erroBox.innerHTML = "";
         }
 
         fecharModalRevisao();
-        executarEnvioReal(dadosPedidoPendenteEnvio);
+        executarEnvioReal(dadosPedidoPendenteEnvio || coletarSnapshotPedido());
+    }
+
+    if (formImpressao) {
+        formImpressao.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            if (estaEmManutencao()) {
+                aplicarModoManutencaoUI();
+                return false;
+            }
+
+            if (envioEmAndamento) return false;
+
+            const erros = validarFormularioCompleto();
+            if (erros.length > 0) {
+                alert("Por favor, verifique os seguintes campos:\n\n• " + erros.join("\n• "));
+                return false;
+            }
+
+            dadosPedidoPendenteEnvio = coletarSnapshotPedido();
+            abrirModalRevisaoPedido(dadosPedidoPendenteEnvio);
+            return false;
+        });
     }
 
     function reiniciarNovoPedido() {
@@ -4993,12 +5666,9 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         envioEmAndamento = false;
         dadosPedidoPendenteEnvio = null;
 
-        formImpressao.reset();
-        ocultarPreviewA4();
-        carregarContatoSalvoNaVisita();
-
+        if (formImpressao) formImpressao.reset();
         if (telaSucesso) telaSucesso.classList.add("hidden");
-        formImpressao.classList.remove("hidden");
+        if (formImpressao) formImpressao.classList.remove("hidden");
 
         const secaoCardChamativo = document.getElementById("secaoCardChamativo");
         const tabelaCard = document.querySelector(".carrossel-container-wrapper");
@@ -5015,46 +5685,32 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         if (vitrineBeneficios) vitrineBeneficios.classList.remove("hidden");
         if (textoExplicativo) textoExplicativo.classList.remove("hidden");
 
+        ocultarPreviewA4();
+        carregarContatoSalvoNaVisita();
         calcularValor();
         aplicarModoManutencaoUI();
-        setTimeout(() => { permitirSaida = false; }, 300);
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => { permitirSaida = false; }, 500);
     }
 
-    formImpressao.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (estaEmManutencao()) {
-            aplicarModoManutencaoUI();
-            const telaMan = document.getElementById("telaManutencao");
-            if (telaMan) telaMan.scrollIntoView({ behavior: "smooth", block: "center" });
-            return;
-        }
-        if (envioEmAndamento) return;
-
-        const erros = validarFormularioCompleto();
-        if (erros.length > 0) {
-            alert("⚠️ Por favor, verifique antes de continuar:\n\n• " + erros.join("\n• "));
-            return;
-        }
-
-        persistirContatoLocalSeAtivo();
-        dadosPedidoPendenteEnvio = coletarSnapshotPedido();
-        abrirModalRevisaoPedido(dadosPedidoPendenteEnvio);
-    });
-
-    document.addEventListener("DOMContentLoaded", function() {
-        aplicarModoManutencaoUI();
-        montarAvataresFixosWelly();
-        inicializarContatoStorage();
+    window.addEventListener("DOMContentLoaded", function() {
+        estadoAnteriorManutencao = estaEmManutencao();
         calcularValor();
+        inicializarContatoStorage();
+        montarAvataresFixosWelly();
+        aplicarModoManutencaoUI();
         gerenciadorVerificacaoSite.iniciar();
 
+        let jaViuPopup = false;
         try {
-            if (!sessionStorage.getItem("welgrafx_atualizacao_vista")) {
-                const popup = document.getElementById("popupAtualizacao");
-                if (popup) popup.classList.add("active");
-            }
-        } catch (_) {}
+            jaViuPopup = sessionStorage.getItem("welgrafx_atualizacao_vista") === "true";
+        } catch (_) {
+            jaViuPopup = false;
+        }
+        if (!jaViuPopup && !estaEmManutencao()) {
+            const popup = document.getElementById("popupAtualizacao");
+            if (popup) popup.classList.add("active");
+        }
     });
 </script>
 </body>
