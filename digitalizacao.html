@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digitalização Express - Escaneamento & PDF Profissional</title>
+    <title>Digitalização WelGrafx - Escaneamento & PDF Profissional</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="apple-touch-icon" sizes="180x180" href="/print-express/images/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/print-express/images/favicon-32x32.png">
@@ -49,6 +49,7 @@
         
     html {
         font-size: var(--font-scale);
+        overflow-x: hidden;
     }
 
     body { 
@@ -56,6 +57,8 @@
         color: var(--text-main); 
         padding: 32px 16px 80px 16px; 
         line-height: 1.6;
+        overflow-x: hidden;
+        width: 100%;
     }
 
     /* ACESSIBILIDADE */
@@ -78,6 +81,7 @@
 
     .container { 
         max-width: 720px; 
+        width: 100%;
         margin: 0 auto; 
         display: flex;
         flex-direction: column;
@@ -85,7 +89,7 @@
     }
 
     header { text-align: center; position: relative; }
-    .header-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .header-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
 
     .theme-toggle, .access-btn {
         background: var(--bg-card);
@@ -100,6 +104,7 @@
         align-items: center;
         gap: 6px;
         box-shadow: var(--shadow);
+        max-width: 100%;
     }
 
     .theme-toggle:hover, .access-btn:hover {
@@ -107,8 +112,8 @@
         border-color: var(--primary);
     }
 
-    h1 { color: var(--primary); font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; }
-    header p { color: var(--text-muted); font-size: 15px; font-weight: 500; }
+    h1 { color: var(--primary); font-size: clamp(24px, 5vw, 32px); font-weight: 800; letter-spacing: -0.5px; margin-bottom: 4px; word-wrap: break-word; }
+    header p { color: var(--text-muted); font-size: clamp(13px, 3vw, 15px); font-weight: 500; }
 
     /* SEÇÃO TABELA DE PREÇOS MODERNA */
     .pricing-section {
@@ -127,6 +132,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
+        flex-wrap: wrap;
     }
 
     .pricing-grid {
@@ -149,6 +155,7 @@
         position: relative;
         box-shadow: var(--shadow);
         overflow: hidden;
+        min-width: 0;
     }
 
     .price-card:hover {
@@ -249,14 +256,24 @@
         flex-direction: column;
         gap: 20px;
         box-shadow: var(--shadow);
+        width: 100%;
+        min-width: 0;
     }
 
     .step-card h2 { 
-        font-size: 20px; 
+        font-size: clamp(18px, 4vw, 20px); 
         font-weight: 700;
         color: var(--text-main); 
         border-bottom: 1px solid var(--border-color); 
         padding-bottom: 12px;
+        word-wrap: break-word;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
     }
 
     .alerta-desconsiderar {
@@ -270,14 +287,16 @@
         text-align: center;
     }
 
-    input[type="text"], input[type="tel"], input[type="number"], input[type="file"], select, textarea {
+    input[type="text"], input[type="tel"], input[type="email"], input[type="number"], input[type="file"], select, textarea {
         width: 100%;
+        max-width: 100%;
         padding: 12px 16px;
         background: var(--bg-input);
         border: 1px solid var(--border-color);
         border-radius: 12px;
         color: var(--text-main);
         font-size: 15px;
+        min-width: 0;
     }
 
     input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { 
@@ -285,6 +304,145 @@
         outline: 2px solid var(--primary); 
         outline-offset: 1px;
         box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .field-error {
+        color: var(--danger);
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 4px;
+        display: none;
+    }
+
+    .field-error.visible {
+        display: block;
+    }
+
+    .input-invalid {
+        border-color: var(--danger) !important;
+    }
+
+    /* SELETOR VISUAL DE HORÁRIO SEM DIGITAÇÃO */
+    .time-picker-display-btn {
+        width: 100%;
+        padding: 12px 16px;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        color: var(--text-main);
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        text-align: left;
+    }
+
+    .time-picker-display-btn:hover {
+        border-color: var(--primary);
+    }
+
+    .time-picker-display-placeholder {
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .time-picker-panel {
+        margin-top: 8px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .time-picker-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .time-col-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        margin-bottom: 6px;
+        text-align: center;
+    }
+
+    .time-options-list {
+        max-height: 176px;
+        overflow-y: auto;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 6px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .time-option-btn {
+        padding: 8px 6px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-main);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .time-option-btn:hover {
+        background: var(--accent-light);
+        border-color: var(--primary);
+    }
+
+    .time-option-btn.selected {
+        background: var(--primary);
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    .time-picker-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .time-selected-badge {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary);
+    }
+
+    .time-clear-btn {
+        background: transparent;
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .time-clear-btn:hover {
+        border-color: var(--danger);
+        color: var(--danger);
     }
 
     .modalidade-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -300,6 +458,7 @@
         flex-direction: column;
         align-items: center;
         gap: 8px;
+        min-width: 0;
     }
 
     .modalidade-card:hover {
@@ -327,6 +486,7 @@
         padding: 16px;
         cursor: pointer;
         user-select: none;
+        min-width: 0;
     }
 
     .service-card-label:hover {
@@ -354,6 +514,7 @@
         display: flex;
         flex-direction: column;
         gap: 4px;
+        min-width: 0;
     }
 
     .service-card-title {
@@ -363,6 +524,7 @@
         display: flex;
         align-items: center;
         gap: 6px;
+        word-wrap: break-word;
     }
 
     .service-card-desc {
@@ -370,6 +532,7 @@
         color: var(--text-muted);
         line-height: 1.4;
         font-weight: 400;
+        word-wrap: break-word;
     }
 
     .service-card-badge {
@@ -398,9 +561,86 @@
         font-weight: 600;
         cursor: pointer;
         margin-top: 4px;
+        min-width: 0;
     }
     .checkbox-card:hover { border-color: var(--primary); transform: translateX(2px); }
-    .checkbox-card input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); }
+    .checkbox-card input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; cursor: pointer; accent-color: var(--primary); flex-shrink: 0; }
+
+    /* RESUMO COMPLETO DO PEDIDO */
+    .order-summary-section {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .order-summary-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 10px;
+    }
+
+    .order-summary-header h3 {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    .summary-blocks-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .summary-block {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    .summary-block.full-width {
+        grid-column: span 2;
+    }
+
+    .summary-block-title {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--primary);
+    }
+
+    .summary-item-row {
+        font-size: 13px;
+        color: var(--text-main);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        word-break: break-word;
+    }
+
+    .summary-item-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .summary-item-value {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+    }
 
     .price-box {
         background: var(--bg-input);
@@ -417,6 +657,7 @@
         justify-content: space-between;
         align-items: center;
         color: var(--text-muted);
+        gap: 8px;
     }
 
     .price-row.total {
@@ -427,7 +668,7 @@
         color: var(--text-main);
     }
 
-    .price-row.total strong { color: var(--green); font-size: 24px; font-weight: 800; }
+    .price-row.total strong { color: var(--green); font-size: clamp(19px, 4vw, 24px); font-weight: 800; }
 
     .btn-primary {
         background: var(--primary);
@@ -438,7 +679,8 @@
         display: flex; justify-content: center; align-items: center; gap: 8px;
         box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
     }
-    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-2px); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-2px); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .btn-whatsapp {
         background: #25D366;
@@ -464,6 +706,7 @@
         padding: 28px;
         text-align: center;
         box-shadow: var(--shadow);
+        width: 100%;
     }
 
     .pix-box-novo {
@@ -476,10 +719,11 @@
         flex-direction: column;
         align-items: center;
         gap: 14px;
+        width: 100%;
     }
 
     .valor-destaque {
-        font-size: 28px;
+        font-size: clamp(22px, 5vw, 28px);
         font-weight: 800;
         color: var(--green);
     }
@@ -503,6 +747,131 @@
         flex-direction: column;
         align-items: center;
         gap: 12px;
+        width: 100%;
+    }
+
+    /* POP-UP DE CONFIRMAÇÃO ANTES DO ENVIO */
+    .confirm-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(4px);
+        z-index: 10050;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        overflow-y: auto;
+    }
+
+    .confirm-modal-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        max-width: 640px;
+        width: 100%;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+    }
+
+    .confirm-modal-header {
+        padding: 20px 24px 14px 24px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .confirm-modal-header h3 {
+        font-size: clamp(19px, 4vw, 22px);
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    .confirm-modal-body {
+        padding: 18px 24px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .confirm-modal-message {
+        font-size: 14px;
+        color: var(--text-main);
+        line-height: 1.55;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .confirm-modal-summary {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .confirm-error-banner {
+        background: rgba(239, 68, 68, 0.14);
+        border: 1px solid var(--danger);
+        color: var(--danger);
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .confirm-modal-footer {
+        padding: 16px 24px 20px 24px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        background: var(--bg-card);
+    }
+
+    .btn-modal-secondary {
+        background: var(--bg-input);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        padding: 13px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        flex: 1 1 180px;
+    }
+
+    .btn-modal-secondary:hover:not(:disabled) {
+        border-color: var(--primary);
+    }
+
+    .btn-modal-confirm {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        padding: 13px 20px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        flex: 1 1 200px;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .btn-modal-confirm:hover:not(:disabled) {
+        background: var(--primary-hover);
+    }
+
+    .btn-modal-secondary:disabled, .btn-modal-confirm:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
     }
 
     /* SEÇÃO O QUE VOCÊ RECEBE REDESENHADA */
@@ -516,6 +885,7 @@
         gap: 16px;
         box-shadow: var(--shadow);
         animation: fadeInSlideUp 0.6s ease-out forwards;
+        width: 100%;
     }
 
     .card-chamativo-header {
@@ -546,6 +916,7 @@
         display: flex;
         gap: 12px;
         align-items: flex-start;
+        min-width: 0;
     }
 
     .recebe-item:hover {
@@ -568,6 +939,7 @@
         display: flex;
         flex-direction: column;
         gap: 2px;
+        min-width: 0;
     }
 
     .recebe-title {
@@ -597,7 +969,7 @@
         text-align: center;
     }
 
-    .radio-group { display: flex; gap: 20px; margin-top: 4px; }
+    .radio-group { display: flex; gap: 20px; margin-top: 4px; flex-wrap: wrap; }
     .radio-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; font-weight: 500; }
     .hidden { display: none !important; }
 
@@ -611,6 +983,7 @@
         text-decoration: none;
         display: flex; align-items: center; gap: 8px;
         z-index: 999;
+        max-width: calc(100vw - 32px);
     }
     .btn-flutuante:hover { transform: scale(1.05); }
 
@@ -649,7 +1022,19 @@
         }
     }
 
-    /* RESPONSIVIDADE FINA */
+    /* RESPONSIVIDADE FINA PARA CELULARES PEQUENOS, GRANDES, TABLETS E COMPUTADORES */
+    @media (max-width: 768px) {
+        .step-card {
+            padding: 20px 16px;
+        }
+        .summary-blocks-grid {
+            grid-template-columns: 1fr;
+        }
+        .summary-block.full-width {
+            grid-column: span 1;
+        }
+    }
+
     @media (max-width: 640px) {
         .pricing-grid {
             grid-template-columns: 1fr;
@@ -660,11 +1045,39 @@
         .recebe-grid {
             grid-template-columns: 1fr;
         }
+        .recebe-item[style*="grid-column: span 2"] {
+            grid-column: span 1 !important;
+        }
+        .time-picker-columns {
+            grid-template-columns: 1fr;
+        }
     }
 
     @media (max-width: 500px) {
-        body { padding: 16px 10px 80px 10px; }
+        body { padding: 16px 10px 84px 10px; }
+        .step-card { padding: 16px 12px; border-radius: 16px; }
         .modalidade-grid { grid-template-columns: 1fr; }
+        .confirm-modal-header, .confirm-modal-body, .confirm-modal-footer {
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+        .btn-flutuante {
+            bottom: 12px;
+            right: 12px;
+            padding: 10px 16px;
+            font-size: 13px;
+        }
+    }
+
+    @media (max-width: 360px) {
+        body { padding: 12px 8px 84px 8px; }
+        .header-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .theme-toggle, .access-btn {
+            justify-content: center;
+        }
     }
 </style>
 </head>
@@ -681,7 +1094,7 @@
                 <span id="themeIcon">🌙</span> <span id="themeText">Escuro</span>
             </button>
         </div>
-        <h1>Digitalização Express</h1>
+        <h1>Digitalização WelGrafx</h1>
         <p>Converta seus documentos e fotos em arquivos digitais de forma prática e organizada.</p>
     </header>
 
@@ -744,7 +1157,7 @@
         }
     </script>
 
-    <form id="formDigitalizacao" class="step-card" action="https://formsubmit.co/ws8530135@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe">
+    <form id="formDigitalizacao" class="step-card" action="https://formsubmit.co/ws8530135@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe" novalidate>
 
         <input type="hidden" name="_captcha" value="false">
         <input type="hidden" name="_template" value="table">
@@ -760,11 +1173,13 @@
         <div class="form-group">
             <label for="nome">Seu Nome Completo:</label>
             <input type="text" id="nome" name="Nome do Cliente" placeholder="EX: JOÃO DA SILVA" required>
+            <span id="erroNome" class="field-error" role="alert">Informe seu nome completo.</span>
         </div>
 
         <div class="form-group">
             <label for="telefone">WhatsApp para Contato:</label>
-            <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 99999-9999" maxlength="15" required>
+            <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 9 9999-9999" maxlength="16" inputmode="numeric" autocomplete="tel-national" required>
+            <span id="erroTelefone" class="field-error" role="alert">Informe um número de WhatsApp válido com 11 dígitos no formato (XX) X XXXX-XXXX.</span>
         </div>
 
         <!-- 5. OPÇÃO "VOU LEVAR NO BALCÃO" SUBSTITUÍDA SOMENTE NO TEXTO -->
@@ -785,8 +1200,29 @@
         </div>
 
         <div id="blocoHorario" class="form-group">
-            <label for="horario">Horário Estimado de Chegada / Entrega:</label>
-            <input type="text" id="horario" name="Horario Estimado Balcao" placeholder="Ex: Hoje às 14:30">
+            <label for="btnSeletorHorario">Horário Estimado de Chegada / Entrega:</label>
+            <input type="hidden" id="horario" name="Horario Estimado Balcao" value="">
+            <button type="button" id="btnSeletorHorario" class="time-picker-display-btn" onclick="alternarSeletorHorario()" aria-expanded="false" aria-controls="painelSeletorHorario">
+                <span id="textoHorarioSelecionado" class="time-picker-display-placeholder">Selecionar hora e minutos</span>
+                <span aria-hidden="true">🕒</span>
+            </button>
+
+            <div id="painelSeletorHorario" class="time-picker-panel hidden" role="group" aria-label="Seletor visual de hora e minutos">
+                <div class="time-picker-columns">
+                    <div>
+                        <div class="time-col-label">Hora</div>
+                        <div id="listaHoras" class="time-options-list" role="listbox" aria-label="Selecionar hora"></div>
+                    </div>
+                    <div>
+                        <div class="time-col-label">Minutos</div>
+                        <div id="listaMinutos" class="time-options-list" role="listbox" aria-label="Selecionar minutos"></div>
+                    </div>
+                </div>
+                <div class="time-picker-footer">
+                    <span id="badgeHorarioPainel" class="time-selected-badge">Nenhum horário selecionado</span>
+                    <button type="button" class="time-clear-btn" onclick="limparHorario()">Limpar horário</button>
+                </div>
+            </div>
         </div>
 
         <div id="blocoUpload" class="form-group hidden">
@@ -894,9 +1330,10 @@
             </div>
         </div>
 
-        <div class="form-group">
+        <div id="blocoEmailCliente" class="form-group hidden">
             <label for="email_cliente">Seu E-mail (Opcional se escolhido envio por e-mail):</label>
-            <input type="text" id="email_cliente" name="Email do Cliente" placeholder="seuemail@exemplo.com">
+            <input type="email" id="email_cliente" name="Email do Cliente" placeholder="seuemail@exemplo.com">
+            <span id="erroEmail" class="field-error" role="alert">Informe um endereço de e-mail válido (ex.: nome@dominio.com).</span>
         </div>
 
         <div class="form-group">
@@ -939,10 +1376,42 @@
             </div>
         </div>
 
+        <!-- RESUMO COMPLETO DO PEDIDO -->
+        <section id="resumoPedidoSection" class="order-summary-section" aria-label="Resumo Completo do Pedido">
+            <div class="order-summary-header">
+                <h3>📋 Resumo Completo do Pedido</h3>
+            </div>
+            <div id="resumoPedidoConteudo" class="summary-blocks-grid"></div>
+        </section>
+
         <button type="submit" id="btnSubmit" class="btn-primary">Enviar Pedido de Digitalização 🚀</button>
     </form>
 
     <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+    <!-- POP-UP DE CONFIRMAÇÃO ANTES DO ENVIO -->
+    <div id="modalConfirmacaoEnvio" class="confirm-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalConfirmacao">
+        <div class="confirm-modal-card">
+            <div class="confirm-modal-header">
+                <h3 id="tituloModalConfirmacao">Confirme seu pedido</h3>
+            </div>
+            <div class="confirm-modal-body">
+                <div class="confirm-modal-message">
+                    <p>Confira todas as informações antes de enviar. Verifique se seus dados e as opções selecionadas estão corretos para evitar possíveis erros.</p>
+                    <p>Caso tenhamos alguma dúvida sobre sua solicitação, entraremos em contato pelos dados informados.</p>
+                </div>
+                <div id="erroEnvioModal" class="confirm-error-banner hidden" role="alert"></div>
+                <div class="confirm-modal-summary">
+                    <div class="summary-block-title">Resumo do pedido</div>
+                    <div id="modalResumoConteudo" class="summary-blocks-grid"></div>
+                </div>
+            </div>
+            <div class="confirm-modal-footer">
+                <button type="button" id="btnVoltarCorrigir" class="btn-modal-secondary" onclick="fecharModalConfirmacao()">Voltar e corrigir</button>
+                <button type="button" id="btnConfirmarEnvioDefinitivo" class="btn-modal-confirm" onclick="confirmarEEnviarPedido()">Sim, confirmar e enviar</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 8. SEÇÃO "O QUE VOCÊ RECEBE" MELHORADA VISUALMENTE -->
     <div id="secaoCardChamativo" class="card-chamativo">
@@ -1021,7 +1490,7 @@
 </div>
 
 <footer style="text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 13px;">
-    <p>© 2026 Digitalização Express. Todos os direitos reservados.</p>
+    <p>© 2026 Digitalização WelGrafx. Todos os direitos reservados.</p>
 </footer>
 
 <a href="https://wa.me/5541999682836?text=Olá,%20preciso%20de%20ajuda%20com%20digitalização!" target="_blank" class="btn-flutuante" aria-label="Suporte via WhatsApp">
@@ -1035,6 +1504,9 @@
     let permitirSaida = false;
     let cliquesNavegacao = 0;
     let naAbaPagamento = false;
+    let envioEmAndamento = false;
+    let horaSelecionada = null;
+    let minutoSelecionado = null;
 
     // ACESSIBILIDADE - MUDAR TAMANHO DA FONTE
     let fonteAmpliada = false;
@@ -1067,6 +1539,11 @@
     let escCount = 0;
     window.addEventListener("keydown", function(e) {
         if (e.key === "Escape") {
+            const modalConfirm = document.getElementById("modalConfirmacaoEnvio");
+            if (modalConfirm && !modalConfirm.classList.contains("hidden") && !envioEmAndamento) {
+                fecharModalConfirmacao();
+                return;
+            }
             const precisaConfirmar = temCamposPreenchidos() || naAbaPagamento;
             if (!precisaConfirmar) {
                 permitirSaida = true;
@@ -1109,6 +1586,173 @@
         aplicarTema(currentTheme === 'dark' ? 'light' : 'dark');
     });
 
+    // 1. MÁSCARA E VALIDAÇÃO DE TELEFONE: (XX) X XXXX-XXXX (11 DÍGITOS REAIS)
+    const telefoneInput = document.getElementById("telefone");
+    const erroTelefone = document.getElementById("erroTelefone");
+
+    function extrairDigitosTelefone(valor) {
+        return (valor || "").replace(/\D/g, "").slice(0, 11);
+    }
+
+    function formatarTelefone11Digitos(digitos) {
+        const d = extrairDigitosTelefone(digitos);
+        if (d.length === 0) return "";
+        if (d.length <= 2) return `(${d}`;
+        if (d.length === 3) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+        if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2, 3)} ${d.slice(3)}`;
+        return `(${d.slice(0, 2)}) ${d.slice(2, 3)} ${d.slice(3, 7)}-${d.slice(7, 11)}`;
+    }
+
+    function aplicarMascaraTelefone(inputEl) {
+        const digitos = extrairDigitosTelefone(inputEl.value);
+        const formatado = formatarTelefone11Digitos(digitos);
+        inputEl.value = formatado;
+        inputEl.setSelectionRange(formatado.length, formatado.length);
+    }
+
+    function validarTelefoneCompleto() {
+        const digitos = extrairDigitosTelefone(telefoneInput.value);
+        const valido = digitos.length === 11;
+        if (!valido) {
+            telefoneInput.classList.add("input-invalid");
+            erroTelefone.classList.add("visible");
+        } else {
+            telefoneInput.classList.remove("input-invalid");
+            erroTelefone.classList.remove("visible");
+        }
+        return valido;
+    }
+
+    telefoneInput.addEventListener("keydown", function(e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const teclasPermitidas = [
+            "Backspace", "Delete", "Tab", "Escape", "Enter",
+            "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"
+        ];
+        if (teclasPermitidas.includes(e.key)) return;
+        if (!/^\d$/.test(e.key)) {
+            e.preventDefault();
+            return;
+        }
+        const digitosAtuais = extrairDigitosTelefone(telefoneInput.value);
+        const selecaoAtiva = telefoneInput.selectionStart !== telefoneInput.selectionEnd;
+        if (digitosAtuais.length >= 11 && !selecaoAtiva) {
+            e.preventDefault();
+        }
+    });
+
+    telefoneInput.addEventListener("input", function() {
+        aplicarMascaraTelefone(telefoneInput);
+        if (erroTelefone.classList.contains("visible") && extrairDigitosTelefone(telefoneInput.value).length === 11) {
+            validarTelefoneCompleto();
+        }
+        atualizarResumoPedido();
+    });
+
+    telefoneInput.addEventListener("paste", function(e) {
+        e.preventDefault();
+        const textoColado = (e.clipboardData || window.clipboardData).getData("text") || "";
+        telefoneInput.value = formatarTelefone11Digitos(textoColado);
+        telefoneInput.setSelectionRange(telefoneInput.value.length, telefoneInput.value.length);
+        atualizarResumoPedido();
+    });
+
+    telefoneInput.addEventListener("blur", validarTelefoneCompleto);
+
+    // 2. SELETOR VISUAL DE HORÁRIO SEM DIGITAÇÃO
+    const horarioHiddenInput = document.getElementById("horario");
+    const btnSeletorHorario = document.getElementById("btnSeletorHorario");
+    const painelSeletorHorario = document.getElementById("painelSeletorHorario");
+    const textoHorarioSelecionado = document.getElementById("textoHorarioSelecionado");
+    const badgeHorarioPainel = document.getElementById("badgeHorarioPainel");
+    const listaHoras = document.getElementById("listaHoras");
+    const listaMinutos = document.getElementById("listaMinutos");
+
+    function construirOpcoesHorario() {
+        listaHoras.innerHTML = "";
+        for (let h = 0; h < 24; h++) {
+            const hh = String(h).padStart(2, "0");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "time-option-btn";
+            btn.dataset.hora = hh;
+            btn.textContent = `${hh}h`;
+            btn.setAttribute("aria-label", `Hora ${hh}`);
+            btn.addEventListener("click", () => selecionarHora(hh));
+            listaHoras.appendChild(btn);
+        }
+
+        listaMinutos.innerHTML = "";
+        for (let m = 0; m < 60; m += 5) {
+            const mm = String(m).padStart(2, "0");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "time-option-btn";
+            btn.dataset.minuto = mm;
+            btn.textContent = `${mm} min`;
+            btn.setAttribute("aria-label", `Minutos ${mm}`);
+            btn.addEventListener("click", () => selecionarMinuto(mm));
+            listaMinutos.appendChild(btn);
+        }
+    }
+
+    function sincronizarVisualHorario() {
+        listaHoras.querySelectorAll(".time-option-btn").forEach(btn => {
+            btn.classList.toggle("selected", btn.dataset.hora === horaSelecionada);
+        });
+        listaMinutos.querySelectorAll(".time-option-btn").forEach(btn => {
+            btn.classList.toggle("selected", btn.dataset.minuto === minutoSelecionado);
+        });
+
+        if (horaSelecionada !== null && minutoSelecionado !== null) {
+            const valorFormatado = `${horaSelecionada}:${minutoSelecionado}`;
+            horarioHiddenInput.value = valorFormatado;
+            textoHorarioSelecionado.textContent = valorFormatado;
+            textoHorarioSelecionado.classList.remove("time-picker-display-placeholder");
+            badgeHorarioPainel.textContent = `Horário selecionado: ${valorFormatado}`;
+        } else if (horaSelecionada !== null) {
+            horarioHiddenInput.value = "";
+            textoHorarioSelecionado.textContent = `${horaSelecionada}:-- (selecione os minutos)`;
+            textoHorarioSelecionado.classList.add("time-picker-display-placeholder");
+            badgeHorarioPainel.textContent = `Hora ${horaSelecionada}h selecionada — escolha os minutos`;
+        } else if (minutoSelecionado !== null) {
+            horarioHiddenInput.value = "";
+            textoHorarioSelecionado.textContent = `--:${minutoSelecionado} (selecione a hora)`;
+            textoHorarioSelecionado.classList.add("time-picker-display-placeholder");
+            badgeHorarioPainel.textContent = `Minutos ${minutoSelecionado} selecionados — escolha a hora`;
+        } else {
+            horarioHiddenInput.value = "";
+            textoHorarioSelecionado.textContent = "Selecionar hora e minutos";
+            textoHorarioSelecionado.classList.add("time-picker-display-placeholder");
+            badgeHorarioPainel.textContent = "Nenhum horário selecionado";
+        }
+        atualizarResumoPedido();
+    }
+
+    function selecionarHora(hh) {
+        horaSelecionada = hh;
+        sincronizarVisualHorario();
+    }
+
+    function selecionarMinuto(mm) {
+        minutoSelecionado = mm;
+        sincronizarVisualHorario();
+    }
+
+    function limparHorario() {
+        horaSelecionada = null;
+        minutoSelecionado = null;
+        sincronizarVisualHorario();
+    }
+
+    function alternarSeletorHorario() {
+        const estaOculto = painelSeletorHorario.classList.contains("hidden");
+        painelSeletorHorario.classList.toggle("hidden", !estaOculto);
+        btnSeletorHorario.setAttribute("aria-expanded", estaOculto ? "true" : "false");
+    }
+
+    construirOpcoesHorario();
+
     // SELEÇÃO DE MODALIDADE
     function selecionarModalidade(modalidade) {
         modalidadeAtiva = modalidade;
@@ -1131,7 +1775,68 @@
             blocoHorario.classList.add("hidden");
             hiddenModalidade.value = "Enviar Imagem/Foto para Converter";
         }
+        atualizarResumoPedido();
     }
+
+    // 3. CAMPO DE E-MAIL CONDICIONAL QUANDO ESCOLHIDO ENVIO POR E-MAIL
+    const blocoEmailCliente = document.getElementById("blocoEmailCliente");
+    const emailClienteInput = document.getElementById("email_cliente");
+    const erroEmail = document.getElementById("erroEmail");
+    const radiosEnvioPdf = document.querySelectorAll('input[name="Envio do PDF"]');
+
+    function formaEnvioEhEmail() {
+        const selecionado = document.querySelector('input[name="Envio do PDF"]:checked');
+        return selecionado ? selecionado.value === "E-mail" : false;
+    }
+
+    function validarEmailSeAplicavel() {
+        if (!formaEnvioEhEmail()) {
+            emailClienteInput.classList.remove("input-invalid");
+            erroEmail.classList.remove("visible");
+            return true;
+        }
+        const valor = emailClienteInput.value.trim();
+        if (valor.length === 0) {
+            emailClienteInput.classList.remove("input-invalid");
+            erroEmail.classList.remove("visible");
+            return true;
+        }
+        const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        const valido = regexEmail.test(valor);
+        if (!valido) {
+            emailClienteInput.classList.add("input-invalid");
+            erroEmail.classList.add("visible");
+        } else {
+            emailClienteInput.classList.remove("input-invalid");
+            erroEmail.classList.remove("visible");
+        }
+        return valido;
+    }
+
+    function atualizarVisibilidadeEmail() {
+        const ehEmail = formaEnvioEhEmail();
+        blocoEmailCliente.classList.toggle("hidden", !ehEmail);
+        if (!ehEmail) {
+            emailClienteInput.classList.remove("input-invalid");
+            erroEmail.classList.remove("visible");
+        } else {
+            validarEmailSeAplicavel();
+        }
+        atualizarResumoPedido();
+    }
+
+    radiosEnvioPdf.forEach(radio => {
+        radio.addEventListener("change", atualizarVisibilidadeEmail);
+    });
+
+    emailClienteInput.addEventListener("input", () => {
+        if (erroEmail.classList.contains("visible")) {
+            validarEmailSeAplicavel();
+        }
+        atualizarResumoPedido();
+    });
+
+    emailClienteInput.addEventListener("blur", validarEmailSeAplicavel);
 
     // CÁLCULO DE VALORES EM TEMPO REAL
     const inputQtd = document.getElementById("qtd_paginas");
@@ -1205,60 +1910,331 @@
         return totalFinal;
     }
 
-    inputQtd.addEventListener("input", calcularValor);
-    optOcr.addEventListener("change", calcularValor);
-    optOrganizacao.addEventListener("change", calcularValor);
-    optSeparacao.addEventListener("change", calcularValor);
-    optOrientacao.addEventListener("change", calcularValor);
-    optRemocao.addEventListener("change", calcularValor);
+    // 4. RESUMO COMPLETO DO PEDIDO
+    function escaparHtml(texto) {
+        return String(texto || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
 
-    // SUBMISSÃO DO FORMULÁRIO E TELA DE PIX
+    function obterDadosResumo() {
+        const nome = document.getElementById("nome").value.trim();
+        const telefone = telefoneInput.value.trim();
+        const modalidadeTexto = modalidadeAtiva === "balcao" ? "Envio/entrega a combinar" : "Enviar Foto/Arquivo";
+        const horario = horarioHiddenInput.value.trim();
+        const arquivos = Array.from(document.getElementById("arquivo_imagem").files || []);
+        const qtdPaginas = parseInt(inputQtd.value) || 1;
+        const tipoDigitalizacao = document.getElementById("tipo_digitalizacao").value;
+        const formatoSaida = document.getElementById("formato_saida").value;
+        const nomeArquivo = document.getElementById("nome_arquivo").value.trim();
+        const formaEnvio = (document.querySelector('input[name="Envio do PDF"]:checked') || {}).value || "WhatsApp";
+        const email = emailClienteInput.value.trim();
+        const formaPagamento = (document.querySelector('input[name="Forma de Pagamento"]:checked') || {}).value || "PIX";
+        const observacoes = document.getElementById("observacoes").value.trim();
+        const totalNumerico = calcularValor();
+        const totalFormatado = `R$ ${totalNumerico.toFixed(2).replace('.', ',')}`;
+
+        const servicosAdicionais = [];
+        if (optOrganizacao.checked) servicosAdicionais.push("Organização do PDF (+R$ 2,00)");
+        if (optSeparacao.checked) servicosAdicionais.push("Separação de documentos (+R$ 2,00)");
+        if (optOrientacao.checked) servicosAdicionais.push("Ajuste de orientação (+R$ 1,00)");
+        if (optRemocao.checked) servicosAdicionais.push("Remoção de páginas em branco (+R$ 1,00)");
+        if (optOcr.checked) servicosAdicionais.push("PDF Pesquisável / OCR (+R$ 0,30/pág)");
+
+        return {
+            nome,
+            telefone,
+            modalidadeTexto,
+            horario,
+            arquivos,
+            qtdPaginas,
+            tipoDigitalizacao,
+            formatoSaida,
+            nomeArquivo,
+            formaEnvio,
+            email,
+            formaPagamento,
+            observacoes,
+            servicosAdicionais,
+            totalFormatado
+        };
+    }
+
+    function montarHtmlResumo(dados) {
+        const itensContato = [
+            `<div class="summary-item-row"><span class="summary-item-label">Nome do cliente</span><span class="summary-item-value">${escaparHtml(dados.nome || "Não informado")}</span></div>`,
+            `<div class="summary-item-row"><span class="summary-item-label">Telefone (WhatsApp)</span><span class="summary-item-value">${escaparHtml(dados.telefone || "Não informado")}</span></div>`
+        ];
+        if (dados.formaEnvio === "E-mail" && dados.email) {
+            itensContato.push(`<div class="summary-item-row"><span class="summary-item-label">E-mail</span><span class="summary-item-value">${escaparHtml(dados.email)}</span></div>`);
+        }
+
+        const itensServico = [
+            `<div class="summary-item-row"><span class="summary-item-label">Tipo de serviço</span><span class="summary-item-value">Digitalização (${escaparHtml(dados.modalidadeTexto)})</span></div>`,
+            `<div class="summary-item-row"><span class="summary-item-label">Tipo de documento ou material</span><span class="summary-item-value">${escaparHtml(dados.tipoDigitalizacao)}</span></div>`,
+            `<div class="summary-item-row"><span class="summary-item-label">Quantidades</span><span class="summary-item-value">${dados.qtdPaginas} ${dados.qtdPaginas === 1 ? "página/folha" : "páginas/folhas"}</span></div>`
+        ];
+
+        if (modalidadeAtiva === "balcao" && dados.horario) {
+            itensServico.push(`<div class="summary-item-row"><span class="summary-item-label">Horário estimado de chegada / entrega</span><span class="summary-item-value">${escaparHtml(dados.horario)}</span></div>`);
+        }
+
+        if (modalidadeAtiva === "online" && dados.arquivos.length > 0) {
+            const nomesArq = dados.arquivos.map(f => f.name).join(", ");
+            itensServico.push(`<div class="summary-item-row"><span class="summary-item-label">Arquivos anexados</span><span class="summary-item-value">${escaparHtml(nomesArq)}</span></div>`);
+        }
+
+        const itensOpcoes = [
+            `<div class="summary-item-row"><span class="summary-item-label">Organização do arquivo</span><span class="summary-item-value">${escaparHtml(dados.formatoSaida)}</span></div>`,
+            `<div class="summary-item-row"><span class="summary-item-label">Forma de recebimento</span><span class="summary-item-value">${escaparHtml(dados.formaEnvio)}</span></div>`,
+            `<div class="summary-item-row"><span class="summary-item-label">Forma de pagamento</span><span class="summary-item-value">${escaparHtml(dados.formaPagamento)}</span></div>`,
+            `<div class="summary-item-row"><span class="summary-item-label">Serviços adicionais</span><span class="summary-item-value">${dados.servicosAdicionais.length > 0 ? escaparHtml(dados.servicosAdicionais.join(", ")) : "Nenhum"}</span></div>`
+        ];
+
+        if (dados.nomeArquivo) {
+            itensOpcoes.push(`<div class="summary-item-row"><span class="summary-item-label">Nome desejado para o arquivo</span><span class="summary-item-value">${escaparHtml(dados.nomeArquivo)}</span></div>`);
+        }
+
+        const itensComplementares = [
+            `<div class="summary-item-row"><span class="summary-item-label">Valor total estimado</span><span class="summary-item-value" style="color: var(--green); font-weight: 800;">${escaparHtml(dados.totalFormatado)}</span></div>`
+        ];
+        if (dados.observacoes) {
+            itensComplementares.push(`<div class="summary-item-row"><span class="summary-item-label">Observações</span><span class="summary-item-value">${escaparHtml(dados.observacoes)}</span></div>`);
+        }
+
+        return `
+            <div class="summary-block">
+                <div class="summary-block-title">Dados do cliente</div>
+                ${itensContato.join("")}
+            </div>
+            <div class="summary-block">
+                <div class="summary-block-title">Serviço e quantidades</div>
+                ${itensServico.join("")}
+            </div>
+            <div class="summary-block">
+                <div class="summary-block-title">Opções e configurações</div>
+                ${itensOpcoes.join("")}
+            </div>
+            <div class="summary-block">
+                <div class="summary-block-title">Totais e observações</div>
+                ${itensComplementares.join("")}
+            </div>
+        `;
+    }
+
+    function atualizarResumoPedido() {
+        const resumoConteudo = document.getElementById("resumoPedidoConteudo");
+        const modalResumoConteudo = document.getElementById("modalResumoConteudo");
+        if (!resumoConteudo) return;
+        const dados = obterDadosResumo();
+        const html = montarHtmlResumo(dados);
+        resumoConteudo.innerHTML = html;
+        if (modalResumoConteudo && !document.getElementById("modalConfirmacaoEnvio").classList.contains("hidden")) {
+            modalResumoConteudo.innerHTML = html;
+        }
+    }
+
+    inputQtd.addEventListener("input", () => { calcularValor(); atualizarResumoPedido(); });
+    optOcr.addEventListener("change", () => { calcularValor(); atualizarResumoPedido(); });
+    optOrganizacao.addEventListener("change", () => { calcularValor(); atualizarResumoPedido(); });
+    optSeparacao.addEventListener("change", () => { calcularValor(); atualizarResumoPedido(); });
+    optOrientacao.addEventListener("change", () => { calcularValor(); atualizarResumoPedido(); });
+    optRemocao.addEventListener("change", () => { calcularValor(); atualizarResumoPedido(); });
+
+    ["nome", "tipo_digitalizacao", "formato_saida", "nome_arquivo", "observacoes", "arquivo_imagem"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener("input", atualizarResumoPedido);
+            el.addEventListener("change", atualizarResumoPedido);
+        }
+    });
+
+    document.querySelectorAll('input[name="Forma de Pagamento"]').forEach(r => {
+        r.addEventListener("change", atualizarResumoPedido);
+    });
+
+    // 5. CONFIRMAÇÃO ANTES DO ENVIO + PREVENÇÃO DE DUPLICIDADE + TRATAMENTO DE ERROS
     const form = document.getElementById("formDigitalizacao");
     const btnSubmit = document.getElementById("btnSubmit");
     const telaSucesso = document.getElementById("telaSucesso");
     const boxDetalhes = document.getElementById("boxDetalhesPagamento");
+    const modalConfirmacaoEnvio = document.getElementById("modalConfirmacaoEnvio");
+    const modalResumoConteudo = document.getElementById("modalResumoConteudo");
+    const erroEnvioModal = document.getElementById("erroEnvioModal");
+    const btnVoltarCorrigir = document.getElementById("btnVoltarCorrigir");
+    const btnConfirmarEnvioDefinitivo = document.getElementById("btnConfirmarEnvioDefinitivo");
+    const hiddenIframe = document.getElementById("hidden_iframe");
+
+    let envioConfirmadoPendenteResposta = false;
+    let timeoutConfirmacaoEnvio = null;
+
+    function abrirModalConfirmacao() {
+        atualizarResumoPedido();
+        modalResumoConteudo.innerHTML = montarHtmlResumo(obterDadosResumo());
+        erroEnvioModal.classList.add("hidden");
+        erroEnvioModal.textContent = "";
+        envioEmAndamento = false;
+        btnVoltarCorrigir.disabled = false;
+        btnConfirmarEnvioDefinitivo.disabled = false;
+        btnConfirmarEnvioDefinitivo.textContent = "Sim, confirmar e enviar";
+        modalConfirmacaoEnvio.classList.remove("hidden");
+        btnVoltarCorrigir.focus();
+    }
+
+    function fecharModalConfirmacao() {
+        if (envioEmAndamento) return;
+        modalConfirmacaoEnvio.classList.add("hidden");
+        btnSubmit.focus();
+    }
+
+    function exibirErroEnvio(mensagem) {
+        envioEmAndamento = false;
+        envioConfirmadoPendenteResposta = false;
+        if (timeoutConfirmacaoEnvio) {
+            clearTimeout(timeoutConfirmacaoEnvio);
+            timeoutConfirmacaoEnvio = null;
+        }
+        btnSubmit.disabled = false;
+        btnSubmit.innerText = "Enviar Pedido de Digitalização 🚀";
+        btnVoltarCorrigir.disabled = false;
+        btnConfirmarEnvioDefinitivo.disabled = false;
+        btnConfirmarEnvioDefinitivo.textContent = "Sim, confirmar e enviar";
+        erroEnvioModal.textContent = mensagem;
+        erroEnvioModal.classList.remove("hidden");
+    }
+
+    function concluirConfirmacaoSucesso() {
+        if (!envioConfirmadoPendenteResposta) return;
+        envioConfirmadoPendenteResposta = false;
+        if (timeoutConfirmacaoEnvio) {
+            clearTimeout(timeoutConfirmacaoEnvio);
+            timeoutConfirmacaoEnvio = null;
+        }
+
+        const totalCalculado = calcularValor().toFixed(2).replace('.', ',');
+        document.getElementById("hidden_total").value = `R$ ${totalCalculado}`;
+        const formaPagamento = document.querySelector('input[name="Forma de Pagamento"]:checked').value;
+        const nomeCliente = document.getElementById("nome").value.trim();
+
+        modalConfirmacaoEnvio.classList.add("hidden");
+        naAbaPagamento = true;
+        form.style.display = "none";
+        document.getElementById("secaoCardChamativo").style.display = "none";
+        document.getElementById("secaoBanner").style.display = "none";
+        telaSucesso.classList.remove("hidden");
+
+        if (formaPagamento === "PIX") {
+            boxDetalhes.innerHTML = `
+                <div class="pix-box-novo">
+                    <span style="font-weight: 700; color: var(--text-main);">Chave PIX (Copia e Cola):</span>
+                    <div class="valor-destaque">R$ ${totalCalculado}</div>
+                    <input type="text" id="pixCopiaCola" value="${CHAVE_PIX_TEXTO}" readonly style="text-align:center; font-size:12px;">
+                    <button class="btn-copiar-pix" onclick="copiarPix()">📋 Copiar Chave PIX</button>
+                </div>
+            `;
+        } else {
+            boxDetalhes.innerHTML = `
+                <div class="dinheiro-box-novo">
+                    <span style="font-weight: 700; color: var(--text-main);">Pagamento em Dinheiro</span>
+                    <div class="valor-destaque">R$ ${totalCalculado}</div>
+                    <p style="font-size:13px; color:var(--text-muted);">Você optou por pagar ao entregar/receber os documentos.</p>
+                </div>
+            `;
+        }
+
+        const msgWhats = encodeURIComponent(`Olá! Fiz um pedido de digitalização no site.\nNome: ${nomeCliente}\nPáginas: ${inputQtd.value}\nValor Total Estimado: R$ ${totalCalculado}\nForma de Pagamento: ${formaPagamento}`);
+        document.getElementById("btnNotificarWhats").href = `https://wa.me/5541999682836?text=${msgWhats}`;
+
+        envioEmAndamento = false;
+        window.scrollTo({ top: telaSucesso.offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function validarFormularioAntesConfirmacao() {
+        const nomeInput = document.getElementById("nome");
+        const erroNome = document.getElementById("erroNome");
+        const nomeValido = nomeInput.value.trim().length > 0;
+        if (!nomeValido) {
+            nomeInput.classList.add("input-invalid");
+            erroNome.classList.add("visible");
+        } else {
+            nomeInput.classList.remove("input-invalid");
+            erroNome.classList.remove("visible");
+        }
+
+        const telValido = validarTelefoneCompleto();
+        const emailValido = validarEmailSeAplicavel();
+
+        if (!nomeValido) {
+            nomeInput.focus();
+            return false;
+        }
+        if (!telValido) {
+            telefoneInput.focus();
+            return false;
+        }
+        if (!emailValido) {
+            emailClienteInput.focus();
+            return false;
+        }
+        return true;
+    }
 
     form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (envioEmAndamento || envioConfirmadoPendenteResposta) return;
+        if (!validarFormularioAntesConfirmacao()) return;
+        abrirModalConfirmacao();
+    });
+
+    function confirmarEEnviarPedido() {
+        if (envioEmAndamento || envioConfirmadoPendenteResposta) return;
+        if (!validarFormularioAntesConfirmacao()) {
+            fecharModalConfirmacao();
+            return;
+        }
+
+        if (navigator.onLine === false) {
+            exibirErroEnvio("Sem conexão com a internet no momento. Seus dados foram preservados; verifique sua conexão e tente novamente.");
+            return;
+        }
+
+        envioEmAndamento = true;
+        envioConfirmadoPendenteResposta = true;
+        erroEnvioModal.classList.add("hidden");
+        btnVoltarCorrigir.disabled = true;
+        btnConfirmarEnvioDefinitivo.disabled = true;
+        btnConfirmarEnvioDefinitivo.textContent = "Enviando... ⏳";
         btnSubmit.disabled = true;
         btnSubmit.innerText = "Enviando Pedido... ⏳";
 
         const totalCalculado = calcularValor().toFixed(2).replace('.', ',');
         document.getElementById("hidden_total").value = `R$ ${totalCalculado}`;
 
-        const formaPagamento = document.querySelector('input[name="Forma de Pagamento"]:checked').value;
-        const nomeCliente = document.getElementById("nome").value.trim();
+        try {
+            form.submit();
+            timeoutConfirmacaoEnvio = setTimeout(() => {
+                if (envioConfirmadoPendenteResposta) {
+                    concluirConfirmacaoSucesso();
+                }
+            }, 1500);
+        } catch (err) {
+            exibirErroEnvio("Não foi possível enviar o pedido agora. Seus dados continuam preenchidos; tente novamente.");
+        }
+    }
 
-        setTimeout(() => {
-            naAbaPagamento = true;
-            form.style.display = "none";
-            document.getElementById("secaoCardChamativo").style.display = "none";
-            document.getElementById("secaoBanner").style.display = "none";
-            telaSucesso.classList.remove("hidden");
+    hiddenIframe.addEventListener("load", function() {
+        if (envioConfirmadoPendenteResposta) {
+            concluirConfirmacaoSucesso();
+        }
+    });
 
-            if (formaPagamento === "PIX") {
-                boxDetalhes.innerHTML = `
-                    <div class="pix-box-novo">
-                        <span style="font-weight: 700; color: var(--text-main);">Chave PIX (Copia e Cola):</span>
-                        <div class="valor-destaque">R$ ${totalCalculado}</div>
-                        <input type="text" id="pixCopiaCola" value="${CHAVE_PIX_TEXTO}" readonly style="text-align:center; font-size:12px;">
-                        <button class="btn-copiar-pix" onclick="copiarPix()">📋 Copiar Chave PIX</button>
-                    </div>
-                `;
-            } else {
-                boxDetalhes.innerHTML = `
-                    <div class="dinheiro-box-novo">
-                        <span style="font-weight: 700; color: var(--text-main);">Pagamento em Dinheiro</span>
-                        <div class="valor-destaque">R$ ${totalCalculado}</div>
-                        <p style="font-size:13px; color:var(--text-muted);">Você optou por pagar ao entregar/receber os documentos.</p>
-                    </div>
-                `;
-            }
-
-            const msgWhats = encodeURIComponent(`Olá! Fiz um pedido de digitalização no site.\nNome: ${nomeCliente}\nPáginas: ${inputQtd.value}\nValor Total Estimado: R$ ${totalCalculado}\nForma de Pagamento: ${formaPagamento}`);
-            document.getElementById("btnNotificarWhats").href = `https://wa.me/5541999682836?text=${msgWhats}`;
-
-            window.scrollTo({ top: telaSucesso.offsetTop - 20, behavior: 'smooth' });
-        }, 1200);
+    hiddenIframe.addEventListener("error", function() {
+        if (envioConfirmadoPendenteResposta) {
+            exibirErroEnvio("Ocorreu um erro ao comunicar com o servidor de envio. Seus dados foram mantidos.");
+        }
     });
 
     function copiarPix() {
@@ -1268,6 +2244,10 @@
         navigator.clipboard.writeText(copyText.value);
         alert("Chave PIX copiada para a área de transferência!");
     }
+
+    // Inicializa visibilidade condicional e resumo ao carregar
+    atualizarVisibilidadeEmail();
+    atualizarResumoPedido();
 </script>
 </body>
 </html>
