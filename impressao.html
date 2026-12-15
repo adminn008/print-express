@@ -59,7 +59,7 @@
     body {
         background-color: var(--bg-body);
         color: var(--text-main);
-        padding: 32px 16px 80px 16px;
+        padding: 88px 16px 80px 16px;
         line-height: 1.6;
     }
 
@@ -69,6 +69,95 @@
         width: 100vw;
         height: 100vh;
         overflow: hidden;
+    }
+
+    /* NAVEGAÇÃO PRINCIPAL EM 3 ABAS FIXAS NO TOPO */
+    .welgrafx-top-tabs-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 9990;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-color);
+        box-shadow: var(--shadow);
+        padding: 8px 12px;
+    }
+
+    .welgrafx-top-tabs-inner {
+        max-width: 680px;
+        margin: 0 auto;
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .welgrafx-top-tabs-inner::-webkit-scrollbar {
+        display: none;
+    }
+
+    .welgrafx-tab-btn {
+        flex: 1 0 auto;
+        min-width: fit-content;
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        border-radius: 12px;
+        padding: 9px 14px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        white-space: nowrap;
+        line-height: 1.2;
+    }
+
+    .welgrafx-tab-btn:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+        background: var(--accent-light);
+    }
+
+    .welgrafx-tab-btn.is-active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+
+    .welgrafx-tab-btn.is-active:hover {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+        color: #ffffff;
+    }
+
+    .welgrafx-tab-icon {
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .welgrafx-tab-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        animation: welgrafxTabFadeIn 0.28s ease;
+    }
+
+    .welgrafx-tab-panel.hidden {
+        display: none !important;
+    }
+
+    @keyframes welgrafxTabFadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
     }
 
     .skip-link {
@@ -2179,8 +2268,10 @@
     }
 
     @media (max-width: 500px) {
-        body { padding: 16px 10px 80px 10px; }
+        body { padding: 78px 10px 80px 10px; }
         body.manutencao-ativa-body { padding: 0; }
+        .welgrafx-top-tabs-nav { padding: 6px 8px; }
+        .welgrafx-tab-btn { padding: 8px 11px; font-size: 12px; gap: 5px; }
         .manutencao-fullscreen-inner { padding: 20px 16px; border-radius: 18px; }
         .summary-grid { grid-template-columns: 1fr; }
         .checklist-grid { grid-template-columns: 1fr; }
@@ -2189,7 +2280,25 @@
 </style>
 </head>
 <body>
-<a href="#formImpressao" class="skip-link">Pular para o Formulário de Pedido</a>
+<a href="#formImpressao" class="skip-link" onclick="ativarAbaPorId('fazer-pedido', false)">Pular para o Formulário de Pedido</a>
+
+<!-- NAVEGAÇÃO PRINCIPAL EM 3 ABAS FIXAS NO TOPO -->
+<nav id="navegacaoAbasTopo" class="welgrafx-top-tabs-nav" aria-label="Navegação principal do site">
+    <div class="welgrafx-top-tabs-inner" role="tablist">
+        <button type="button" role="tab" id="tabBtnPrecos" class="welgrafx-tab-btn is-active" aria-selected="true" aria-controls="painelImpressaoPrecos" onclick="selecionarAbaPrincipal('impressoes-precos')">
+            <span class="welgrafx-tab-icon" aria-hidden="true">💰</span>
+            <span>Impressões e Preços</span>
+        </button>
+        <button type="button" role="tab" id="tabBtnPedido" class="welgrafx-tab-btn" aria-selected="false" aria-controls="painelFazerPedido" onclick="selecionarAbaPrincipal('fazer-pedido')">
+            <span class="welgrafx-tab-icon" aria-hidden="true">📝</span>
+            <span>Fazer Pedido</span>
+        </button>
+        <button type="button" role="tab" id="tabBtnInfo" class="welgrafx-tab-btn" aria-selected="false" aria-controls="painelInfoOrientacoes" onclick="selecionarAbaPrincipal('informacoes-orientacoes')">
+            <span class="welgrafx-tab-icon" aria-hidden="true">ℹ️</span>
+            <span>Informações e Orientações</span>
+        </button>
+    </div>
+</nav>
 
 <!-- TELA DE MANUTENÇÃO EM TELA CHEIA (MODO_MANUTENCAO = 1) -->
 <section id="telaManutencao" class="manutencao-fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="manutencaoTituloPrincipal">
@@ -2286,693 +2395,733 @@
 </section>
 
 <div class="container" id="conteudoPrincipalContainer">
-        <header role="banner">
-            <div class="header-top">
-                <div style="font-weight: 800; font-size: 18px; color: var(--primary);">📄 Impressões / Xerox</div>
-                <div class="header-controls">
-                    <button class="access-btn" id="btnFonte" type="button" onclick="alternarTamanhoFonte()" aria-label="Aumentar Tamanho da Fonte">
-                        <span>♿ Acessibilidade</span>
-                    </button>
-                    <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Alternar Tema Claro/Escuro">
-                        <span id="themeIcon">🌙</span> <span id="themeText">Escuro</span>
-                    </button>
-                </div>
+    <header role="banner">
+        <div class="header-top">
+            <div style="font-weight: 800; font-size: 18px; color: var(--primary);">📄 Impressões / Xerox</div>
+            <div class="header-controls">
+                <button class="access-btn" id="btnFonte" type="button" onclick="alternarTamanhoFonte()" aria-label="Aumentar Tamanho da Fonte">
+                    <span>♿ Acessibilidade</span>
+                </button>
+                <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Alternar Tema Claro/Escuro">
+                    <span id="themeIcon">🌙</span> <span id="themeText">Escuro</span>
+                </button>
             </div>
+        </div>
         <h1>WelGrafx</h1>
         <p>Impressões, Xerox, Currículos e Serviços Rápidos</p>
     </header>
 
-    <div class="vitrine-cobertura">
-        <h3>🎨 Como funciona a classificação da impressão?</h3>
-        <p>A classificação é feita conforme a cobertura de tinta na página, ou seja, a quantidade de área colorida ou preenchida.</p>
-        <div class="vitrine-aviso-box">
-            <strong>⚠️ IMPORTANTE:</strong>
-            <span>A categoria escolhida pelo cliente será conferida antes da impressão. Se o arquivo possuir cobertura de tinta superior à categoria selecionada, o pedido será ajustado para a categoria correta e poderá haver cobrança da diferença de valor.</span>
-        </div>
-
-        <div class="guia-cobertura-card-expansivel" id="guiaCoberturaCard">
-            <button type="button" class="guia-cobertura-toggle-btn" onclick="toggleGuiaCobertura()" aria-expanded="false" aria-controls="guiaCoberturaConteudo">
-                <div class="guia-cobertura-header-info">
-                    <div class="guia-cobertura-icon">📊</div>
-                    <div class="guia-cobertura-titulos">
-                        <span class="guia-cobertura-titulo-main">Entenda a cobertura de impressão</span>
-                        <span class="guia-cobertura-titulo-desc">Veja exemplos visuais e entenda a diferença entre os níveis de cobertura.</span>
-                    </div>
-                </div>
-                <div class="guia-cobertura-seta">▼</div>
-            </button>
-            <div class="guia-cobertura-conteudo-colapsavel" id="guiaCoberturaConteudo">
-                <div class="guia-cobertura-img-wrap" onclick="abrirModalZoomGuia()">
-                    <img src="images/guia-cobertura.png" alt="Guia de Cobertura de Impressão" class="guia-cobertura-img" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
-                </div>
-                <span class="field-hint" style="text-align: center; display: block; margin-top: 8px;">💡 Clique na imagem para ampliá-la em tela cheia.</span>
-            </div>
-        </div>
-
-        <div class="vitrine-rodape-duvida" style="margin-top: 4px;">
-            💡 Em caso de dúvida, envie seu arquivo ou entre em contato antes de finalizar o pedido!
-        </div>
-    </div>
-
-    <div class="vitrine-beneficios-grid">
-        <div class="beneficio-cartao">
-            <h4>⚡ ATENDIMENTO RÁPIDO</h4>
-            <p>Pedidos recebidos a qualquer momento, com produção dentro dos horários e prazos informados.</p>
-        </div>
-        <div class="beneficio-cartao">
-            <h4>🛡️ IMPRESSÃO CUIDADOSA</h4>
-            <p>Arquivos impressos de acordo com as configurações e opções escolhidas no pedido.</p>
-        </div>
-        <div class="beneficio-cartao">
-            <h4>📑 OPÇÕES PARA SEU PEDIDO</h4>
-            <p>P&B, colorido, frente e verso, diferentes níveis de cobertura e opções de acabamento.</p>
-        </div>
-        <div class="beneficio-cartao">
-            <h4>💎 PREÇOS TRANSPARENTES</h4>
-            <p>Escolha o tipo de impressão e veja o valor de acordo com as opções selecionadas.</p>
-        </div>
-    </div>
-
-    <div class="carrossel-container-wrapper">
-        <div class="carrossel-hint-deslize">
-            <span>← Deslize para o lado para ver outras opções de papel →</span>
-        </div>
-
-        <div class="carrossel-tabelas" id="carrosselTabelas">
-            <div class="tabela-precos-moderna" id="cardTabela1">
-                <div class="tabela-precos-topo">
-                    <h2>💰 TABELA DE PREÇOS — SULFITE COMUM (75g)</h2>
-                    <p>Incluindo fotocópias • Opção principal e fixa para seus pedidos atuais</p>
-                </div>
-
-                <div class="bloco-explicativo-papel">
-                    <strong>📄 Papel Sulfite 75g</strong>
-                    <span>Papel comum, mais leve e flexível, indicado para documentos, textos, trabalhos escolares e impressões do dia a dia.</span>
-                </div>
-
-                <div class="tabela-grid-cards">
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">
-                            🖤 P&B SIMPLES
-                        </div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha">
-                                <span>De 1ª a 19ª</span>
-                                <span class="tag-preco-verde">R$ 0,50 cada</span>
-                            </div>
-                            <div class="preco-item-linha">
-                                <span>De 20ª a 99ª</span>
-                                <span class="tag-preco-verde">R$ 0,40 / adicional</span>
-                            </div>
-                            <div class="preco-item-linha">
-                                <span>De 100ª ou mais</span>
-                                <span class="tag-preco-verde">R$ 0,35 / adicional</span>
-                            </div>
-                        </div>
-                        <div class="preco-subdescricao">Para documentos, boletos, trabalhos escolares e textos.</div>
-                    </div>
-
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">
-                            🖤 P&B ALTA COBERTURA / IMAGENS
-                        </div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha">
-                                <span>Preço por folha</span>
-                                <span class="tag-preco-verde">R$ 1,00 / folha</span>
-                            </div>
-                        </div>
-                        <div class="preco-subdescricao">Para páginas com grandes áreas pretas e fundos escuros.</div>
-                    </div>
-
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">
-                            🎨 COLORIDA — POUCA COR / LOGOS
-                        </div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha">
-                                <span>Pouca Cor</span>
-                                <span class="tag-preco-verde">R$ 1,00 / folha</span>
-                            </div>
-                        </div>
-                        <div class="preco-subdescricao">Perfeito para logotipos, títulos e ilustrações leves.</div>
-                    </div>
-
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">
-                            🌈 COLORIDA — MÉDIA COBERTURA
-                        </div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha">
-                                <span>Média Cor (Avulsa)</span>
-                                <span class="tag-preco-verde">R$ 1,35</span>
-                            </div>
-                            <div class="preco-item-linha">
-                                <span>Média Cor (A partir de 6)</span>
-                                <span class="tag-preco-verde">R$ 1,20 cada</span>
-                            </div>
-                        </div>
-                        <div class="preco-subdescricao">Ideal para gráficos, diagramas e apresentações.</div>
-                    </div>
-
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">
-                            🖼️ COLORIDA — ALTA COBERTURA / FUNDO CHEIO
-                        </div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha">
-                                <span>Preço por folha</span>
-                                <span class="tag-preco-verde">R$ 2,00 / folha</span>
-                            </div>
-                        </div>
-                        <div class="preco-subdescricao">Indicado para fotografias e páginas inteiramente coloridas.</div>
-                    </div>
-                </div>
-
-                <div class="frente-verso-rodape">
-                    ℹ️ <strong>Frente e Verso:</strong> +50% do valor da folha
-                </div>
+    <!-- ABA 1: IMPRESSÕES E PREÇOS -->
+    <div id="painelImpressaoPrecos" class="welgrafx-tab-panel" role="tabpanel" aria-labelledby="tabBtnPrecos">
+        <div class="carrossel-container-wrapper">
+            <div class="carrossel-hint-deslize">
+                <span>← Deslize para o lado para ver outras opções de papel →</span>
             </div>
 
-            <div class="tabela-precos-moderna bloqueado" id="cardTabela2">
-                <div class="badge-em-breve">EM BREVE</div>
-                <div class="tabela-precos-topo">
-                    <h2>💰 TABELA DE PREÇOS — OFFSET 180g (CARTOLINA FOSCA)</h2>
-                    <p>Ideal para certificados, convites, tags, cardápios e lembrancinhas</p>
+            <div class="carrossel-tabelas" id="carrosselTabelas">
+                <div class="tabela-precos-moderna" id="cardTabela1">
+                    <div class="tabela-precos-topo">
+                        <h2>💰 TABELA DE PREÇOS — SULFITE COMUM (75g)</h2>
+                        <p>Incluindo fotocópias • Opção principal e fixa para seus pedidos atuais</p>
+                    </div>
+
+                    <div class="bloco-explicativo-papel">
+                        <strong>📄 Papel Sulfite 75g</strong>
+                        <span>Papel comum, mais leve e flexível, indicado para documentos, textos, trabalhos escolares e impressões do dia a dia.</span>
+                    </div>
+
+                    <div class="tabela-grid-cards">
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">
+                                🖤 P&B SIMPLES
+                            </div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha">
+                                    <span>De 1ª a 19ª</span>
+                                    <span class="tag-preco-verde">R$ 0,50 cada</span>
+                                </div>
+                                <div class="preco-item-linha">
+                                    <span>De 20ª a 99ª</span>
+                                    <span class="tag-preco-verde">R$ 0,40 / adicional</span>
+                                </div>
+                                <div class="preco-item-linha">
+                                    <span>De 100ª ou mais</span>
+                                    <span class="tag-preco-verde">R$ 0,35 / adicional</span>
+                                </div>
+                            </div>
+                            <div class="preco-subdescricao">Para documentos, boletos, trabalhos escolares e textos.</div>
+                        </div>
+
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">
+                                🖤 P&B ALTA COBERTURA / IMAGENS
+                            </div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha">
+                                    <span>Preço por folha</span>
+                                    <span class="tag-preco-verde">R$ 1,00 / folha</span>
+                                </div>
+                            </div>
+                            <div class="preco-subdescricao">Para páginas com grandes áreas pretas e fundos escuros.</div>
+                        </div>
+
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">
+                                🎨 COLORIDA — POUCA COR / LOGOS
+                            </div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha">
+                                    <span>Pouca Cor</span>
+                                    <span class="tag-preco-verde">R$ 1,00 / folha</span>
+                                </div>
+                            </div>
+                            <div class="preco-subdescricao">Perfeito para logotipos, títulos e ilustrações leves.</div>
+                        </div>
+
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">
+                                🌈 COLORIDA — MÉDIA COBERTURA
+                            </div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha">
+                                    <span>Média Cor (Avulsa)</span>
+                                    <span class="tag-preco-verde">R$ 1,35</span>
+                                </div>
+                                <div class="preco-item-linha">
+                                    <span>Média Cor (A partir de 6)</span>
+                                    <span class="tag-preco-verde">R$ 1,20 cada</span>
+                                </div>
+                            </div>
+                            <div class="preco-subdescricao">Ideal para gráficos, diagramas e apresentações.</div>
+                        </div>
+
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">
+                                🖼️ COLORIDA — ALTA COBERTURA / FUNDO CHEIO
+                            </div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha">
+                                    <span>Preço por folha</span>
+                                    <span class="tag-preco-verde">R$ 2,00 / folha</span>
+                                </div>
+                            </div>
+                            <div class="preco-subdescricao">Indicado para fotografias e páginas inteiramente coloridas.</div>
+                        </div>
+                    </div>
+
+                    <div class="frente-verso-rodape">
+                        ℹ️ <strong>Frente e Verso:</strong> +50% do valor da folha
+                    </div>
                 </div>
 
-                <div class="bloco-explicativo-papel">
-                    <strong>📄 Papel Offset 180g</strong>
-                    <span>Papel mais encorpado e firme que o sulfite, com acabamento fosco. Indicado para certificados, convites, tags, cardápios e lembrancinhas.</span>
+                <div class="tabela-precos-moderna bloqueado" id="cardTabela2">
+                    <div class="badge-em-breve">EM BREVE</div>
+                    <div class="tabela-precos-topo">
+                        <h2>💰 TABELA DE PREÇOS — OFFSET 180g (CARTOLINA FOSCA)</h2>
+                        <p>Ideal para certificados, convites, tags, cardápios e lembrancinhas</p>
+                    </div>
+
+                    <div class="bloco-explicativo-papel">
+                        <strong>📄 Papel Offset 180g</strong>
+                        <span>Papel mais encorpado e firme que o sulfite, com acabamento fosco. Indicado para certificados, convites, tags, cardápios e lembrancinhas.</span>
+                    </div>
+
+                    <div class="aviso-futuro-bloqueio">
+                        <strong>NOVAS OPÇÕES EM BREVE!</strong>
+                        <span>Estamos preparando novos tipos de papel para ampliar nossas opções de impressão. Os preços já estão definidos, mas a seleção ainda não está disponível. Em breve você poderá escolher o papel ideal para seu pedido!</span>
+                    </div>
+
+                    <div class="tabela-grid-cards">
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🖤 Preto e Branco (Simples)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,20</span></div>
+                            </div>
+                        </div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🖤 Preto e Branco (Alta Cobertura)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,70</span></div>
+                            </div>
+                        </div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🎨 Colorida (Pouca Cor)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,70</span></div>
+                            </div>
+                        </div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🌈 Colorida (Média Cobertura)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,00</span></div>
+                            </div>
+                        </div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🖼️ Colorida (Alta Cobertura)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,80</span></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="aviso-futuro-bloqueio">
-                    <strong>NOVAS OPÇÕES EM BREVE!</strong>
-                    <span>Estamos preparando novos tipos de papel para ampliar nossas opções de impressão. Os preços já estão definidos, mas a seleção ainda não está disponível. Em breve você poderá escolher o papel ideal para seu pedido!</span>
-                </div>
+                <div class="tabela-precos-moderna bloqueado" id="cardTabela3">
+                    <div class="badge-em-breve">EM BREVE</div>
+                    <div class="tabela-precos-topo">
+                        <h2>💰 TABELA DE PREÇOS — OFFSET 250g (CARTÃO RÍGIDO FOSCO)</h2>
+                        <p>Ideal para cartões de visita, capas, topos de bolo e embalagens</p>
+                    </div>
 
-                <div class="tabela-grid-cards">
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🖤 Preto e Branco (Simples)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,20</span></div>
-                        </div>
+                    <div class="bloco-explicativo-papel">
+                        <strong>📄 Papel Offset 250g</strong>
+                        <span>Papel mais rígido e espesso, com aparência de cartão fosco. Indicado para cartões de visita, capas, topos de bolo e embalagens.</span>
                     </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🖤 Preto e Branco (Alta Cobertura)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,70</span></div>
-                        </div>
-                    </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🎨 Colorida (Pouca Cor)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,70</span></div>
-                        </div>
-                    </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🌈 Colorida (Média Cobertura)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,00</span></div>
-                        </div>
-                    </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🖼️ Colorida (Alta Cobertura)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,80</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <div class="tabela-precos-moderna bloqueado" id="cardTabela3">
-                <div class="badge-em-breve">EM BREVE</div>
-                <div class="tabela-precos-topo">
-                    <h2>💰 TABELA DE PREÇOS — OFFSET 250g (CARTÃO RÍGIDO FOSCO)</h2>
-                    <p>Ideal para cartões de visita, capas, topos de bolo e embalagens</p>
-                </div>
+                    <div class="aviso-futuro-bloqueio">
+                        <strong>NOVAS OPÇÕES EM BREVE!</strong>
+                        <span>Estamos preparando novos tipos de papel para ampliar nossas opções de impressão. Os preços já estão definidos, mas a seleção ainda não está disponível. Em breve você poderá escolher o papel ideal para seu pedido!</span>
+                    </div>
 
-                <div class="bloco-explicativo-papel">
-                    <strong>📄 Papel Offset 250g</strong>
-                    <span>Papel mais rígido e espesso, com aparência de cartão fosco. Indicado para cartões de visita, capas, topos de bolo e embalagens.</span>
-                </div>
-
-                <div class="aviso-futuro-bloqueio">
-                    <strong>NOVAS OPÇÕES EM BREVE!</strong>
-                    <span>Estamos preparando novos tipos de papel para ampliar nossas opções de impressão. Os preços já estão definidos, mas a seleção ainda não está disponível. Em breve você poderá escolher o papel ideal para seu pedido!</span>
-                </div>
-
-                <div class="tabela-grid-cards">
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🖤 Preto e Branco (Simples)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,50</span></div>
+                    <div class="tabela-grid-cards">
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🖤 Preto e Branco (Simples)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 1,50</span></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🖤 Preto e Branco (Alta Cobertura)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,00</span></div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🖤 Preto e Branco (Alta Cobertura)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,00</span></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🎨 Colorida (Pouca Cor)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,00</span></div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🎨 Colorida (Pouca Cor)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,00</span></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🌈 Colorida (Média Cobertura)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,50</span></div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🌈 Colorida (Média Cobertura)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 2,50</span></div>
+                            </div>
                         </div>
-                    </div>
-                    <div class="preco-bloco-card">
-                        <div class="preco-bloco-titulo">🖼️ Colorida (Alta Cobertura)</div>
-                        <div class="preco-itens-lista">
-                            <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 3,30</span></div>
+                        <div class="preco-bloco-card">
+                            <div class="preco-bloco-titulo">🖼️ Colorida (Alta Cobertura)</div>
+                            <div class="preco-itens-lista">
+                                <div class="preco-item-linha"><span>Preço por folha</span><span class="tag-preco-verde">R$ 3,30</span></div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <div class="carrossel-controles">
+                <div class="carrossel-setas">
+                    <button type="button" class="btn-carrossel-seta" id="btnCarrosselEsq" onclick="deslocarCarrossel(-1)" aria-label="Anterior">❮</button>
+                    <button type="button" class="btn-carrossel-seta" id="btnCarrosselDir" onclick="deslocarCarrossel(1)" aria-label="Próximo">❯</button>
+                </div>
+                <div class="carrossel-indicadores" id="carrosselIndicadores">
+                    <span class="indicador-ponto active" onclick="irParaTabela(0)" aria-label="Sulfite 75g"></span>
+                    <span class="indicador-ponto" onclick="irParaTabela(1)" aria-label="Offset 180g"></span>
+                    <span class="indicador-ponto" onclick="irParaTabela(2)" aria-label="Offset 250g"></span>
+                </div>
+            </div>
         </div>
 
-        <div class="carrossel-controles">
-            <div class="carrossel-setas">
-                <button type="button" class="btn-carrossel-seta" id="btnCarrosselEsq" onclick="deslocarCarrossel(-1)" aria-label="Anterior">❮</button>
-                <button type="button" class="btn-carrossel-seta" id="btnCarrosselDir" onclick="deslocarCarrossel(1)" aria-label="Próximo">❯</button>
+        <div class="vitrine-tipos-card">
+            <h2>🎨 Vitrine de Tipos de Impressão</h2>
+            <p class="field-hint">Conheça as categorias de impressão disponíveis:</p>
+            <div class="tipos-grid">
+                <div class="tipo-card-item">
+                    <h4>📄 Folha Sulfite Branca</h4>
+                    <p>Folha A4 sulfite 75g totalmente em branco, sem impressão (R$ 0,25 por folha).</p>
+                </div>
+                <div class="tipo-card-item">
+                    <h4>🖤 P&B Simples</h4>
+                    <p>Documentos predominantemente textuais, baixa cobertura de tinta.</p>
+                </div>
+                <div class="tipo-card-item">
+                    <h4>⚫ P&B Cobertura Alta</h4>
+                    <p>Páginas com grandes áreas pretas ou fundos escuros.</p>
+                </div>
+                <div class="tipo-card-item">
+                    <h4>🎨 Colorida Pouca Cor</h4>
+                    <p>Pequenos detalhes, títulos e logotipos simples (até ~20% da página).</p>
+                </div>
+                <div class="tipo-card-item">
+                    <h4>🌈 Colorida Média Cor</h4>
+                    <p>Gráficos, diagramas e algumas imagens (de 20% a 60% da página).</p>
+                </div>
+                <div class="tipo-card-item">
+                    <h4>🖼️ Colorida Cobertura Total</h4>
+                    <p>Fotografias e fundos inteiros coloridos (acima de 60% da página).</p>
+                </div>
             </div>
-            <div class="carrossel-indicadores" id="carrosselIndicadores">
-                <span class="indicador-ponto active" onclick="irParaTabela(0)" aria-label="Sulfite 75g"></span>
-                <span class="indicador-ponto" onclick="irParaTabela(1)" aria-label="Offset 180g"></span>
-                <span class="indicador-ponto" onclick="irParaTabela(2)" aria-label="Offset 250g"></span>
+        </div>
+
+        <div id="secaoCardChamativo" class="card-chamativo">
+            <h3 style="font-size: 18px; color: var(--primary);">✨ Impressão Rápida e Cuidadosa!</h3>
+            <p style="font-size: 14px; color: var(--text-muted);">
+                Impressões A4 para documentos, trabalhos e materiais gráficos. Arte gráfica sob encomenda. Dúvidas? Fale diretamente conosco pelo WhatsApp!
+            </p>
+
+            <div class="status-fila">
+                ⚡ <strong>Tempo Médio de Produção:</strong> 5 a 15 minutos após a confirmação conforme o horário do pedido.
             </div>
         </div>
     </div>
 
-    <div class="conferencia-vitrine-exclusiva">
-        <div class="conferencia-vitrine-titulo">
-            🟡 CONFERÊNCIA ANTES DE IMPRIMIR
-        </div>
-        <div class="conferencia-vitrine-texto">
-            Sempre revisamos seu arquivo antes de imprimir! Caso precisemos ajustar algo ou confirmar o tipo de impressão, entramos em contato com você. Assim garantimos que tudo saia exatamente como você espera!
-        </div>
-    </div>
+    <!-- ABA 2: FAZER PEDIDO -->
+    <div id="painelFazerPedido" class="welgrafx-tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnPedido">
+        <form id="formImpressao" class="step-card" action="https://formsubmit.co/ws8530135@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe" novalidate>
 
-    <div class="vitrine-tipos-card">
-        <h2>🎨 Vitrine de Tipos de Impressão</h2>
-        <p class="field-hint">Conheça as categorias de impressão disponíveis:</p>
-        <div class="tipos-grid">
-            <div class="tipo-card-item">
-                <h4>📄 Folha Sulfite Branca</h4>
-                <p>Folha A4 sulfite 75g totalmente em branco, sem impressão (R$ 0,25 por folha).</p>
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" id="hidden_servico_nome" name="Servico Selecionado" value="Impressao / Xerox A4">
+            <input type="hidden" id="hidden_tipo_texto" name="Opcao de Impressao Detalhada" value="">
+            <input type="hidden" id="hidden_total" name="Valor Total Estimado" value="">
+
+            <input type="hidden" id="hidden_qtd_paginas" name="Qtd Paginas Documento" value="1">
+            <input type="hidden" id="hidden_paginas_selecionadas_texto" name="Paginas Selecionadas" value="Todas as paginas">
+            <input type="hidden" id="hidden_total_paginas_impressas" name="Total Paginas Impressas" value="1">
+            <input type="hidden" id="hidden_folhas_utilizadas" name="Folhas Utilizadas Estimadas" value="1">
+            <input type="hidden" id="hidden_tamanho_papel" name="Tamanho do Papel" value="A4">
+            <input type="hidden" id="hidden_orientacao" name="Orientacao do Cliente" value="">
+            <input type="hidden" id="hidden_redimensionamento" name="Servico adicional: Redimensionamento do Documento" value="Nao">
+            <input type="hidden" id="hidden_etiquetas" name="Servico adicional: Folha com etiquetas simples" value="Nao">
+            <input type="hidden" id="hidden_guilhotina" name="Servico adicional: Recorte com guilhotina" value="Nao">
+            <input type="hidden" id="hidden_clipes" name="Servico adicional: Organizacao com clipes" value="Nao">
+            <input type="hidden" id="hidden_contact" name="Servico adicional: Aplicacao de papel contact" value="Nao">
+            <input type="hidden" id="hidden_conferencia" name="Servico adicional: Conferencia do Arquivo" value="Nao">
+
+            <div class="alerta-desconsiderar">
+                ⚠️ ATENÇÃO: Pedidos sem pagamento confirmado serão desconsiderados e cancelados automaticamente.
             </div>
-            <div class="tipo-card-item">
-                <h4>🖤 P&B Simples</h4>
-                <p>Documentos predominantemente textuais, baixa cobertura de tinta.</p>
+
+            <div id="avisoBloqueioManutencaoForm" class="aviso-bloqueio-envio hidden">
+                🛠️ Envio de pedidos temporariamente suspenso por manutenção. Seus dados permanecem preservados.
             </div>
-            <div class="tipo-card-item">
-                <h4>⚫ P&B Cobertura Alta</h4>
-                <p>Páginas com grandes áreas pretas ou fundos escuros.</p>
+
+            <h2>Monte seu Pedido</h2>
+
+            <div class="form-group">
+                <label for="nome">Seu Nome Completo:</label>
+                <input type="text" id="nome" name="Nome do Cliente" placeholder="EX: João da Silva" required>
             </div>
-            <div class="tipo-card-item">
-                <h4>🎨 Colorida Pouca Cor</h4>
-                <p>Pequenos detalhes, títulos e logotipos simples (até ~20% da página).</p>
+
+            <div class="form-group">
+                <label for="telefone">WhatsApp para Contato:</label>
+                <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 99999-9999" maxlength="15" required>
             </div>
-            <div class="tipo-card-item">
-                <h4>🌈 Colorida Média Cor</h4>
-                <p>Gráficos, diagramas e algumas imagens (de 20% a 60% da página).</p>
+
+            <div class="contato-storage-box" id="boxContatoStorage">
+                <div class="contato-storage-top">
+                    <label class="contato-storage-checkbox" for="chkSalvarContato">
+                        <input type="checkbox" id="chkSalvarContato">
+                        <span>Salvar meus dados neste dispositivo para próximos pedidos</span>
+                    </label>
+                    <button type="button" class="btn-apagar-dados-salvos hidden" id="btnApagarDadosSalvos" onclick="apagarDadosContatoSalvos()">
+                        🗑️ Apagar dados salvos
+                    </button>
+                </div>
+                <div class="contato-status-nota" id="statusContatoSalvo">
+                    Salva apenas seu nome e telefone/WhatsApp localmente neste navegador (sem arquivos, pagamentos ou histórico de pedidos).
+                </div>
             </div>
-            <div class="tipo-card-item">
-                <h4>🖼️ Colorida Cobertura Total</h4>
-                <p>Fotografias e fundos inteiros coloridos (acima de 60% da página).</p>
+
+            <div class="form-group">
+                <label for="modalidade_pedido">📌 Tipo de Pedido:</label>
+                <select id="modalidade_pedido" name="Modalidade do Pedido">
+                    <option value="digital" selected>Impressão de Arquivo</option>
+                    <option value="presencial">Fotocópia / Xerox</option>
+                    <option value="folha_branca">Compra de Folha Sulfite Branca (Sem impressão)</option>
+                </select>
             </div>
-        </div>
-    </div>
 
-    <div class="texto-explicativo-bloco">
-        <div><strong>📝 Como funciona o cálculo da impressão:</strong></div>
-        <div>O valor é calculado conforme o tipo de impressão escolhido e a quantidade de páginas. Assim, você consegue conferir os preços e o total estimado antes de finalizar seu pedido!</div>
-        <div style="margin-top: 4px;"><strong>📄 Frente e Verso:</strong></div>
-        <div>Imprimir nos dois lados da mesma folha?
-        <p>Sem problemas! O valor é <strong>acréscimo de 50% sobre o valor de cada lado impresso.</strong> Assim você economiza papel e paga apenas pelo que realmente usa.</p>
-        <p>Exemplo: <i>P&B R$ 0,50 → Frente e Verso = R$ 0,75</i></p></div>
-    </div>
+            <div id="blocoPresencial" class="hidden" style="background: var(--accent-light); border: 1px solid var(--primary); border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                    <strong>FOTOCÓPIA / XEROX</strong><br>
+                    Traga seu documento físico até a WelGrafx. Configure abaixo as opções da cópia para o cálculo correto.
+                </div>
+                <div class="form-group">
+                    <label for="horario_presencial">Data e horário aproximado em que pretende trazer o documento:</label>
+                    <input type="datetime-local" id="horario_presencial" name="Previsao de Comparecimento Documento Fisico">
+                    <span class="field-hint">O horário informado representa uma previsão de comparecimento, não uma confirmação automática de agendamento.</span>
+                </div>
+            </div>
 
-    <form id="formImpressao" class="step-card" action="https://formsubmit.co/ws8530135@gmail.com" method="POST" enctype="multipart/form-data" target="hidden_iframe" novalidate>
+            <div id="blocoFolhaBranca" class="hidden" style="background: var(--accent-light); border: 1px solid var(--primary); border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
+                    <strong>COMPRA DE FOLHA SULFITE A4 75G EM BRANCO</strong><br>
+                    Folhas totalmente em branco, sem impressão. Valor: R$ 0,25 por folha.
+                </div>
+                <div class="form-group">
+                    <label for="qtd_folha_branca">Quantidade de folhas em branco:</label>
+                    <input type="number" id="qtd_folha_branca" name="Quantidade Folhas Brancas" value="1" min="1">
+                </div>
+            </div>
 
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" id="hidden_servico_nome" name="Servico Selecionado" value="Impressao / Xerox A4">
-        <input type="hidden" id="hidden_tipo_texto" name="Opcao de Impressao Detalhada" value="">
-        <input type="hidden" id="hidden_total" name="Valor Total Estimado" value="">
+            <div id="blocoA4">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="tamanho_papel">📄 Tamanho do Papel:</label>
+                    <select id="tamanho_papel" disabled style="opacity: 0.8; cursor: not-allowed;">
+                        <option value="A4" selected>A4 (Padrão - 21cm x 29,7cm)</option>
+                    </select>
+                </div>
 
-        <input type="hidden" id="hidden_qtd_paginas" name="Qtd Paginas Documento" value="1">
-        <input type="hidden" id="hidden_paginas_selecionadas_texto" name="Paginas Selecionadas" value="Todas as paginas">
-        <input type="hidden" id="hidden_total_paginas_impressas" name="Total Paginas Impressas" value="1">
-        <input type="hidden" id="hidden_folhas_utilizadas" name="Folhas Utilizadas Estimadas" value="1">
-        <input type="hidden" id="hidden_tamanho_papel" name="Tamanho do Papel" value="A4">
-        <input type="hidden" id="hidden_orientacao" name="Orientacao do Cliente" value="">
-        <input type="hidden" id="hidden_redimensionamento" name="Servico adicional: Redimensionamento do Documento" value="Nao">
-        <input type="hidden" id="hidden_etiquetas" name="Servico adicional: Folha com etiquetas simples" value="Nao">
-        <input type="hidden" id="hidden_guilhotina" name="Servico adicional: Recorte com guilhotina" value="Nao">
-        <input type="hidden" id="hidden_clipes" name="Servico adicional: Organizacao com clipes" value="Nao">
-        <input type="hidden" id="hidden_contact" name="Servico adicional: Aplicacao de papel contact" value="Nao">
-        <input type="hidden" id="hidden_conferencia" name="Servico adicional: Conferencia do Arquivo" value="Nao">
+                <div class="form-group" style="margin-bottom: 12px;" id="grupoQtdPaginas">
+                    <label for="qtd_paginas" id="labelQtdPaginas">📄 Quantidade total de páginas do documento:</label>
+                    <input type="number" id="qtd_paginas" value="1" min="1">
+                    <span class="field-hint" id="hintQtdPaginas">Informe quantas páginas tem o seu arquivo ou documento original.</span>
+                </div>
 
-        <div class="alerta-desconsiderar">
-            ⚠️ ATENÇÃO: Pedidos sem pagamento confirmado serão desconsiderados e cancelados automaticamente.
-        </div>
+                <div id="blocoTipoUnico" class="form-group" style="margin-bottom: 12px;">
+                    <label for="tipo_impressao">🎨 Tipo de Impressão / Xerox:</label>
+                    <select id="tipo_impressao" name="Codigo Opcao Cor">
+                        <option value="pb">🖤 P&B — Simples</option>
+                        <option value="pb_cobertura_alta">⚫ P&B — Cobertura Alta</option>
+                        <option value="pouca_cor">🎨 Colorida — Pouca Cor</option>
+                        <option value="media_cor">🌈 Colorida — Média Cor</option>
+                        <option value="cobertura_total">🖼️ Colorida — Alta Cobertura</option>
+                    </select>
+                </div>
 
-        <div id="avisoBloqueioManutencaoForm" class="aviso-bloqueio-envio hidden">
-            🛠️ Envio de pedidos temporariamente suspenso por manutenção. Seus dados permanecem preservados.
-        </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>🖨️ Lado da Impressão:</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="Lado da Impressao" value="Frente" checked> Somente frente
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="Lado da Impressao" value="Frente e verso"> Frente e verso
+                        </label>
+                    </div>
+                    <span class="field-hint">Acréscimo de 50% sobre o valor de cada lado impresso. Cada lado impresso é contabilizado individualmente, e o papel não é cobrado em dobro.</span>
+                </div>
 
-        <h2>Monte seu Pedido</h2>
+                <div class="form-group" style="margin-bottom: 12px;" id="grupoQuantidadeCopias">
+                    <label for="quantidade">📄 Quantidade de Cópias:</label>
+                    <input type="number" id="quantidade" name="Quantidade de Copias" value="1" min="1">
+                    <div class="example-badge" style="margin-top: 6px;" id="badgeCalculoPaginas">
+                        💡 <strong>Cálculo:</strong> 1 página × 1 cópia = 1 página impressa.
+                    </div>
+                </div>
 
-        <div class="form-group">
-            <label for="nome">Seu Nome Completo:</label>
-            <input type="text" id="nome" name="Nome do Cliente" placeholder="EX: João da Silva" required>
-        </div>
+                <div class="form-group" style="margin-bottom: 12px;" id="grupoOrganizacaoCopias">
+                    <label>🔄 Organização das Cópias (para várias cópias):</label>
+                    <select id="organizacao_copias" name="Organizacao das Copias">
+                        <option value="Ordem normal (Colacionado)">Ordem normal (Documento 1 completo, depois Documento 2 completo...)</option>
+                        <option value="Agrupar por página">Agrupadas por página (Imprime todas as cópias de cada página antes de passar para a próxima)</option>
+                    </select>
+                </div>
 
-        <div class="form-group">
-            <label for="telefone">WhatsApp para Contato:</label>
-            <input type="tel" id="telefone" name="WhatsApp" placeholder="(41) 99999-9999" maxlength="15" required>
-        </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="refile">✂️ Acabamento do Pedido:</label>
+                    <select id="refile" name="Refile de Bordas">
+                        <option value="manter">Sem acabamento (Folhas soltas / Bordas padrão)</option>
+                        <option value="grampeado">Grampeado (no canto superior esquerdo)</option>
+                    </select>
+                    <input type="hidden" id="acabamento_grampo" name="Acabamento Grampo" value="Sem acabamento">
+                </div>
 
-        <div class="contato-storage-box" id="boxContatoStorage">
-            <div class="contato-storage-top">
-                <label class="contato-storage-checkbox" for="chkSalvarContato">
-                    <input type="checkbox" id="chkSalvarContato">
-                    <span>Salvar meus dados neste dispositivo para próximos pedidos</span>
+                <div class="form-group" id="grupoEnvioArquivo">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <label for="arquivo">📎 Anexar Documento(s) – Máx. 10.00MB:</label>
+                        <button type="button" class="btn-toggle-modo" id="btnToggleModo">✏️ Prefiro colar um texto</button>
+                    </div>
+
+                    <div id="campoArquivoContainer">
+                        <div class="file-upload-box">
+                            <input type="file" id="arquivo" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+                            <div id="filePreview" class="file-preview-card hidden">
+                                <div class="file-preview-info">
+                                    📎 <span id="fileNameDisplay">trabalho.pdf</span>
+                                </div>
+                                <div class="file-actions">
+                                    <button type="button" class="btn-file-action" onclick="trocarArquivoA4()">🔄 Trocar</button>
+                                    <button type="button" class="btn-file-action danger" onclick="removerArquivoA4()">✕ Remover</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span class="field-hint" style="margin-top: 4px; display: block;">
+                            💡 Para garantir que o documento seja impresso como você preparou, recomendamos enviar o arquivo em PDF.
+                        </span>
+                        <div>
+                            <a href="conversor-pdf.html" class="btn-converter-pdf-destaque">
+                                📄 Converter meu arquivo para PDF
+                            </a>
+                        </div>
+                        <div id="fileDetails" class="file-info hidden"></div>
+                    </div>
+
+                    <div id="campoTextoContainer" class="hidden">
+                        <textarea id="textoDireto" name="Texto para Impressao" rows="3" placeholder="Cole aqui o texto que deseja imprimir..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Serviços e Opções Extras:</label>
+
+                <label class="checkbox-card">
+                    <input type="checkbox" id="opt_contact" name="Aplicacao de papel contact" value="Sim">
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <span>🛡️ <strong>Aplicação de papel contact transparente — R$ 2,00 por folha A4:</strong> Proteção contra sujeira, umidade leve e desgaste.</span>
+                        <span class="field-hint" style="color:var(--text-muted); font-weight:normal;">
+                            <strong>ATENÇÃO: </strong>"O papel contact é uma película transparente autoadesiva aplicada manualmente sobre a superfície do papel, ajudando a protegê-lo contra sujeira, umidade leve e desgaste do uso cotidiano. Não é plastificação térmica: não utiliza máquina de plastificação ou selagem por calor e não oferece a mesma proteção, resistência ou acabamento de uma plastificação profissional."
+                        </span>
+                    </div>
                 </label>
-                <button type="button" class="btn-apagar-dados-salvos hidden" id="btnApagarDadosSalvos" onclick="apagarDadosContatoSalvos()">
-                    🗑️ Apagar dados salvos
-                </button>
-            </div>
-            <div class="contato-status-nota" id="statusContatoSalvo">
-                Salva apenas seu nome e telefone/WhatsApp localmente neste navegador (sem arquivos, pagamentos ou histórico de pedidos).
-            </div>
-        </div>
 
-        <div class="form-group">
-            <label for="modalidade_pedido">📌 Tipo de Pedido:</label>
-            <select id="modalidade_pedido" name="Modalidade do Pedido">
-                <option value="digital" selected>Impressão de Arquivo</option>
-                <option value="presencial">Fotocópia / Xerox</option>
-                <option value="folha_branca">Compra de Folha Sulfite Branca (Sem impressão)</option>
-            </select>
-        </div>
+                <label class="checkbox-card">
+                    <input type="checkbox" id="opt_guilhotina" name="Recorte com guilhotina" value="Sim (R$ 0,80 por folha)">
+                    <span>✂️ <strong>Recorte com guilhotina — R$ 0,80 por folha:</strong> Corte preciso e reto para seus documentos e materiais.</span>
+                </label>
 
-        <div id="blocoPresencial" class="hidden" style="background: var(--accent-light); border: 1px solid var(--primary); border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px;">
-            <div style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
-                <strong>FOTOCÓPIA / XEROX</strong><br>
-                Traga seu documento físico até a WelGrafx. Configure abaixo as opções da cópia para o cálculo correto.
+                <label class="checkbox-card">
+                    <input type="checkbox" id="opt_clipes" name="Organizacao com clipes" value="Sim">
+                    <span>📎 <strong>Organização com clipes:</strong> Utilizar clipes para manter as folhas organizadas.</span>
+                </label>
+
+                <label class="checkbox-card">
+                    <input type="checkbox" id="opt_etiquetas" name="Impressao de folha com etiquetas simples" value="Sim (A partir de R$ 1,50)">
+                    <span>🏷️ <strong>Impressão de folha com etiquetas simples — A partir de R$ 1,50:</strong> Imprimimos suas etiquetas em folha A4, conforme o arquivo enviado. Serviço de impressão sem recorte.</span>
+                </label>
+
+                <label class="checkbox-card">
+                    <input type="checkbox" id="opt_redimensionamento" name="Redimensionamento do Documento" value="Sim (A partir de R$ 2,00)">
+                    <span>📐 <strong>Redimensionamento do Documento (Adicional — A partir de R$ 2,00):</strong> Ajuste do conteúdo para outro tamanho de impressão, mantendo a proporção adequada.</span>
+                </label>
+
+                <label class="checkbox-card">
+                    <input type="checkbox" id="opt_suporte" name="Suporte Atendimento Direto Site" value="Sim (Gratis)">
+                    <span>💬 <strong>Suporte Direto e Atendimento (Grátis):</strong> Suporte via WhatsApp para tirar dúvidas e acompanhar seu envio.</span>
+                </label>
             </div>
+
             <div class="form-group">
-                <label for="horario_presencial">Data e horário aproximado em que pretende trazer o documento:</label>
-                <input type="datetime-local" id="horario_presencial" name="Previsao de Comparecimento Documento Fisico">
-                <span class="field-hint">O horário informado representa uma previsão de comparecimento, não uma confirmação automática de agendamento.</span>
-            </div>
-        </div>
-
-        <div id="blocoFolhaBranca" class="hidden" style="background: var(--accent-light); border: 1px solid var(--primary); border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px;">
-            <div style="font-size: 14px; color: var(--text-main); line-height: 1.5;">
-                <strong>COMPRA DE FOLHA SULFITE A4 75G EM BRANCO</strong><br>
-                Folhas totalmente em branco, sem impressão. Valor: R$ 0,25 por folha.
-            </div>
-            <div class="form-group">
-                <label for="qtd_folha_branca">Quantidade de folhas em branco:</label>
-                <input type="number" id="qtd_folha_branca" name="Quantidade Folhas Brancas" value="1" min="1">
-            </div>
-        </div>
-
-        <div id="blocoA4">
-            <div class="form-group" style="margin-bottom: 12px;">
-                <label for="tamanho_papel">📄 Tamanho do Papel:</label>
-                <select id="tamanho_papel" disabled style="opacity: 0.8; cursor: not-allowed;">
-                    <option value="A4" selected>A4 (Padrão - 21cm x 29,7cm)</option>
-                </select>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 12px;" id="grupoQtdPaginas">
-                <label for="qtd_paginas" id="labelQtdPaginas">📄 Quantidade total de páginas do documento:</label>
-                <input type="number" id="qtd_paginas" value="1" min="1">
-                <span class="field-hint" id="hintQtdPaginas">Informe quantas páginas tem o seu arquivo ou documento original.</span>
-            </div>
-
-            <div id="blocoTipoUnico" class="form-group" style="margin-bottom: 12px;">
-                <label for="tipo_impressao">🎨 Tipo de Impressão / Xerox:</label>
-                <select id="tipo_impressao" name="Codigo Opcao Cor">
-                    <option value="pb">🖤 P&B — Simples</option>
-                    <option value="pb_cobertura_alta">⚫ P&B — Cobertura Alta</option>
-                    <option value="pouca_cor">🎨 Colorida — Pouca Cor</option>
-                    <option value="media_cor">🌈 Colorida — Média Cor</option>
-                    <option value="cobertura_total">🖼️ Colorida — Alta Cobertura</option>
-                </select>
-            </div>
-
-            <div class="form-group" style="margin-bottom: 12px;">
-                <label>🖨️ Lado da Impressão:</label>
+                <label>Forma de Pagamento:</label>
                 <div class="radio-group">
                     <label class="radio-label">
-                        <input type="radio" name="Lado da Impressao" value="Frente" checked> Somente frente
+                        <input type="radio" name="Forma de Pagamento" value="PIX" checked> PIX
                     </label>
                     <label class="radio-label">
-                        <input type="radio" name="Lado da Impressao" value="Frente e verso"> Frente e verso
+                        <input type="radio" name="Forma de Pagamento" value="Dinheiro"> Dinheiro (Na Retirada)
                     </label>
                 </div>
-                <span class="field-hint">Acréscimo de 50% sobre o valor de cada lado impresso. Cada lado impresso é contabilizado individualmente, e o papel não é cobrado em dobro.</span>
             </div>
 
-            <div class="form-group" style="margin-bottom: 12px;" id="grupoQuantidadeCopias">
-                <label for="quantidade">📄 Quantidade de Cópias:</label>
-                <input type="number" id="quantidade" name="Quantidade de Copias" value="1" min="1">
-                <div class="example-badge" style="margin-top: 6px;" id="badgeCalculoPaginas">
-                    💡 <strong>Cálculo:</strong> 1 página × 1 cópia = 1 página impressa.
+            <div class="form-group">
+                <label for="observacoes">📝 Alguma orientação para a impressão?</label>
+                <textarea id="observacoes" name="Observacoes" rows="2" placeholder="Ex: Imprimir somente páginas 3 a 8. Não imprimir a capa. Grampear no canto superior esquerdo."></textarea>
+                <span class="field-hint">Especifique detalhes como intervalo de páginas, observações de troco ou instruções especiais.</span>
+            </div>
+
+            <div class="summary-box">
+                <h3>📋 RESUMO DO PEDIDO</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span class="label">Serviço</span>
+                        <span class="value" id="resumoServico">Impressão A4</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Tipo</span>
+                        <span class="value" id="resumoTipo">P&B Simples</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Documento</span>
+                        <span class="value" id="resumoDocPaginas">Documento: 1 páginas</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Organização</span>
+                        <span class="value" id="resumoOrganizacao">Único tipo / Todas</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Cópias</span>
+                        <span class="value" id="resumoCopias">Cópias: 1</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Total Impresso</span>
+                        <span class="value" id="resumoTotalPaginas">Total de páginas impressas: 1</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Impressão</span>
+                        <span class="value" id="resumoLado">Somente frente</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Folhas Físicas</span>
+                        <span class="value" id="resumoFolhas">1 folhas físicas</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Acabamento</span>
+                        <span class="value" id="resumoAcabamento">Sem acabamento</span>
+                    </div>
+                    <div class="summary-item" style="grid-column: span 2;">
+                        <span class="label">Arquivo</span>
+                        <span class="value" id="resumoArquivo">Nenhum selecionado</span>
+                    </div>
                 </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 12px;" id="grupoOrganizacaoCopias">
-                <label>🔄 Organização das Cópias (para várias cópias):</label>
-                <select id="organizacao_copias" name="Organizacao das Copias">
-                    <option value="Ordem normal (Colacionado)">Ordem normal (Documento 1 completo, depois Documento 2 completo...)</option>
-                    <option value="Agrupar por página">Agrupadas por página (Imprime todas as cópias de cada página antes de passar para a próxima)</option>
-                </select>
-            </div>
+            <div class="price-box">
+                <div class="price-table-header">Resumo de Valores</div>
 
-            <div class="form-group" style="margin-bottom: 12px;">
-                <label for="refile">✂️ Acabamento do Pedido:</label>
-                <select id="refile" name="Refile de Bordas">
-                    <option value="manter">Sem acabamento (Folhas soltas / Bordas padrão)</option>
-                    <option value="grampeado">Grampeado (no canto superior esquerdo)</option>
-                </select>
-                <input type="hidden" id="acabamento_grampo" name="Acabamento Grampo" value="Sem acabamento">
-            </div>
-
-            <div class="form-group" id="grupoEnvioArquivo">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <label for="arquivo">📎 Anexar Documento(s) – Máx. 10.00MB:</label>
-                    <button type="button" class="btn-toggle-modo" id="btnToggleModo">✏️ Prefiro colar um texto</button>
+                <div class="price-item-row" id="rowItemPrincipal">
+                    <span id="itemPrincipalNome">Impressão P&B simples</span>
+                    <span id="itemPrincipalValor">R$ 0,50</span>
                 </div>
 
-                <div id="campoArquivoContainer">
-                    <div class="file-upload-box">
-                        <input type="file" id="arquivo" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
-                        <div id="filePreview" class="file-preview-card hidden">
-                            <div class="file-preview-info">
-                                📎 <span id="fileNameDisplay">trabalho.pdf</span>
-                            </div>
-                            <div class="file-actions">
-                                <button type="button" class="btn-file-action" onclick="trocarArquivoA4()">🔄 Trocar</button>
-                                <button type="button" class="btn-file-action danger" onclick="removerArquivoA4()">✕ Remover</button>
-                            </div>
+                <div class="price-item-row" id="rowAdicional1" style="display: none;">
+                    <span id="adicional1Nome">Serviço adicional selecionado</span>
+                    <span id="adicional1Valor">R$ 0,00</span>
+                </div>
+
+                <div class="price-item-row" id="rowAdicional2" style="display: none;">
+                    <span id="adicional2Nome">Outro item selecionado</span>
+                    <span id="adicional2Valor">R$ 0,00</span>
+                </div>
+
+                <div class="price-item-row" id="rowAdicional3" style="display: none;">
+                    <span id="adicional3Nome">Outro item selecionado</span>
+                    <span id="adicional3Valor">R$ 0,00</span>
+                </div>
+
+                <div class="price-item-row" id="rowAdicional4" style="display: none;">
+                    <span id="adicional4Nome">Outro item selecionado</span>
+                    <span id="adicional4Valor">R$ 0,00</span>
+                </div>
+
+                <div class="price-discount-row" id="rowDesconto" style="display: none;">
+                    <span id="descontoNome">Desconto aplicado</span>
+                    <span id="descontoValor">- R$ 0,00</span>
+                </div>
+
+                <div class="price-item-row" style="border-top: 1px solid var(--border-color); padding-top: 8px;">
+                    <span style="font-weight: 700; color: var(--text-muted);">Subtotal:</span>
+                    <span id="subtotalExibicao" style="font-weight: 700; color: var(--text-main);">R$ 0,50</span>
+                </div>
+
+                <div class="price-row-total">
+                    <span>Total Final:</span>
+                    <strong id="valorTotalExibicao">R$ 0,50</strong>
+                </div>
+
+                <span class="field-hint" style="margin-top: 2px; font-size: 11px; text-align: center;" id="avisoEstimativaPreco">
+                    📌 O valor apresentado reflete exatamente o cálculo das páginas sem cobrança mínima artificial.
+                </span>
+            </div>
+
+            <div class="checklist-box">
+                <h4>Antes de enviar, confira:</h4>
+                <div class="checklist-grid">
+                    <div>✓ Quantidade de páginas</div>
+                    <div>✓ Quantidade de cópias</div>
+                    <div>✓ P&B ou colorido</div>
+                    <div>✓ Frente ou frente e verso</div>
+                    <div>✓ Acabamento</div>
+                    <div>✓ Arquivo correto</div>
+                </div>
+            </div>
+
+            <button type="submit" id="btnSubmit" class="btn-primary">Enviar Pedido e Baixar Comprovante PDF 🚀</button>
+        </form>
+
+        <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+
+        <div id="telaSucesso" class="sucesso-card hidden">
+            <div style="font-size: 60px; margin-bottom: 8px;">🎉</div>
+            <h2 style="font-size: 24px; color: var(--primary);">Pedido Confirmado!</h2>
+            <p style="color: var(--text-muted); font-size: 15px; margin-top: 4px;">Tudo certo! Recebemos sua solicitação e o comprovante PDF foi baixado em seu aparelho.</p>
+
+            <div id="boxDetalhesPagamento"></div>
+
+            <a id="btnNotificarWhats" href="#" target="_blank" class="btn-whatsapp">
+                💬 Confirmar Pedido no WhatsApp
+            </a>
+
+            <div class="alerta-pagamento-pendente">
+                ⚠️ Não feche esta página antes de realizar o pagamento do pedido!
+            </div>
+
+            <button type="button" class="btn-primary" onclick="reiniciarNovoPedido()" style="margin-top: 18px; background: transparent; color: var(--text-muted); border: 1px solid var(--border-color);">
+                🔄 Fazer Novo Pedido
+            </button>
+        </div>
+    </div>
+
+    <!-- ABA 3: INFORMAÇÕES E ORIENTAÇÕES -->
+    <div id="painelInfoOrientacoes" class="welgrafx-tab-panel hidden" role="tabpanel" aria-labelledby="tabBtnInfo">
+        <div class="vitrine-cobertura">
+            <h3>🎨 Como funciona a classificação da impressão?</h3>
+            <p>A classificação é feita conforme a cobertura de tinta na página, ou seja, a quantidade de área colorida ou preenchida.</p>
+            <div class="vitrine-aviso-box">
+                <strong>⚠️ IMPORTANTE:</strong>
+                <span>A categoria escolhida pelo cliente será conferida antes da impressão. Se o arquivo possuir cobertura de tinta superior à categoria selecionada, o pedido será ajustado para a categoria correta e poderá haver cobrança da diferença de valor.</span>
+            </div>
+
+            <div class="guia-cobertura-card-expansivel" id="guiaCoberturaCard">
+                <button type="button" class="guia-cobertura-toggle-btn" onclick="toggleGuiaCobertura()" aria-expanded="false" aria-controls="guiaCoberturaConteudo">
+                    <div class="guia-cobertura-header-info">
+                        <div class="guia-cobertura-icon">📊</div>
+                        <div class="guia-cobertura-titulos">
+                            <span class="guia-cobertura-titulo-main">Entenda a cobertura de impressão</span>
+                            <span class="guia-cobertura-titulo-desc">Veja exemplos visuais e entenda a diferença entre os níveis de cobertura.</span>
                         </div>
                     </div>
-                    <span class="field-hint" style="margin-top: 4px; display: block;">
-                        💡 Para garantir que o documento seja impresso como você preparou, recomendamos enviar o arquivo em PDF.
-                    </span>
-                    <div>
-                        <a href="conversor-pdf.html" class="btn-converter-pdf-destaque">
-                            📄 Converter meu arquivo para PDF
-                        </a>
+                    <div class="guia-cobertura-seta">▼</div>
+                </button>
+                <div class="guia-cobertura-conteudo-colapsavel" id="guiaCoberturaConteudo">
+                    <div class="guia-cobertura-img-wrap" onclick="abrirModalZoomGuia()">
+                        <img src="images/guia-cobertura.png" alt="Guia de Cobertura de Impressão" class="guia-cobertura-img" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
                     </div>
-                    <div id="fileDetails" class="file-info hidden"></div>
+                    <span class="field-hint" style="text-align: center; display: block; margin-top: 8px;">💡 Clique na imagem para ampliá-la em tela cheia.</span>
                 </div>
+            </div>
 
-                <div id="campoTextoContainer" class="hidden">
-                    <textarea id="textoDireto" name="Texto para Impressao" rows="3" placeholder="Cole aqui o texto que deseja imprimir..."></textarea>
-                </div>
+            <div class="vitrine-rodape-duvida" style="margin-top: 4px;">
+                💡 Em caso de dúvida, envie seu arquivo ou entre em contato antes de finalizar o pedido!
             </div>
         </div>
 
-        <div class="form-group">
-            <label>Serviços e Opções Extras:</label>
-
-            <label class="checkbox-card">
-                <input type="checkbox" id="opt_contact" name="Aplicacao de papel contact" value="Sim">
-                <div style="display:flex; flex-direction:column; gap:4px;">
-                    <span>🛡️ <strong>Aplicação de papel contact transparente — R$ 2,00 por folha A4:</strong> Proteção contra sujeira, umidade leve e desgaste.</span>
-                    <span class="field-hint" style="color:var(--text-muted); font-weight:normal;">
-                        <strong>ATENÇÃO: </strong>"O papel contact é uma película transparente autoadesiva aplicada manualmente sobre a superfície do papel, ajudando a protegê-lo contra sujeira, umidade leve e desgaste do uso cotidiano. Não é plastificação térmica: não utiliza máquina de plastificação ou selagem por calor e não oferece a mesma proteção, resistência ou acabamento de uma plastificação profissional."
-                    </span>
-                </div>
-            </label>
-
-            <label class="checkbox-card">
-                <input type="checkbox" id="opt_guilhotina" name="Recorte com guilhotina" value="Sim (R$ 0,80 por folha)">
-                <span>✂️ <strong>Recorte com guilhotina — R$ 0,80 por folha:</strong> Corte preciso e reto para seus documentos e materiais.</span>
-            </label>
-
-            <label class="checkbox-card">
-                <input type="checkbox" id="opt_clipes" name="Organizacao com clipes" value="Sim">
-                <span>📎 <strong>Organização com clipes:</strong> Utilizar clipes para manter as folhas organizadas.</span>
-            </label>
-
-            <label class="checkbox-card">
-                <input type="checkbox" id="opt_etiquetas" name="Impressao de folha com etiquetas simples" value="Sim (A partir de R$ 1,50)">
-                <span>🏷️ <strong>Impressão de folha com etiquetas simples — A partir de R$ 1,50:</strong> Imprimimos suas etiquetas em folha A4, conforme o arquivo enviado. Serviço de impressão sem recorte.</span>
-            </label>
-
-            <label class="checkbox-card">
-                <input type="checkbox" id="opt_redimensionamento" name="Redimensionamento do Documento" value="Sim (A partir de R$ 2,00)">
-                <span>📐 <strong>Redimensionamento do Documento (Adicional — A partir de R$ 2,00):</strong> Ajuste do conteúdo para outro tamanho de impressão, mantendo a proporção adequada.</span>
-            </label>
-
-            <label class="checkbox-card">
-                <input type="checkbox" id="opt_suporte" name="Suporte Atendimento Direto Site" value="Sim (Gratis)">
-                <span>💬 <strong>Suporte Direto e Atendimento (Grátis):</strong> Suporte via WhatsApp para tirar dúvidas e acompanhar seu envio.</span>
-            </label>
-        </div>
-
-        <div class="form-group">
-            <label>Forma de Pagamento:</label>
-            <div class="radio-group">
-                <label class="radio-label">
-                    <input type="radio" name="Forma de Pagamento" value="PIX" checked> PIX
-                </label>
-                <label class="radio-label">
-                    <input type="radio" name="Forma de Pagamento" value="Dinheiro"> Dinheiro (Na Retirada)
-                </label>
+        <div class="conferencia-vitrine-exclusiva">
+            <div class="conferencia-vitrine-titulo">
+                🟡 CONFERÊNCIA ANTES DE IMPRIMIR
+            </div>
+            <div class="conferencia-vitrine-texto">
+                Sempre revisamos seu arquivo antes de imprimir! Caso precisemos ajustar algo ou confirmar o tipo de impressão, entramos em contato com você. Assim garantimos que tudo saia exatamente como você espera!
             </div>
         </div>
 
-        <div class="form-group">
-            <label for="observacoes">📝 Alguma orientação para a impressão?</label>
-            <textarea id="observacoes" name="Observacoes" rows="2" placeholder="Ex: Imprimir somente páginas 3 a 8. Não imprimir a capa. Grampear no canto superior esquerdo."></textarea>
-            <span class="field-hint">Especifique detalhes como intervalo de páginas, observações de troco ou instruções especiais.</span>
+        <div class="texto-explicativo-bloco">
+            <div><strong>📝 Como funciona o cálculo da impressão:</strong></div>
+            <div>O valor é calculado conforme o tipo de impressão escolhido e a quantidade de páginas. Assim, você consegue conferir os preços e o total estimado antes de finalizar seu pedido!</div>
+            <div style="margin-top: 4px;"><strong>📄 Frente e Verso:</strong></div>
+            <div>Imprimir nos dois lados da mesma folha?
+            <p>Sem problemas! O valor é <strong>acréscimo de 50% sobre o valor de cada lado impresso.</strong> Assim você economiza papel e paga apenas pelo que realmente usa.</p>
+            <p>Exemplo: <i>P&B R$ 0,50 → Frente e Verso = R$ 0,75</i></p></div>
         </div>
 
-        <div class="summary-box">
-            <h3>📋 RESUMO DO PEDIDO</h3>
-            <div class="summary-grid">
-                <div class="summary-item">
-                    <span class="label">Serviço</span>
-                    <span class="value" id="resumoServico">Impressão A4</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Tipo</span>
-                    <span class="value" id="resumoTipo">P&B Simples</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Documento</span>
-                    <span class="value" id="resumoDocPaginas">Documento: 1 páginas</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Organização</span>
-                    <span class="value" id="resumoOrganizacao">Único tipo / Todas</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Cópias</span>
-                    <span class="value" id="resumoCopias">Cópias: 1</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Total Impresso</span>
-                    <span class="value" id="resumoTotalPaginas">Total de páginas impressas: 1</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Impressão</span>
-                    <span class="value" id="resumoLado">Somente frente</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Folhas Físicas</span>
-                    <span class="value" id="resumoFolhas">1 folhas físicas</span>
-                </div>
-                <div class="summary-item">
-                    <span class="label">Acabamento</span>
-                    <span class="value" id="resumoAcabamento">Sem acabamento</span>
-                </div>
-                <div class="summary-item" style="grid-column: span 2;">
-                    <span class="label">Arquivo</span>
-                    <span class="value" id="resumoArquivo">Nenhum selecionado</span>
-                </div>
+        <div class="vitrine-beneficios-grid">
+            <div class="beneficio-cartao">
+                <h4>⚡ ATENDIMENTO RÁPIDO</h4>
+                <p>Pedidos recebidos a qualquer momento, com produção dentro dos horários e prazos informados.</p>
+            </div>
+            <div class="beneficio-cartao">
+                <h4>🛡️ IMPRESSÃO CUIDADOSA</h4>
+                <p>Arquivos impressos de acordo com as configurações e opções escolhidas no pedido.</p>
+            </div>
+            <div class="beneficio-cartao">
+                <h4>📑 OPÇÕES PARA SEU PEDIDO</h4>
+                <p>P&B, colorido, frente e verso, diferentes níveis de cobertura e opções de acabamento.</p>
+            </div>
+            <div class="beneficio-cartao">
+                <h4>💎 PREÇOS TRANSPARENTES</h4>
+                <p>Escolha o tipo de impressão e veja o valor de acordo com as opções selecionadas.</p>
             </div>
         </div>
-
-        <div class="price-box">
-            <div class="price-table-header">Resumo de Valores</div>
-
-            <div class="price-item-row" id="rowItemPrincipal">
-                <span id="itemPrincipalNome">Impressão P&B simples</span>
-                <span id="itemPrincipalValor">R$ 0,50</span>
-            </div>
-
-            <div class="price-item-row" id="rowAdicional1" style="display: none;">
-                <span id="adicional1Nome">Serviço adicional selecionado</span>
-                <span id="adicional1Valor">R$ 0,00</span>
-            </div>
-
-            <div class="price-item-row" id="rowAdicional2" style="display: none;">
-                <span id="adicional2Nome">Outro item selecionado</span>
-                <span id="adicional2Valor">R$ 0,00</span>
-            </div>
-
-            <div class="price-item-row" id="rowAdicional3" style="display: none;">
-                <span id="adicional3Nome">Outro item selecionado</span>
-                <span id="adicional3Valor">R$ 0,00</span>
-            </div>
-
-            <div class="price-item-row" id="rowAdicional4" style="display: none;">
-                <span id="adicional4Nome">Outro item selecionado</span>
-                <span id="adicional4Valor">R$ 0,00</span>
-            </div>
-
-            <div class="price-discount-row" id="rowDesconto" style="display: none;">
-                <span id="descontoNome">Desconto aplicado</span>
-                <span id="descontoValor">- R$ 0,00</span>
-            </div>
-
-            <div class="price-item-row" style="border-top: 1px solid var(--border-color); padding-top: 8px;">
-                <span style="font-weight: 700; color: var(--text-muted);">Subtotal:</span>
-                <span id="subtotalExibicao" style="font-weight: 700; color: var(--text-main);">R$ 0,50</span>
-            </div>
-
-            <div class="price-row-total">
-                <span>Total Final:</span>
-                <strong id="valorTotalExibicao">R$ 0,50</strong>
-            </div>
-
-            <span class="field-hint" style="margin-top: 2px; font-size: 11px; text-align: center;" id="avisoEstimativaPreco">
-                📌 O valor apresentado reflete exatamente o cálculo das páginas sem cobrança mínima artificial.
-            </span>
-        </div>
-
-        <div class="checklist-box">
-            <h4>Antes de enviar, confira:</h4>
-            <div class="checklist-grid">
-                <div>✓ Quantidade de páginas</div>
-                <div>✓ Quantidade de cópias</div>
-                <div>✓ P&B ou colorido</div>
-                <div>✓ Frente ou frente e verso</div>
-                <div>✓ Acabamento</div>
-                <div>✓ Arquivo correto</div>
-            </div>
-        </div>
-
-        <button type="submit" id="btnSubmit" class="btn-primary">Enviar Pedido e Baixar Comprovante PDF 🚀</button>
-    </form>
-
-    <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
+    </div>
 
     <!-- MODAL DE REVISÃO E CONFIRMAÇÃO ANTES DO ENVIO -->
     <div id="modalRevisaoPedido" class="modal-revisao-overlay" role="dialog" aria-modal="true" aria-labelledby="tituloRevisaoPedido">
@@ -3059,37 +3208,6 @@
             <button type="button" class="btn-primary" onclick="fecharPopupAtualizacao()" style="margin-top: 8px;">Conhecer Novidades</button>
         </div>
     </div>
-
-    <div id="secaoCardChamativo" class="card-chamativo">
-        <h3 style="font-size: 18px; color: var(--primary);">✨ Impressão Rápida e Cuidadosa!</h3>
-        <p style="font-size: 14px; color: var(--text-muted);">
-            Impressões A4 para documentos, trabalhos e materiais gráficos. Arte gráfica sob encomenda. Dúvidas? Fale diretamente conosco pelo WhatsApp!
-        </p>
-
-        <div class="status-fila">
-            ⚡ <strong>Tempo Médio de Produção:</strong> 5 a 15 minutos após a confirmação conforme o horário do pedido.
-        </div>
-    </div>
-
-    <div id="telaSucesso" class="sucesso-card hidden">
-        <div style="font-size: 60px; margin-bottom: 8px;">🎉</div>
-        <h2 style="font-size: 24px; color: var(--primary);">Pedido Confirmado!</h2>
-        <p style="color: var(--text-muted); font-size: 15px; margin-top: 4px;">Tudo certo! Recebemos sua solicitação e o comprovante PDF foi baixado em seu aparelho.</p>
-
-        <div id="boxDetalhesPagamento"></div>
-
-        <a id="btnNotificarWhats" href="#" target="_blank" class="btn-whatsapp">
-            💬 Confirmar Pedido no WhatsApp
-        </a>
-
-        <div class="alerta-pagamento-pendente">
-            ⚠️ Não feche esta página antes de realizar o pagamento do pedido!
-        </div>
-
-        <button type="button" class="btn-primary" onclick="reiniciarNovoPedido()" style="margin-top: 18px; background: transparent; color: var(--text-muted); border: 1px solid var(--border-color);">
-            🔄 Fazer Novo Pedido
-        </button>
-    </div>
 </div>
 
 <footer id="rodapeSite" style="text-align: center; margin-top: 40px; color: var(--text-muted); font-size: 13px;">
@@ -3166,6 +3284,75 @@
 
 <script>
     // =========================================================================
+    // 0. SISTEMA DE NAVEGAÇÃO EM 3 ABAS FIXAS NO TOPO
+    // =========================================================================
+    const STORAGE_ABA_ATUAL_KEY = "welgrafx_aba_ativa_v1";
+    const ABAS_CONFIG = {
+        "impressoes-precos": {
+            panelId: "painelImpressaoPrecos",
+            btnId: "tabBtnPrecos"
+        },
+        "fazer-pedido": {
+            panelId: "painelFazerPedido",
+            btnId: "tabBtnPedido"
+        },
+        "informacoes-orientacoes": {
+            panelId: "painelInfoOrientacoes",
+            btnId: "tabBtnInfo"
+        }
+    };
+
+    function obterAbaSalva() {
+        try {
+            const salva = localStorage.getItem(STORAGE_ABA_ATUAL_KEY);
+            if (salva && Object.prototype.hasOwnProperty.call(ABAS_CONFIG, salva)) {
+                return salva;
+            }
+        } catch (_) {}
+        return "impressoes-precos";
+    }
+
+    function salvarAbaAtual(abaId) {
+        try {
+            localStorage.setItem(STORAGE_ABA_ATUAL_KEY, abaId);
+        } catch (_) {}
+    }
+
+    function selecionarAbaPrincipal(abaId, rolarTopo = true) {
+        const alvoKey = Object.prototype.hasOwnProperty.call(ABAS_CONFIG, abaId)
+            ? abaId
+            : "impressoes-precos";
+
+        Object.keys(ABAS_CONFIG).forEach(key => {
+            const cfg = ABAS_CONFIG[key];
+            const painel = document.getElementById(cfg.panelId);
+            const btn = document.getElementById(cfg.btnId);
+            const ativa = key === alvoKey;
+
+            if (painel) {
+                painel.classList.toggle("hidden", !ativa);
+            }
+            if (btn) {
+                btn.classList.toggle("is-active", ativa);
+                btn.setAttribute("aria-selected", ativa ? "true" : "false");
+                if (ativa && typeof btn.scrollIntoView === "function") {
+                    btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+                }
+            }
+        });
+
+        salvarAbaAtual(alvoKey);
+
+        if (rolarTopo) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    }
+
+    function ativarAbaPorId(abaId, rolarTopo = true) {
+        selecionarAbaPrincipal(abaId, rolarTopo);
+    }
+
+    // =========================================================================
     // 1. CONTROLE DE MODO DE MANUTENÇÃO DO SITE
     // Altere entre:
     //   0 = site funcionando normalmente (recebimento de pedidos liberado)
@@ -3214,6 +3401,7 @@
         const telaManutencao = document.getElementById("telaManutencao");
         const conteudoPrincipal = document.getElementById("conteudoPrincipalContainer");
         const rodapeSite = document.getElementById("rodapeSite");
+        const navAbasTopo = document.getElementById("navegacaoAbasTopo");
         const wellyLauncher = document.querySelector(".welly-launcher");
         const wellyChatWindow = document.getElementById("wellyChatWindow");
         const btnFlutuante = document.querySelector(".btn-flutuante");
@@ -3223,6 +3411,10 @@
         const btnConfEnvio = document.getElementById("btnConfirmarEnviarPedido");
 
         document.body.classList.toggle("manutencao-ativa-body", emManutencao);
+
+        if (navAbasTopo) {
+            navAbasTopo.classList.toggle("hidden", emManutencao);
+        }
 
         if (telaManutencao) {
             telaManutencao.classList.toggle("hidden", !emManutencao);
@@ -5181,21 +5373,8 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
             setTimeout(function () {
                 if (modalLoadingPdf) modalLoadingPdf.classList.remove("active");
 
+                selecionarAbaPrincipal("fazer-pedido", false);
                 formImpressao.classList.add("hidden");
-                const secaoCardChamativo = document.getElementById("secaoCardChamativo");
-                const tabelaCard = document.querySelector(".carrossel-container-wrapper");
-                const conferenciaVitrine = document.querySelector(".conferencia-vitrine-exclusiva");
-                const vitrineTipos = document.querySelector(".vitrine-tipos-card");
-                const vitrineCobertura = document.querySelector(".vitrine-cobertura");
-                const vitrineBeneficios = document.querySelector(".vitrine-beneficios-grid");
-                const textoExplicativo = document.querySelector(".texto-explicativo-bloco");
-                if (secaoCardChamativo) secaoCardChamativo.classList.add("hidden");
-                if (tabelaCard) tabelaCard.classList.add("hidden");
-                if (conferenciaVitrine) conferenciaVitrine.classList.add("hidden");
-                if (vitrineTipos) vitrineTipos.classList.add("hidden");
-                if (vitrineCobertura) vitrineCobertura.classList.add("hidden");
-                if (vitrineBeneficios) vitrineBeneficios.classList.add("hidden");
-                if (textoExplicativo) textoExplicativo.classList.add("hidden");
 
                 const valorFormatado = snapshot.valorTotal;
 
@@ -5316,21 +5495,6 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         if (telaSucesso) telaSucesso.classList.add("hidden");
         if (formImpressao) formImpressao.classList.remove("hidden");
 
-        const secaoCardChamativo = document.getElementById("secaoCardChamativo");
-        const tabelaCard = document.querySelector(".carrossel-container-wrapper");
-        const conferenciaVitrine = document.querySelector(".conferencia-vitrine-exclusiva");
-        const vitrineTipos = document.querySelector(".vitrine-tipos-card");
-        const vitrineCobertura = document.querySelector(".vitrine-cobertura");
-        const vitrineBeneficios = document.querySelector(".vitrine-beneficios-grid");
-        const textoExplicativo = document.querySelector(".texto-explicativo-bloco");
-        if (secaoCardChamativo) secaoCardChamativo.classList.remove("hidden");
-        if (tabelaCard) tabelaCard.classList.remove("hidden");
-        if (conferenciaVitrine) conferenciaVitrine.classList.remove("hidden");
-        if (vitrineTipos) vitrineTipos.classList.remove("hidden");
-        if (vitrineCobertura) vitrineCobertura.classList.remove("hidden");
-        if (vitrineBeneficios) vitrineBeneficios.classList.remove("hidden");
-        if (textoExplicativo) textoExplicativo.classList.remove("hidden");
-
         ocultarPreviewA4();
         carregarContatoSalvoNaVisita();
         calcularValor();
@@ -5340,6 +5504,7 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     }
 
     window.addEventListener("DOMContentLoaded", function() {
+        selecionarAbaPrincipal(obterAbaSalva(), false);
         calcularValor();
         inicializarContatoStorage();
         montarAvataresFixosWelly();
