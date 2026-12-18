@@ -12,6 +12,8 @@
     <meta name="theme-color" content="#0284c7">
     <!-- jsPDF para geração do comprovante PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- PDF.js para contagem automática de páginas de arquivos PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
     <style>
     :root {
         --bg-body: #f8fafc;
@@ -220,6 +222,118 @@
         font-weight: 600;
         letter-spacing: -0.1px;
         max-width: 540px;
+    }
+
+    /* AVISO NOVO PAPEL SULFITE 120G (PRIMEIRA VISITA) */
+    .aviso-papel-120g-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-left: 5px solid var(--primary);
+        border-radius: 22px;
+        padding: 20px;
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        position: relative;
+        animation: fadeIn 0.35s ease;
+    }
+
+    .aviso-120g-topo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .aviso-120g-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(16, 185, 129, 0.12);
+        color: var(--green);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .aviso-120g-fechar {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .aviso-120g-fechar:hover {
+        background: var(--danger);
+        color: #ffffff;
+        border-color: var(--danger);
+    }
+
+    .aviso-120g-img-box {
+        width: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        background: var(--bg-input);
+        max-height: 210px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .aviso-120g-img-box img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .aviso-120g-titulo {
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.25;
+    }
+
+    .aviso-120g-desc {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        line-height: 1.55;
+    }
+
+    .aviso-120g-exemplos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+    }
+
+    .aviso-120g-chip {
+        background: var(--accent-light);
+        color: var(--primary);
+        border: 1px solid rgba(2, 132, 199, 0.22);
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .aviso-120g-rodape {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
     }
 
     /* 2. NAVEGAÇÃO COM TRÊS GRANDES CATEGORIAS (FIXA NO TOPO AO ROLAR) */
@@ -1277,6 +1391,10 @@
         text-align: center;
     }
 
+    .secao-oculta-solicitada {
+        display: none !important;
+    }
+
     .form-group {
         display: flex;
         flex-direction: column;
@@ -1389,6 +1507,326 @@
     .contato-status-salvo {
         color: var(--green);
         font-weight: 700;
+    }
+
+    /* CARTÃO DE FIDELIDADE */
+    .fidelidade-box {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .fidelidade-titulo {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .fidelidade-detalhes {
+        background: var(--bg-card);
+        border: 1px solid rgba(2, 132, 199, 0.28);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    /* LISTA DE MÚLTIPLOS ARQUIVOS E CONTAGEM DE PÁGINAS PDF */
+    .lista-arquivos-multiplos {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 12px;
+        text-align: left;
+    }
+
+    .arquivo-item-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .arquivo-item-topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .arquivo-item-nome {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary);
+        word-break: break-word;
+    }
+
+    .arquivo-item-meta {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .pdf-contagem-painel {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .pdf-contagem-linha {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .pdf-correcao-input {
+        width: 92px !important;
+        padding: 6px 10px !important;
+        font-size: 13px !important;
+        display: inline-block;
+    }
+
+    /* FOLHAS SULFITE AVULSAS INDEPENDENTES */
+    .folhas-avulsas-box {
+        background: var(--bg-input);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .folhas-avulsas-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 12px;
+    }
+
+    .folha-avulsa-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    /* CONTADOR REGRESSIVO PIX NA TELA DE PAGAMENTO */
+    .timer-pix-box {
+        background: var(--accent-light);
+        border: 1px solid var(--primary);
+        color: var(--text-main);
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 14px;
+        font-weight: 800;
+        text-align: center;
+        margin-top: 12px;
+    }
+
+    .timer-pix-box.expirado {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: var(--danger);
+        color: var(--danger);
+    }
+
+    .btn-confirmar-pix-cliente {
+        background: var(--green);
+        color: #ffffff;
+        border: none;
+        padding: 13px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .btn-confirmar-pix-cliente:hover {
+        filter: brightness(0.95);
+        transform: translateY(-1px);
+    }
+
+    .status-confirmacao-pix-cliente {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid var(--green);
+        color: var(--green);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-align: center;
+        width: 100%;
+    }
+
+    /* DIÁLOGOS E NOTIFICAÇÕES PERSONALIZADAS DO SITE (SEM ALERT/CONFIRM NATIVO) */
+    .wg-modal-dialog-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100005;
+        background: rgba(2, 6, 23, 0.72);
+        backdrop-filter: blur(4px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .wg-modal-dialog-overlay.active {
+        display: flex;
+    }
+
+    .wg-modal-dialog-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 22px;
+        padding: 24px;
+        max-width: 460px;
+        width: 100%;
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        animation: fadeIn 0.25s ease;
+    }
+
+    .wg-modal-dialog-titulo {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .wg-modal-dialog-texto {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        line-height: 1.55;
+        white-space: pre-line;
+    }
+
+    .wg-modal-dialog-acoes {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        margin-top: 6px;
+    }
+
+    .wg-toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 100006;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 360px;
+        width: calc(100vw - 40px);
+        pointer-events: none;
+    }
+
+    .wg-toast-item {
+        background: var(--bg-card);
+        border: 1px solid var(--primary);
+        border-left: 4px solid var(--primary);
+        color: var(--text-main);
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        box-shadow: var(--shadow-lg);
+        pointer-events: auto;
+        animation: fadeIn 0.25s ease;
+    }
+
+    /* GUIA VISUAL INTERATIVO (TOUR) */
+    .wg-tour-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100001;
+        background: rgba(2, 6, 23, 0.72);
+        pointer-events: none;
+    }
+
+    .wg-tour-backdrop.active {
+        display: block;
+    }
+
+    .wg-tour-highlight {
+        position: relative !important;
+        z-index: 100002 !important;
+        box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(2, 6, 23, 0.68) !important;
+        border-radius: 16px;
+    }
+
+    .wg-tour-popover {
+        display: none;
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100003;
+        width: calc(100% - 32px);
+        max-width: 440px;
+        background: var(--bg-card);
+        border: 1px solid var(--primary);
+        border-radius: 20px;
+        padding: 18px 20px;
+        box-shadow: var(--shadow-lg);
+        flex-direction: column;
+        gap: 10px;
+        animation: fadeIn 0.25s ease;
+    }
+
+    .wg-tour-popover.active {
+        display: flex;
+    }
+
+    .wg-tour-seta {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    .wg-tour-titulo {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+
+    .wg-tour-texto {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        line-height: 1.5;
+    }
+
+    .wg-tour-botoes {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 4px;
     }
 
     .checkbox-card {
@@ -1881,71 +2319,6 @@
         to { opacity: 1; transform: translateY(0); }
     }
 
-    .popup-atualizacao {
-        display: none;
-        position: fixed;
-        z-index: 999998;
-        left: 0;
-        top: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(15, 23, 42, 0.65);
-        backdrop-filter: blur(4px);
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-    }
-    .popup-atualizacao.active {
-        display: flex;
-    }
-    .popup-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 24px;
-        padding: 32px;
-        max-width: 440px;
-        width: 100%;
-        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        position: relative;
-        animation: fadeIn 0.4s ease;
-    }
-    .popup-close-btn {
-        position: absolute;
-        top: 16px;
-        right: 16px;
-        background: var(--bg-input);
-        border: 1px solid var(--border-color);
-        color: var(--text-main);
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        cursor: pointer;
-    }
-    .popup-close-btn:hover {
-        background: var(--green);
-        color: #ffffff;
-        border-color: var(--green);
-    }
-    .popup-header-icon {
-        width: 48px;
-        height: 48px;
-        background: rgba(16, 185, 129, 0.12);
-        color: var(--green);
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        margin-bottom: 4px;
-    }
-
     /* 5. WELLY: BOTÃO FECHADO SOMENTE COM A IMAGEM, POSICIONADO LOGO ACIMA DE "DÚVIDAS?" */
     .welly-launcher {
         position: fixed;
@@ -2303,11 +2676,42 @@
         .welly-launcher { width: 58px; height: 58px; bottom: 74px; right: 16px; }
         .btn-flutuante { bottom: 16px; right: 16px; padding: 11px 18px; font-size: 13px; }
         .welly-chat-window { bottom: 0; left: 0; right: 0; width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
+        .wg-toast-container { top: 12px; right: 12px; left: 12px; width: auto; max-width: none; }
     }
 </style>
 </head>
 <body>
 <a href="#formImpressao" class="skip-link" onclick="ativarAbaPorId('fazer-pedido', false)">Pular para o Formulário de Pedido</a>
+
+<!-- NOTIFICAÇÕES PERSONALIZADAS DO SITE -->
+<div id="wgToastContainer" class="wg-toast-container" aria-live="polite"></div>
+
+<!-- DIÁLOGO PERSONALIZADO DE CONFIRMAÇÃO / AVISO DO SITE -->
+<div id="wgDialogOverlay" class="wg-modal-dialog-overlay" role="dialog" aria-modal="true" aria-labelledby="wgDialogTitulo">
+    <div class="wg-modal-dialog-card">
+        <div id="wgDialogTitulo" class="wg-modal-dialog-titulo">Aviso</div>
+        <div id="wgDialogTexto" class="wg-modal-dialog-texto"></div>
+        <div id="wgDialogAcoes" class="wg-modal-dialog-acoes"></div>
+    </div>
+</div>
+
+<!-- GUIA VISUAL INTERATIVO (PRIMEIRA VISITA APÓS ATUALIZAÇÃO) -->
+<div id="wgTourBackdrop" class="wg-tour-backdrop"></div>
+<div id="wgTourPopover" class="wg-tour-popover" role="dialog" aria-modal="false" aria-labelledby="wgTourTitulo">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="wg-tour-seta" id="wgTourSeta" aria-hidden="true">⬇️</span>
+        <span class="field-hint" id="wgTourPassoBadge">Passo 1 de 3</span>
+    </div>
+    <div id="wgTourTitulo" class="wg-tour-titulo"></div>
+    <div id="wgTourTexto" class="wg-tour-texto"></div>
+    <div class="wg-tour-botoes">
+        <button type="button" class="btn-file-action" id="wgTourBtnVoltar" onclick="passoTutorialAnterior()">← Voltar</button>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-file-action" id="wgTourBtnAvancar" onclick="proximoPassoTutorial()">Avançar →</button>
+            <button type="button" class="btn-file-action hidden" id="wgTourBtnFinalizar" onclick="finalizarTutorialVisual()">✓ Finalizar</button>
+        </div>
+    </div>
+</div>
 
 <!-- TELA DE MANUTENÇÃO EM TELA CHEIA (MODO_MANUTENCAO = 1) -->
 <section id="telaManutencao" class="manutencao-fullscreen-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="manutencaoTituloPrincipal">
@@ -2327,7 +2731,6 @@
             <p class="manutencao-descricao">No momento, não temos uma data prevista para o retorno do site. Assim que o funcionamento for normalizado, os pedidos poderão ser realizados novamente por aqui.</p>
         </div>
 
-        <!-- 2. ATENDIMENTO ALTERNATIVO PELO WHATSAPP -->
         <div class="manutencao-whatsapp-box">
             <p class="manutencao-whatsapp-texto">
                 Enquanto o recebimento de pedidos pelo site está temporariamente suspenso, seus pedidos e atendimentos podem ser realizados pelo WhatsApp.
@@ -2337,7 +2740,6 @@
             </a>
         </div>
 
-        <!-- 3A. CONSULTA DE PREÇOS DURANTE A MANUTENÇÃO -->
         <div class="manutencao-secao-expansivel" id="secaoExpansivelPrecos">
             <button type="button" class="manutencao-expansivel-btn" onclick="toggleSecaoManutencao('secaoExpansivelPrecos', this)" aria-expanded="false" aria-controls="corpoExpansivelPrecos">
                 <span>💰 Consultar tabela de preços</span>
@@ -2345,7 +2747,7 @@
             </button>
             <div class="manutencao-expansivel-corpo" id="corpoExpansivelPrecos">
                 <p class="field-hint" style="margin-bottom: 12px;">
-                    Valores cadastrados no site para <strong>Sulfite Comum (75g)</strong>, folha sulfite branca e acréscimos/serviços vigentes:
+                    Valores cadastrados no site para <strong>Sulfite Comum (75g)</strong>, <strong>Papel Sulfite 120g</strong>, folha sulfite avulsa e serviços vigentes:
                 </p>
                 <div class="manutencao-precos-grid">
                     <div class="manutencao-preco-card">
@@ -2355,36 +2757,22 @@
                         <div class="manutencao-preco-linha"><span>100ª ou mais</span><span class="manutencao-preco-tag">R$ 0,35 / adicional</span></div>
                     </div>
                     <div class="manutencao-preco-card">
-                        <h4>🖤 P&amp;B Alta Cobertura / Imagens</h4>
-                        <div class="manutencao-preco-linha"><span>Por folha</span><span class="manutencao-preco-tag">R$ 1,00 / folha</span></div>
+                        <h4>📄 Papel Sulfite 120g</h4>
+                        <div class="manutencao-preco-linha"><span>P&amp;B Simples</span><span class="manutencao-preco-tag">R$ 1,20</span></div>
+                        <div class="manutencao-preco-linha"><span>P&amp;B Alta Cobertura</span><span class="manutencao-preco-tag">R$ 1,70</span></div>
+                        <div class="manutencao-preco-linha"><span>Colorida Pouca Cor</span><span class="manutencao-preco-tag">R$ 1,70</span></div>
+                        <div class="manutencao-preco-linha"><span>Colorida Média Cobertura</span><span class="manutencao-preco-tag">R$ 2,00</span></div>
+                        <div class="manutencao-preco-linha"><span>Colorida Alta Cobertura</span><span class="manutencao-preco-tag">R$ 2,80</span></div>
                     </div>
                     <div class="manutencao-preco-card">
-                        <h4>🎨 Colorida — Pouca Cor / Logos</h4>
-                        <div class="manutencao-preco-linha"><span>Pouca Cor</span><span class="manutencao-preco-tag">R$ 1,00 / folha</span></div>
-                    </div>
-                    <div class="manutencao-preco-card">
-                        <h4>🌈 Colorida — Média Cobertura</h4>
-                        <div class="manutencao-preco-linha"><span>Média Cor (Avulsa)</span><span class="manutencao-preco-tag">R$ 1,35</span></div>
-                        <div class="manutencao-preco-linha"><span>A partir de 6</span><span class="manutencao-preco-tag">R$ 1,20 cada</span></div>
-                    </div>
-                    <div class="manutencao-preco-card">
-                        <h4>🖼️ Colorida — Alta Cobertura / Fundo Cheio</h4>
-                        <div class="manutencao-preco-linha"><span>Por folha</span><span class="manutencao-preco-tag">R$ 2,00 / folha</span></div>
-                    </div>
-                    <div class="manutencao-preco-card">
-                        <h4>📄 Folha Sulfite Branca e Extras</h4>
-                        <div class="manutencao-preco-linha"><span>Sulfite A4 75g sem impressão</span><span class="manutencao-preco-tag">R$ 0,25 / folha</span></div>
-                        <div class="manutencao-preco-linha"><span>Frente e Verso</span><span class="manutencao-preco-tag">+50% por lado</span></div>
-                        <div class="manutencao-preco-linha"><span>Papel contact A4</span><span class="manutencao-preco-tag">R$ 2,00 / folha</span></div>
-                        <div class="manutencao-preco-linha"><span>Recorte com guilhotina</span><span class="manutencao-preco-tag">R$ 0,80 / folha</span></div>
-                        <div class="manutencao-preco-linha"><span>Etiquetas simples A4</span><span class="manutencao-preco-tag">A partir de R$ 1,50</span></div>
-                        <div class="manutencao-preco-linha"><span>Redimensionamento</span><span class="manutencao-preco-tag">A partir de R$ 2,00</span></div>
+                        <h4>📄 Folhas Avulsas (Sem Impressão)</h4>
+                        <div class="manutencao-preco-linha"><span>Sulfite 75g</span><span class="manutencao-preco-tag">R$ 0,25 / folha</span></div>
+                        <div class="manutencao-preco-linha"><span>Sulfite 120g</span><span class="manutencao-preco-tag">R$ 0,50 / folha</span></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- 3B. GUIA DE COBERTURA DURANTE A MANUTENÇÃO -->
         <div class="manutencao-secao-expansivel" id="secaoExpansivelGuiaManutencao">
             <button type="button" class="manutencao-expansivel-btn" onclick="toggleSecaoManutencao('secaoExpansivelGuiaManutencao', this)" aria-expanded="false" aria-controls="corpoExpansivelGuiaManutencao">
                 <span>📊 Ver exemplos de cobertura de impressão</span>
@@ -2420,6 +2808,31 @@
             <p class="wg-brand-tagline">Impressões, Xerox, Currículos e Serviços Rápidos</p>
         </div>
     </header>
+
+    <!-- ELEMENTO VISUAL NOVO: PAPEL SULFITE 120G (APARECE APENAS NA PRIMEIRA VISITA VIA LOCALSTORAGE) -->
+    <section id="avisoNovoPapel120g" class="aviso-papel-120g-card hidden" aria-label="Novidade Papel Sulfite 120g">
+        <div class="aviso-120g-topo">
+            <span class="aviso-120g-tag">✨ NOVIDADE NA WELGRAFX</span>
+            <button type="button" class="aviso-120g-fechar" onclick="fecharAvisoPapel120g()" aria-label="Fechar aviso sobre papel sulfite 120g">&times;</button>
+        </div>
+        <div class="aviso-120g-img-box">
+            <img src="https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=900&q=80" alt="Folhas de papel sulfite encorpado e materiais impressos sobre mesa" onerror="this.style.display='none';">
+        </div>
+        <h2 class="aviso-120g-titulo">Agora também trabalhamos com Papel Sulfite 120g!</h2>
+        <p class="aviso-120g-desc">
+            O <strong>Papel Sulfite 120g</strong> é mais encorpado e firme que o sulfite tradicional de 75g, oferecendo maior presença e resistência no manuseio. Indicado para certificados, convites, tags, cardápios e lembrancinhas.
+        </p>
+        <div class="aviso-120g-exemplos">
+            <span class="aviso-120g-chip">Certificados</span>
+            <span class="aviso-120g-chip">Convites</span>
+            <span class="aviso-120g-chip">Tags</span>
+            <span class="aviso-120g-chip">Cardápios</span>
+            <span class="aviso-120g-chip">Lembrancinhas</span>
+        </div>
+        <div class="aviso-120g-rodape">
+            <button type="button" class="btn-file-action" onclick="fecharAvisoPapel120g()">Entendi, não mostrar novamente</button>
+        </div>
+    </section>
 
     <!-- NAVEGAÇÃO COM TRÊS GRANDES CATEGORIAS (FIXA NO TOPO DURANTE A NAVEGAÇÃO) -->
     <nav id="navegacaoAbasTopo" class="welgrafx-top-tabs-nav" aria-label="Navegação principal do site">
@@ -2538,25 +2951,19 @@
                     </div>
 
                     <div class="frente-verso-rodape">
-                        ℹ️ <strong>Frente e Verso:</strong> +50% do valor da folha
+                        ℹ️ <strong>Frente e Verso (Sulfite 75g):</strong> +50% do valor da folha
                     </div>
                 </div>
 
-                <div class="tabela-precos-moderna bloqueado" id="cardTabela2">
-                    <div class="badge-em-breve">EM BREVE</div>
+                <div class="tabela-precos-moderna" id="cardTabela2">
                     <div class="tabela-precos-topo">
-                        <h2>💰 TABELA DE PREÇOS — OFFSET 180g (CARTOLINA FOSCA)</h2>
-                        <p>Ideal para certificados, convites, tags, cardápios e lembrancinhas</p>
+                        <h2>💰 TABELA DE PREÇOS — PAPEL SULFITE 120g</h2>
+                        <p>Mais encorpado que o sulfite tradicional de 75g • Indicado para certificados, convites, tags, cardápios e lembrancinhas</p>
                     </div>
 
                     <div class="bloco-explicativo-papel">
-                        <strong>📄 Papel Offset 180g</strong>
-                        <span>Papel mais encorpado e firme que o sulfite, com acabamento fosco. Indicado para certificados, convites, tags, cardápios e lembrancinhas.</span>
-                    </div>
-
-                    <div class="aviso-futuro-bloqueio">
-                        <strong>NOVAS OPÇÕES EM BREVE!</strong>
-                        <span>Estamos preparando novos tipos de papel para ampliar nossas opções de impressão. Os preços já estão definidos, mas a seleção ainda não está disponível. Em breve você poderá escolher o papel ideal para seu pedido!</span>
+                        <strong>📄 Papel Sulfite 120g</strong>
+                        <span>Mais encorpado que o sulfite tradicional de 75g. Indicado para certificados, convites, tags, cardápios e lembrancinhas. (Sem adicional de 50% para frente e verso.)</span>
                     </div>
 
                     <div class="tabela-grid-cards">
@@ -2596,18 +3003,18 @@
                 <div class="tabela-precos-moderna bloqueado" id="cardTabela3">
                     <div class="badge-em-breve">EM BREVE</div>
                     <div class="tabela-precos-topo">
-                        <h2>💰 TABELA DE PREÇOS — OFFSET 250g (CARTÃO RÍGIDO FOSCO)</h2>
-                        <p>Ideal para cartões de visita, capas, topos de bolo e embalagens</p>
+                        <h2>💰 TABELA DE PREÇOS — PAPEL 250g</h2>
+                        <p>Opção futura • Indisponível no momento (EM BREVE)</p>
                     </div>
 
                     <div class="bloco-explicativo-papel">
-                        <strong>📄 Papel Offset 250g</strong>
-                        <span>Papel mais rígido e espesso, com aparência de cartão fosco. Indicado para cartões de visita, capas, topos de bolo e embalagens.</span>
+                        <strong>📄 Papel 250g — EM BREVE</strong>
+                        <span>Opção ainda indisponível para pedidos no momento (EM BREVE).</span>
                     </div>
 
                     <div class="aviso-futuro-bloqueio">
-                        <strong>NOVAS OPÇÕES EM BREVE!</strong>
-                        <span>Estamos preparando novos tipos de papel para ampliar nossas opções de impressão. Os preços já estão definidos, mas a seleção ainda não está disponível. Em breve você poderá escolher o papel ideal para seu pedido!</span>
+                        <strong>EM BREVE!</strong>
+                        <span>O papel 250g permanece indisponível no momento, com indicação EM BREVE.</span>
                     </div>
 
                     <div class="tabela-grid-cards">
@@ -2652,8 +3059,8 @@
                 </div>
                 <div class="carrossel-indicadores" id="carrosselIndicadores">
                     <span class="indicador-ponto active" onclick="irParaTabela(0)" aria-label="Sulfite 75g"></span>
-                    <span class="indicador-ponto" onclick="irParaTabela(1)" aria-label="Offset 180g"></span>
-                    <span class="indicador-ponto" onclick="irParaTabela(2)" aria-label="Offset 250g"></span>
+                    <span class="indicador-ponto" onclick="irParaTabela(1)" aria-label="Sulfite 120g"></span>
+                    <span class="indicador-ponto" onclick="irParaTabela(2)" aria-label="Papel 250g"></span>
                 </div>
             </div>
         </div>
@@ -2723,6 +3130,9 @@
             <input type="hidden" id="hidden_clipes" name="Servico adicional: Organizacao com clipes" value="Nao">
             <input type="hidden" id="hidden_contact" name="Servico adicional: Aplicacao de papel contact" value="Nao">
             <input type="hidden" id="hidden_conferencia" name="Servico adicional: Conferencia do Arquivo" value="Nao">
+            <input type="hidden" id="hidden_fidelidade_participar" name="Cartao de Fidelidade" value="Nao informado">
+            <input type="hidden" id="hidden_fidelidade_identificacao" name="Identificacao Fidelidade" value="">
+            <input type="hidden" id="hidden_arquivos_detalhes" name="Arquivos e Paginas Selecionadas" value="">
 
             <div class="alerta-desconsiderar">
                 ⚠️ ATENÇÃO: Pedidos sem pagamento confirmado serão desconsiderados e cancelados automaticamente.
@@ -2756,6 +3166,24 @@
                 </div>
                 <div class="contato-status-nota" id="statusContatoSalvo">
                     Salva apenas seu nome e telefone/WhatsApp localmente neste navegador (sem arquivos, pagamentos ou histórico de pedidos).
+                </div>
+            </div>
+
+            <!-- CARTÃO DE FIDELIDADE -->
+            <div class="fidelidade-box" id="boxCartaoFidelidade">
+                <div class="fidelidade-titulo">🎁 Deseja participar do nosso cartão de fidelidade?</div>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="FidelidadeOpcao" id="fidelidadeSim" value="Sim"> Sim, quero participar!
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="FidelidadeOpcao" id="fidelidadeNao" value="Nao" checked> Não, obrigado.
+                    </label>
+                </div>
+                <div id="fidelidadeCamposDetalhes" class="fidelidade-detalhes hidden">
+                    <label for="fidelidadeIdentificacao" style="font-size: 13px; font-weight: 700;">Identificação para o cartão de fidelidade (CPF, apelido ou observação de identificação):</label>
+                    <input type="text" id="fidelidadeIdentificacao" placeholder="Ex: Nome completo / WhatsApp ou identificação preferida">
+                    <span class="field-hint">Seu nome e WhatsApp do pedido já acompanham o registro do cartão de fidelidade sem alterar as regras existentes.</span>
                 </div>
             </div>
 
@@ -2799,10 +3227,16 @@
                     </select>
                 </div>
 
-                <div class="form-group" style="margin-bottom: 12px;" id="grupoQtdPaginas">
-                    <label for="qtd_paginas" id="labelQtdPaginas">📄 Quantidade total de páginas do documento:</label>
-                    <input type="number" id="qtd_paginas" value="1" min="1">
-                    <span class="field-hint" id="hintQtdPaginas">Informe quantas páginas tem o seu arquivo ou documento original.</span>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="tipo_papel_selecao">📄 Tipo de Papel:</label>
+                    <select id="tipo_papel_selecao" name="Tipo de Papel">
+                        <option value="75g" selected>Sulfite Comum (75g) — Adicional de 50% em frente e verso</option>
+                        <option value="120g">Papel Sulfite 120g — Mais encorpado que o 75g (Sem adicional de 50% em frente e verso)</option>
+                        <option value="250g" disabled>Papel 250g (EM BREVE)</option>
+                    </select>
+                    <span class="field-hint" id="descricaoTipoPapelSelecionado">
+                        Papel Sulfite 75g: leve e flexível para documentos, textos e trabalhos escolares.
+                    </span>
                 </div>
 
                 <div id="blocoTipoUnico" class="form-group" style="margin-bottom: 12px;">
@@ -2826,7 +3260,7 @@
                             <input type="radio" name="Lado da Impressao" value="Frente e verso"> Frente e verso
                         </label>
                     </div>
-                    <span class="field-hint">Acréscimo de 50% sobre o valor de cada lado impresso. Cada lado impresso é contabilizado individualmente, e o papel não é cobrado em dobro.</span>
+                    <span class="field-hint" id="hintFrenteVersoRegra">Somente o papel sulfite 75g possui adicional de 50% para frente e verso. O papel sulfite 120g não possui esse adicional de 50%.</span>
                 </div>
 
                 <div class="form-group" style="margin-bottom: 12px;" id="grupoQuantidadeCopias">
@@ -2845,7 +3279,7 @@
                     </select>
                 </div>
 
-                <div class="form-group" style="margin-bottom: 12px;">
+                <div class="form-group secao-oculta-solicitada" style="margin-bottom: 12px;" aria-hidden="true">
                     <label for="refile">✂️ Acabamento do Pedido:</label>
                     <select id="refile" name="Refile de Bordas">
                         <option value="manter">Sem acabamento (Folhas soltas / Bordas padrão)</option>
@@ -2856,22 +3290,18 @@
 
                 <div class="form-group" id="grupoEnvioArquivo">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap: 8px; flex-wrap: wrap;">
-                        <label for="arquivo">📎 Anexar Documento(s) – Máx. 10.00MB:</label>
+                        <label for="arquivo">📎 Anexar Documento(s) (PDF, JPG, JPEG, PNG) – Máx. 10.00MB por arquivo:</label>
                         <button type="button" class="btn-toggle-modo" id="btnToggleModo">✏️ Prefiro colar um texto</button>
+                    </div>
+
+                    <div class="example-badge">
+                        📌 <strong>Mesma modalidade por pedido:</strong> você pode enviar vários arquivos (PDFs e imagens JPG, JPEG ou PNG) no mesmo pedido desde que todos usem o mesmo tipo de impressão selecionado acima. Para modalidades diferentes (ex.: P&B simples e colorido), faça um pedido separado para cada modalidade.
                     </div>
 
                     <div id="campoArquivoContainer">
                         <div class="file-upload-box">
-                            <input type="file" id="arquivo" name="attachment" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
-                            <div id="filePreview" class="file-preview-card hidden">
-                                <div class="file-preview-info">
-                                    📎 <span id="fileNameDisplay">trabalho.pdf</span>
-                                </div>
-                                <div class="file-actions">
-                                    <button type="button" class="btn-file-action" onclick="trocarArquivoA4()">🔄 Trocar</button>
-                                    <button type="button" class="btn-file-action danger" onclick="removerArquivoA4()">✕ Remover</button>
-                                </div>
-                            </div>
+                            <input type="file" id="arquivo" name="attachment" accept=".pdf,.png,.jpg,.jpeg" multiple>
+                            <div id="listaArquivosSelecionados" class="lista-arquivos-multiplos"></div>
                         </div>
                         <span class="field-hint" style="margin-top: 4px; display: block;">
                             💡 Para garantir que o documento seja impresso como você preparou, recomendamos enviar o arquivo em PDF.
@@ -2888,9 +3318,36 @@
                         <textarea id="textoDireto" name="Texto para Impressao" rows="3" placeholder="Cole aqui o texto que deseja imprimir..."></textarea>
                     </div>
                 </div>
+
+                <!-- CONTAGEM DE PÁGINAS E SELEÇÃO FICA ABAIXO DO ENVIO DOS DOCUMENTOS -->
+                <div class="form-group" style="margin-bottom: 12px;" id="grupoQtdPaginas">
+                    <label for="qtd_paginas" id="labelQtdPaginas">📄 Quantidade de páginas do documento / seleção:</label>
+                    <input type="number" id="qtd_paginas" value="1" min="1">
+                    <span class="field-hint" id="hintQtdPaginas">Após anexar um PDF, a contagem automática aparece acima e você pode corrigir manualmente ou escolher páginas específicas de cada arquivo.</span>
+                </div>
             </div>
 
-            <div class="form-group">
+            <!-- COMPRA DE FOLHAS SULFITE AVULSAS (INDEPENDENTE DAS IMPRESSÕES) -->
+            <div class="folhas-avulsas-box" id="boxFolhasAvulsasIndependentes">
+                <div style="font-size: 14px; font-weight: 800; color: var(--primary);">
+                    📄 Compra de Folhas Sulfite Avulsas (Sem Impressão — Independente)
+                </div>
+                <span class="field-hint">
+                    Compre apenas folhas sulfite avulsas sem impressão, somadas de forma independente ao seu pedido.
+                </span>
+                <div class="folhas-avulsas-grid">
+                    <div class="folha-avulsa-card">
+                        <label for="qtd_folhas_avulsas_75g" style="font-size: 13px; font-weight: 700;">Sulfite 75g (R$ 0,25 / folha)</label>
+                        <input type="number" id="qtd_folhas_avulsas_75g" name="Folhas Avulsas Sulfite 75g" value="0" min="0">
+                    </div>
+                    <div class="folha-avulsa-card">
+                        <label for="qtd_folhas_avulsas_120g" style="font-size: 13px; font-weight: 700;">Sulfite 120g (R$ 0,50 / folha)</label>
+                        <input type="number" id="qtd_folhas_avulsas_120g" name="Folhas Avulsas Sulfite 120g" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group secao-oculta-solicitada" aria-hidden="true">
                 <label>Serviços e Opções Extras:</label>
 
                 <label class="checkbox-card">
@@ -2922,11 +3379,6 @@
                     <input type="checkbox" id="opt_redimensionamento" name="Redimensionamento do Documento" value="Sim (A partir de R$ 2,00)">
                     <span>📐 <strong>Redimensionamento do Documento (Adicional — A partir de R$ 2,00):</strong> Ajuste do conteúdo para outro tamanho de impressão, mantendo a proporção adequada.</span>
                 </label>
-
-                <label class="checkbox-card">
-                    <input type="checkbox" id="opt_suporte" name="Suporte Atendimento Direto Site" value="Sim (Gratis)">
-                    <span>💬 <strong>Suporte Direto e Atendimento (Grátis):</strong> Suporte via WhatsApp para tirar dúvidas e acompanhar seu envio.</span>
-                </label>
             </div>
 
             <div class="form-group">
@@ -2943,8 +3395,8 @@
 
             <div class="form-group">
                 <label for="observacoes">📝 Alguma orientação para a impressão?</label>
-                <textarea id="observacoes" name="Observacoes" rows="2" placeholder="Ex: Imprimir somente páginas 3 a 8. Não imprimir a capa. Grampear no canto superior esquerdo."></textarea>
-                <span class="field-hint">Especifique detalhes como intervalo de páginas, observações de troco ou instruções especiais.</span>
+                <textarea id="observacoes" name="Observacoes" rows="2" placeholder="Ex: Não imprimir a capa. Observações de troco ou instruções especiais."></textarea>
+                <span class="field-hint">Especifique detalhes como observações de troco ou instruções especiais.</span>
             </div>
 
             <div class="summary-box" id="resumoCompletoPedido">
@@ -2955,11 +3407,11 @@
                         <span class="value" id="resumoServico">Impressão A4</span>
                     </div>
                     <div class="summary-item">
-                        <span class="label">Tipo</span>
-                        <span class="value" id="resumoTipo">P&B Simples</span>
+                        <span class="label">Tipo / Papel</span>
+                        <span class="value" id="resumoTipo">P&B Simples • Sulfite 75g</span>
                     </div>
                     <div class="summary-item">
-                        <span class="label">Documento</span>
+                        <span class="label">Documento / Páginas</span>
                         <span class="value" id="resumoDocPaginas">Documento: 1 páginas</span>
                     </div>
                     <div class="summary-item">
@@ -2983,11 +3435,15 @@
                         <span class="value" id="resumoFolhas">1 folhas físicas</span>
                     </div>
                     <div class="summary-item">
-                        <span class="label">Acabamento</span>
-                        <span class="value" id="resumoAcabamento">Sem acabamento</span>
+                        <span class="label">Folhas Avulsas</span>
+                        <span class="value" id="resumoFolhasAvulsas">Nenhuma</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="label">Fidelidade</span>
+                        <span class="value" id="resumoFidelidade">Não, obrigado.</span>
                     </div>
                     <div class="summary-item" style="grid-column: span 2;">
-                        <span class="label">Arquivo</span>
+                        <span class="label">Arquivo(s)</span>
                         <span class="value" id="resumoArquivo">Nenhum selecionado</span>
                     </div>
                 </div>
@@ -2999,6 +3455,11 @@
                 <div class="price-item-row" id="rowItemPrincipal">
                     <span id="itemPrincipalNome">Impressão P&B simples</span>
                     <span id="itemPrincipalValor">R$ 0,50</span>
+                </div>
+
+                <div class="price-item-row" id="rowFolhasAvulsasResumo" style="display: none;">
+                    <span id="folhasAvulsasResumoNome">Folhas sulfite avulsas</span>
+                    <span id="folhasAvulsasResumoValor">R$ 0,00</span>
                 </div>
 
                 <div class="price-item-row" id="rowAdicional1" style="display: none;">
@@ -3048,8 +3509,8 @@
                     <div>✓ Quantidade de cópias</div>
                     <div>✓ P&B ou colorido</div>
                     <div>✓ Frente ou frente e verso</div>
-                    <div>✓ Acabamento</div>
-                    <div>✓ Arquivo correto</div>
+                    <div>✓ Tipo de papel (75g / 120g)</div>
+                    <div>✓ Arquivo(s) correto(s)</div>
                 </div>
             </div>
 
@@ -3084,6 +3545,10 @@
             <div style="font-size: 60px; margin-bottom: 8px;">🎉</div>
             <h2 style="font-size: 24px; color: var(--primary);">Pedido Confirmado!</h2>
             <p id="textoConfirmacaoSucesso" style="color: var(--text-muted); font-size: 15px; margin-top: 4px;">Tudo certo! Recebemos sua solicitação. Siga as instruções abaixo para concluir o pagamento.</p>
+
+            <div id="timerPagamentoPixBox" class="timer-pix-box hidden" aria-live="polite">
+                ⏳ Tempo restante para pagamento: <span id="contadorPagamentoPixTexto">30:00</span>
+            </div>
 
             <div id="avisoPosEnvioTelaPagamento" class="aviso-pos-envio-box hidden" role="status"></div>
 
@@ -3148,11 +3613,11 @@
 
         <div class="texto-explicativo-bloco">
             <div><strong>📝 Como funciona o cálculo da impressão:</strong></div>
-            <div>O valor é calculado conforme o tipo de impressão escolhido e a quantidade de páginas. Assim, você consegue conferir os preços e o total estimado antes de finalizar seu pedido!</div>
+            <div>O valor é calculado conforme o tipo de papel, o tipo de impressão escolhido e a quantidade de páginas. Assim, você consegue conferir os preços e o total estimado antes de finalizar seu pedido!</div>
             <div style="margin-top: 4px;"><strong>📄 Frente e Verso:</strong></div>
             <div>Imprimir nos dois lados da mesma folha?
-            <p>Sem problemas! O valor é <strong>acréscimo de 50% sobre o valor de cada lado impresso.</strong> Assim você economiza papel e paga apenas pelo que realmente usa.</p>
-            <p>Exemplo: <i>P&B R$ 0,50 → Frente e Verso = R$ 0,75</i></p></div>
+            <p>Somente o <strong>papel sulfite 75g</strong> possui <strong>acréscimo de 50% sobre o valor de cada lado impresso.</strong> O papel sulfite 120g não possui esse adicional de 50%.</p>
+            <p>Exemplo no sulfite 75g: <i>P&B R$ 0,50 → Frente e Verso = R$ 0,75</i></p></div>
         </div>
 
         <div class="vitrine-beneficios-grid">
@@ -3166,7 +3631,7 @@
             </div>
             <div class="beneficio-cartao">
                 <h4>📑 OPÇÕES PARA SEU PEDIDO</h4>
-                <p>P&B, colorido, frente e verso, diferentes níveis de cobertura e opções de acabamento.</p>
+                <p>P&B, colorido, frente e verso, sulfite 75g, sulfite 120g, folhas avulsas e diferentes níveis de cobertura.</p>
             </div>
             <div class="beneficio-cartao">
                 <h4>💎 PREÇOS TRANSPARENTES</h4>
@@ -3180,24 +3645,6 @@
         <button type="button" class="btn-fechar-modal" onclick="fecharModalZoomGuia()" aria-label="Fechar ampliação">&times;</button>
         <div class="wrapper-zoom" onclick="fecharModalZoomGuia()">
             <img src="images/guia-cobertura.png" alt="Guia de Cobertura Ampliado" class="img-zoomable" id="imgZoomGuia" onclick="toggleZoomImagem(event)" onerror="this.src='https://blog.tonergiant.co.uk/wp-content/uploads/2014/08/ink-and-toner-page-coverage-examples.jpg';">
-        </div>
-    </div>
-
-    <div id="popupAtualizacao" class="popup-atualizacao">
-        <div class="popup-card">
-            <button type="button" class="popup-close-btn" onclick="fecharPopupAtualizacao()">&times;</button>
-            <div class="popup-header-icon">✨</div>
-            <h3 style="font-size: 20px; color: var(--text-main); font-weight: 800;">VEM NOVIDADE POR AÍ!</h3>
-            <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6;">
-                A WelGrafx está preparando novas opções de impressão!<br><br>
-                Em breve teremos:<br>
-                - Papel Offset 180g — cartolina fosca;<br>
-                - Papel Offset 250g — cartão rígido fosco;<br>
-                - Novas possibilidades para certificados, convites, cartões de visita, capas e muito mais.<br><br>
-                Os preços já estão definidos, mas essas opções ainda não estão disponíveis para pedidos.<br><br>
-                Fique de olho nas próximas atualizações!
-            </p>
-            <button type="button" class="btn-primary" onclick="fecharPopupAtualizacao()" style="margin-top: 8px;">Conhecer Novidades</button>
         </div>
     </div>
 </div>
@@ -3220,25 +3667,18 @@
     </defs>
     <circle cx="60" cy="60" r="60" fill="url(#wellyBgGrad)"/>
     <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-    <!-- Antena -->
     <line x1="60" y1="22" x2="60" y2="33" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
     <circle cx="60" cy="19" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2.5"/>
-    <!-- Orelhas/Fones -->
     <rect x="20" y="50" width="10" height="22" rx="5" fill="#0369a1" stroke="#ffffff" stroke-width="2"/>
     <rect x="90" y="50" width="10" height="22" rx="5" fill="#0369a1" stroke="#ffffff" stroke-width="2"/>
-    <!-- Cabeça -->
     <rect x="30" y="33" width="60" height="52" rx="22" fill="url(#wellyFaceGrad)" stroke="#0369a1" stroke-width="2.5"/>
-    <!-- Visor / Olhos -->
     <circle cx="47" cy="56" r="6.5" fill="#0f172a"/>
     <circle cx="45" cy="54" r="2.2" fill="#ffffff"/>
     <circle cx="73" cy="56" r="6.5" fill="#0f172a"/>
     <circle cx="71" cy="54" r="2.2" fill="#ffffff"/>
-    <!-- Bochechas -->
     <ellipse cx="39" cy="65" rx="4.5" ry="2.5" fill="#38bdf8" opacity="0.55"/>
     <ellipse cx="81" cy="65" rx="4.5" ry="2.5" fill="#38bdf8" opacity="0.55"/>
-    <!-- Sorriso -->
     <path d="M 48 69 Q 60 79 72 69" fill="none" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
-    <!-- Colarinho WelGrafx -->
     <path d="M 38 92 Q 60 104 82 92 L 88 120 L 32 120 Z" fill="#0f172a" opacity="0.22"/>
 </svg>
 
@@ -3275,6 +3715,85 @@
 </a>
 
 <script>
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.worker.min.js";
+    }
+
+    // =========================================================================
+    // NOTIFICAÇÕES E DIÁLOGOS PERSONALIZADOS DO SITE (SEM ALERT/CONFIRM NATIVO)
+    // =========================================================================
+    function mostrarNotificacaoSite(mensagem) {
+        const container = document.getElementById("wgToastContainer");
+        if (!container) return;
+        const toast = document.createElement("div");
+        toast.className = "wg-toast-item";
+        toast.textContent = mensagem;
+        container.appendChild(toast);
+        setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 3800);
+    }
+
+    function fecharDialogoSite() {
+        const overlay = document.getElementById("wgDialogOverlay");
+        if (overlay) overlay.classList.remove("active");
+    }
+
+    function abrirAvisoSite(titulo, mensagem, aoFechar) {
+        const overlay = document.getElementById("wgDialogOverlay");
+        const tituloEl = document.getElementById("wgDialogTitulo");
+        const textoEl = document.getElementById("wgDialogTexto");
+        const acoesEl = document.getElementById("wgDialogAcoes");
+        if (!overlay || !tituloEl || !textoEl || !acoesEl) return;
+
+        tituloEl.textContent = titulo || "Aviso";
+        textoEl.textContent = mensagem || "";
+        acoesEl.innerHTML = "";
+
+        const btnOk = document.createElement("button");
+        btnOk.type = "button";
+        btnOk.className = "btn-primary";
+        btnOk.style.width = "auto";
+        btnOk.style.padding = "10px 20px";
+        btnOk.style.fontSize = "14px";
+        btnOk.textContent = "Entendi";
+        btnOk.onclick = function () {
+            fecharDialogoSite();
+            if (typeof aoFechar === "function") aoFechar();
+        };
+        acoesEl.appendChild(btnOk);
+        overlay.classList.add("active");
+    }
+
+    function abrirConfirmacaoSite(titulo, mensagem, opcoesBotoes) {
+        const overlay = document.getElementById("wgDialogOverlay");
+        const tituloEl = document.getElementById("wgDialogTitulo");
+        const textoEl = document.getElementById("wgDialogTexto");
+        const acoesEl = document.getElementById("wgDialogAcoes");
+        if (!overlay || !tituloEl || !textoEl || !acoesEl) return;
+
+        tituloEl.textContent = titulo || "Confirmação";
+        textoEl.textContent = mensagem || "";
+        acoesEl.innerHTML = "";
+
+        (opcoesBotoes || []).forEach(op => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = op.primario ? "btn-primary" : "btn-secondary";
+            btn.style.width = "auto";
+            btn.style.padding = "10px 16px";
+            btn.style.fontSize = "13.5px";
+            btn.textContent = op.label;
+            btn.onclick = function () {
+                fecharDialogoSite();
+                if (typeof op.onClick === "function") op.onClick();
+            };
+            acoesEl.appendChild(btn);
+        });
+
+        overlay.classList.add("active");
+    }
+
     // =========================================================================
     // 0. SISTEMA DE NAVEGAÇÃO EM 3 CATEGORIAS FIXAS NO TOPO
     // =========================================================================
@@ -3352,6 +3871,10 @@
     const MENSAGEM_WHATSAPP_MANUTENCAO = "Olá! Acessei o site do WelGrafx e vi que ele está temporariamente em manutenção. Gostaria de realizar um pedido ou obter atendimento pelo WhatsApp. Poderia me ajudar?";
     const CHAVE_PIX_TEXTO = "b8bbc0cc-afe0-4544-8f18-b2d462178317";
     const STORAGE_CONTATO_KEY = "welgrafx_contato_cliente_v1";
+    const STORAGE_AVISO_120G_KEY = "welgrafx_aviso_papel_120g_visto_v1";
+    const STORAGE_TUTORIAL_KEY = "welgrafx_tutorial_visto_2026_v1";
+    const STORAGE_SESSAO_PAGAMENTO_KEY = "welgrafx_sessao_pagamento_v1";
+    const DURACAO_PAGAMENTO_MS = 30 * 60 * 1000;
     const TEXTO_BOTAO_CONFIRMAR_PADRAO = "Confirmar pedido";
     const TEXTO_BOTAO_ENVIANDO = "Enviando seu pedido...";
 
@@ -3361,6 +3884,8 @@
     let pedidoJaConfirmado = false;
     let dadosPedidoPendenteEnvio = null;
     let timeoutEnvioWatchdog = null;
+    let intervaloContadorPix = null;
+    let sessaoPagamentoAtiva = null;
 
     function estaEmManutencao() {
         return Number(MODO_MANUTENCAO) === 1;
@@ -3464,6 +3989,146 @@
     }
 
     // =========================================================================
+    // AVISO PRIMEIRA VISITA: PAPEL SULFITE 120G (LOCALSTORAGE)
+    // =========================================================================
+    function inicializarAvisoPapel120g() {
+        const el = document.getElementById("avisoNovoPapel120g");
+        if (!el || estaEmManutencao()) return;
+        try {
+            const jaViu = localStorage.getItem(STORAGE_AVISO_120G_KEY);
+            if (!jaViu) {
+                el.classList.remove("hidden");
+            } else {
+                el.classList.add("hidden");
+            }
+        } catch (_) {
+            el.classList.remove("hidden");
+        }
+    }
+
+    function fecharAvisoPapel120g() {
+        const el = document.getElementById("avisoNovoPapel120g");
+        if (el) el.classList.add("hidden");
+        try {
+            localStorage.setItem(STORAGE_AVISO_120G_KEY, "true");
+        } catch (_) {}
+    }
+
+    // =========================================================================
+    // GUIA VISUAL INTERATIVO (TUTORIAL PRIMEIRA VISITA APÓS ATUALIZAÇÃO)
+    // =========================================================================
+    const PASSOS_TUTORIAL = [
+        {
+            targetId: "navegacaoAbasTopo",
+            aba: "impressoes-precos",
+            seta: "⬆️",
+            titulo: "1. Abas de Navegação",
+            texto: "Use estas abas para alternar entre Impressões e Preços, Fazer Pedido e Informações e Orientações."
+        },
+        {
+            targetId: "tabBtnPedido",
+            aba: "impressoes-precos",
+            seta: "⬆️",
+            titulo: "2. Aba Fazer Pedido",
+            texto: "Clique em Fazer Pedido para abrir o formulário, configurar papel, páginas e enviar seus arquivos."
+        },
+        {
+            targetId: "grupoEnvioArquivo",
+            aba: "fazer-pedido",
+            seta: "⬇️",
+            titulo: "3. Envio de Arquivos e Contagem de Páginas",
+            texto: "Aqui você envia seus PDFs ou imagens (mesma modalidade no pedido), confere a contagem automática das páginas e seleciona quais imprimir."
+        }
+    ];
+
+    let indicePassoTutorial = 0;
+    let elementoDestaqueAnterior = null;
+
+    function limparDestaqueTutorial() {
+        if (elementoDestaqueAnterior) {
+            elementoDestaqueAnterior.classList.remove("wg-tour-highlight");
+            elementoDestaqueAnterior = null;
+        }
+    }
+
+    function renderizarPassoTutorial() {
+        const backdrop = document.getElementById("wgTourBackdrop");
+        const popover = document.getElementById("wgTourPopover");
+        const badge = document.getElementById("wgTourPassoBadge");
+        const setaEl = document.getElementById("wgTourSeta");
+        const tituloEl = document.getElementById("wgTourTitulo");
+        const textoEl = document.getElementById("wgTourTexto");
+        const btnVoltar = document.getElementById("wgTourBtnVoltar");
+        const btnAvancar = document.getElementById("wgTourBtnAvancar");
+        const btnFinalizar = document.getElementById("wgTourBtnFinalizar");
+
+        const passo = PASSOS_TUTORIAL[indicePassoTutorial];
+        if (!passo || !backdrop || !popover) return;
+
+        selecionarAbaPrincipal(passo.aba, false);
+        limparDestaqueTutorial();
+
+        const alvo = document.getElementById(passo.targetId);
+        if (alvo) {
+            alvo.classList.add("wg-tour-highlight");
+            elementoDestaqueAnterior = alvo;
+            if (typeof alvo.scrollIntoView === "function") {
+                alvo.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }
+
+        if (badge) badge.textContent = `Passo ${indicePassoTutorial + 1} de ${PASSOS_TUTORIAL.length}`;
+        if (setaEl) setaEl.textContent = passo.seta;
+        if (tituloEl) tituloEl.textContent = passo.titulo;
+        if (textoEl) textoEl.textContent = passo.texto;
+
+        if (btnVoltar) btnVoltar.classList.toggle("hidden", indicePassoTutorial === 0);
+        const ehUltimo = indicePassoTutorial === PASSOS_TUTORIAL.length - 1;
+        if (btnAvancar) btnAvancar.classList.toggle("hidden", ehUltimo);
+        if (btnFinalizar) btnFinalizar.classList.toggle("hidden", !ehUltimo);
+
+        backdrop.classList.add("active");
+        popover.classList.add("active");
+    }
+
+    function proximoPassoTutorial() {
+        if (indicePassoTutorial < PASSOS_TUTORIAL.length - 1) {
+            indicePassoTutorial++;
+            renderizarPassoTutorial();
+        }
+    }
+
+    function passoTutorialAnterior() {
+        if (indicePassoTutorial > 0) {
+            indicePassoTutorial--;
+            renderizarPassoTutorial();
+        }
+    }
+
+    function finalizarTutorialVisual() {
+        limparDestaqueTutorial();
+        const backdrop = document.getElementById("wgTourBackdrop");
+        const popover = document.getElementById("wgTourPopover");
+        if (backdrop) backdrop.classList.remove("active");
+        if (popover) popover.classList.remove("active");
+        try {
+            localStorage.setItem(STORAGE_TUTORIAL_KEY, "true");
+        } catch (_) {}
+    }
+
+    function inicializarTutorialVisual() {
+        if (estaEmManutencao()) return;
+        try {
+            if (!localStorage.getItem(STORAGE_TUTORIAL_KEY)) {
+                indicePassoTutorial = 0;
+                setTimeout(() => {
+                    renderizarPassoTutorial();
+                }, 450);
+            }
+        } catch (_) {}
+    }
+
+    // =========================================================================
     // 2. SISTEMA SEGURO DE ATUALIZAÇÃO E VERIFICAÇÃO PERIÓDICA
     // =========================================================================
     const gerenciadorVerificacaoSite = (function () {
@@ -3552,101 +4217,146 @@
     }
 
     // =========================================================================
-    // 3. ASSISTENTE VIRTUAL WELLY — ATENDIMENTO EXCLUSIVAMENTE NUMÉRICO
+    // 3. ASSISTENTE VIRTUAL WELLY — RESPOSTAS COMPLETAS E EXPLICATIVAS
     // =========================================================================
     const WELLY_SAUDACAO_ABERTURA = "Olá! Seja bem-vindo(a) ao WelGrafx! Como posso ajudar você hoje?";
-    const WELLY_INSTRUCAO_MENU = "Olá! Sou a Welly, assistente virtual do WelGrafx. Estou aqui para ajudar você! Escolha uma das opções abaixo digitando ou selecionando o número correspondente.";
-    const WELLY_MENSAGEM_ENCERRAMENTO = "Foi um prazer ajudar você! 💙 Obrigado por conversar com o WelGrafx. Esperamos seu próximo contato!";
+    const WELLY_INSTRUCAO_MENU = "Olá! Sou a Welly, assistente virtual do WelGrafx. Escolha uma das opções abaixo digitando ou selecionando o número correspondente para receber uma explicação completa com exemplos e próximos passos.";
+    const WELLY_MENSAGEM_ENCERRAMENTO = "Foi um prazer ajudar você! 💙 Obrigado por conversar com o WelGrafx. Quando precisar imprimir, enviar arquivos ou tirar dúvidas, estou por aqui!";
 
     const WELLY_OPCOES_MENU = [
-        { num: "1", titulo: "Tabela de preços." },
-        { num: "2", titulo: "Tipos de papel." },
-        { num: "3", titulo: "Cobertura de tinta." },
-        { num: "4", titulo: "Impressão frente e verso." },
-        { num: "5", titulo: "Acabamentos." },
-        { num: "6", titulo: "Como enviar meu arquivo." },
-        { num: "7", titulo: "Fotocópia presencial." },
-        { num: "8", titulo: "Formas de pagamento." },
-        { num: "9", titulo: "Horários de funcionamento." },
+        { num: "1", titulo: "Tabela de preços e cálculos." },
+        { num: "2", titulo: "Tipos de papel (75g, 120g e 250g)." },
+        { num: "3", titulo: "Cobertura de tinta e conferência." },
+        { num: "4", titulo: "Impressão frente e verso (regra por papel)." },
+        { num: "5", titulo: "Acabamentos, serviços e folhas avulsas." },
+        { num: "6", titulo: "Como enviar vários arquivos (PDF e imagens)." },
+        { num: "7", titulo: "Fotocópia presencial (Xerox)." },
+        { num: "8", titulo: "Formas de pagamento, Pix (30 min) e fidelidade." },
+        { num: "9", titulo: "Horários, prazos e andamento do pedido." },
         { num: "10", titulo: "Conversor de PDF." },
-        { num: "11", titulo: "Como fazer um pedido." },
-        { num: "12", titulo: "Outras informações." }
+        { num: "11", titulo: "Como fazer um pedido passo a passo." },
+        { num: "12", titulo: "Outras informações e suporte." }
     ];
 
     const WELLY_RESPOSTAS_NUMERICAS = {
-        "1": `💰 **Tabela de Preços — Sulfite Comum (75g):**
-• **Folha Sulfite Branca (sem impressão):** R$ 0,25 por folha.
-• **P&B Simples:** R$ 0,50 (1ª a 19ª), R$ 0,40 (20ª a 99ª) e R$ 0,35 (100ª ou mais).
-• **P&B Alta Cobertura / Imagens:** R$ 1,00 por folha.
-• **Colorida — Pouca Cor / Logos:** R$ 1,00 por folha.
-• **Colorida — Média Cobertura:** R$ 1,35 (avulsa) ou R$ 1,20 cada (a partir de 6).
-• **Colorida — Alta Cobertura / Fundo Cheio:** R$ 2,00 por folha.
-• **Frente e Verso:** +50% sobre o valor de cada lado impresso.
+        "1": `💰 **Tabela de Preços e Como o Cálculo Funciona:**
 
-Os papéis **Offset 180g** e **Offset 250g** aparecem na vitrine como **Em breve** e ainda não estão disponíveis para seleção.`,
+• **Sulfite Comum (75g) — P&B Simples:**
+  - 1ª a 19ª página: **R$ 0,50 cada**.
+  - 20ª a 99ª página: **R$ 0,40** por página adicional.
+  - 100ª página ou mais: **R$ 0,35** por página adicional.
+• **Sulfite Comum (75g) — Outras Coberturas:**
+  - **P&B Alta Cobertura / Imagens:** **R$ 1,00** por folha.
+  - **Colorida — Pouca Cor / Logos:** **R$ 1,00** por folha.
+  - **Colorida — Média Cobertura:** **R$ 1,35** avulsa ou **R$ 1,20** cada a partir de 6.
+  - **Colorida — Alta Cobertura / Fundo Cheio:** **R$ 2,00** por folha.
+• **Papel Sulfite 120g:**
+  - **P&B Simples:** **R$ 1,20** | **P&B Alta Cobertura:** **R$ 1,70** | **Colorida Pouca Cor:** **R$ 1,70** | **Colorida Média Cobertura:** **R$ 2,00** | **Colorida Alta Cobertura:** **R$ 2,80**.
+• **Folhas Sulfite Avulsas (Sem Impressão):**
+  - **Sulfite 75g:** **R$ 0,25** por folha | **Sulfite 120g:** **R$ 0,50** por folha.
+• **Papel 250g:** marcado como **EM BREVE** (indisponível no momento).
 
-        "2": `📄 **Tipos de Papel:**
-• **Papel Sulfite 75g (A4):** papel comum, leve e flexível, indicado para documentos, textos, trabalhos escolares, fotocópias e compra de folha sulfite em branco (R$ 0,25 por folha sem impressão).
-• **Offset 180g (cartolina fosca):** indicado para certificados, convites, tags, cardápios e lembrancinhas — marcado como **Em breve**.
-• **Offset 250g (cartão rígido fosco):** indicado para cartões de visita, capas, topos de bolo e embalagens — marcado como **Em breve**.`,
+*Exemplo prático:* 10 páginas em P&B simples no sulfite 75g custam 10 × R$ 0,50 = **R$ 5,00**. O resumo na tela soma tudo automaticamente antes de confirmar.
 
-        "3": `🎨 **Cobertura de Tinta:**
-A classificação considera a quantidade de área colorida ou preenchida na página:
-• **Pouca cor / logos (até ~20%):** pequenos detalhes, títulos e logotipos simples (R$ 1,00/folha colorida; P&B simples para textos).
-• **Média cobertura (20% a 60%):** gráficos, diagramas e algumas imagens (R$ 1,35 avulsa ou R$ 1,20 a partir de 6 na colorida).
-• **Alta cobertura / fundo cheio (acima de 60% ou grandes áreas):** fotografias, fundos cheios ou grandes áreas pretas (R$ 1,00 P&B alta cobertura; R$ 2,00 colorida alta cobertura).
+👉 **Próximo passo:** abra a aba **Fazer Pedido**, escolha o papel e a modalidade e confira o resumo detalhado de valores antes de confirmar.`,
 
-A categoria escolhida é conferida antes da impressão e pode ser ajustada caso a cobertura seja superior à selecionada.`,
+        "2": `📄 **Tipos de Papel Disponíveis na WelGrafx:**
 
-        "4": `🖨️ **Impressão Frente e Verso:**
-• Disponível nas opções **Somente frente** ou **Frente e verso**.
-• Na opção **Frente e verso**, há **acréscimo de 50% sobre o valor de cada lado impresso** (ex.: P&B R$ 0,50 → Frente e Verso = R$ 0,75).
-• Cada lado impresso é contabilizado individualmente, e o papel físico não é cobrado em dobro.`,
+• **Papel Sulfite 75g (A4):** é o sulfite tradicional, mais leve e flexível. Ideal para textos, boletos, apostilas, trabalhos escolares e impressões do dia a dia.
+• **Papel Sulfite 120g:** é **mais encorpado e firme que o sulfite tradicional de 75g**. Indicado para **certificados, convites, tags, cardápios e lembrancinhas**.
+• **Papel 250g:** está marcado como **EM BREVE** e ainda não está disponível para seleção nos pedidos.
 
-        "5": `✂️ **Acabamentos e Serviços Extras:**
-• **Grampeado (canto superior esquerdo):** disponível na seleção de acabamento do pedido.
-• **Organização com clipes:** opção extra para manter as folhas organizadas.
-• **Recorte com guilhotina:** R$ 0,80 por folha.
-• **Aplicação de papel contact transparente:** R$ 2,00 por folha A4 (película autoadesiva aplicada manualmente; não é plastificação térmica).
-• **Impressão de folha com etiquetas simples:** a partir de R$ 1,50.
-• **Redimensionamento do Documento:** a partir de R$ 2,00.`,
+*Como escolher:* se for um documento simples ou apostila leve, o **75g** atende bem; se você quer maior firmeza para convites, certificados ou tags, o **120g** é a opção indicada.
 
-        "6": `📎 **Como Enviar Meu Arquivo:**
-• Anexe arquivos de até **10.00MB** nos formatos **.pdf, .doc, .docx, .png, .jpg ou .jpeg**.
-• Se preferir, clique em **"✏️ Prefiro colar um texto"** para colar o conteúdo diretamente.
-• Recomendamos enviar em **PDF** para manter a formatação exatamente como preparada.`,
+👉 **Próximo passo:** na aba **Fazer Pedido**, selecione **Sulfite Comum (75g)** ou **Papel Sulfite 120g** no campo **Tipo de Papel**.`,
 
-        "7": `📍 **Fotocópia Presencial:**
-• Selecione **"Fotocópia / Xerox"** no campo **"Tipo de Pedido"**.
-• Configure o tipo de impressão, frente e verso, quantidade de cópias e acabamentos para o cálculo.
-• Informe a **data e horário aproximado** em que pretende levar o documento físico (funciona como previsão de comparecimento, não como agendamento automático).`,
+        "3": `🎨 **Classificação por Cobertura de Tinta e Conferência:**
 
-        "8": `💳 **Formas de Pagamento:**
-• Aceitamos **PIX** e **Dinheiro (Na Retirada)**.
-• Após o envio, a tela de confirmação exibe os dados conforme a forma de pagamento selecionada (QR Code e chave PIX ou valor para pagamento na retirada).
-• Pedidos sem pagamento confirmado são desconsiderados e cancelados automaticamente.`,
+A classificação depende da quantidade de tinta/cor aplicada na página:
+• **P&B Simples:** textos e documentos com baixa cobertura de tinta.
+• **P&B Alta Cobertura / Imagens:** páginas com grandes áreas pretas ou fundos escuros.
+• **Colorida — Pouca Cor / Logos:** pequenos detalhes, títulos ou logotipos simples (até ~20% da página).
+• **Colorida — Média Cobertura:** gráficos, diagramas e algumas imagens (entre 20% e 60% da página).
+• **Colorida — Alta Cobertura / Fundo Cheio:** fotografias ou fundos inteiramente coloridos (acima de 60% da página).
 
-        "9": `⏱️ **Horários de Funcionamento e Produção:**
+*Importante:* sempre conferimos o arquivo antes de imprimir. Se a cobertura real for maior do que a escolhida, o pedido é ajustado para a categoria correspondente com eventual diferença de valor.
+
+👉 **Próximo passo:** veja o guia visual na aba **Informações e Orientações** se tiver dúvida entre média e alta cobertura.`,
+
+        "4": `🖨️ **Regra de Impressão Frente e Verso:**
+
+• **Sulfite 75g:** possui **acréscimo de 50%** sobre o valor da impressão frente e verso. *Exemplo:* se a impressão simples custa R$ 0,50, frente e verso tem o adicional de 50% conforme a regra do 75g.
+• **Papel Sulfite 120g:** **não possui o adicional de 50%** para frente e verso.
+• **Papel 250g:** permanece **EM BREVE** (indisponível).
+
+Cada lado impresso é contabilizado corretamente no cálculo do pedido, sem cobrança duplicada do papel físico.
+
+👉 **Próximo passo:** selecione **Somente frente** ou **Frente e verso** no formulário e confira o cálculo atualizado no resumo.`,
+
+        "5": `✂️ **Acabamentos, Serviços e Compra de Folhas Avulsas:**
+
+• **Folhas Sulfite Avulsas (Sem Impressão):** você pode comprar apenas folhas avulsas de forma independente das impressões — **Sulfite 75g a R$ 0,25/folha** e **Sulfite 120g a R$ 0,50/folha**, informando a quantidade desejada.
+• **Outros serviços cadastrados:** aplicação de papel contact transparente (R$ 2,00/folha A4, película autoadesiva manual — não é plastificação térmica), recorte com guilhotina (R$ 0,80/folha), organização com clipes, impressão de folha com etiquetas simples (a partir de R$ 1,50) e redimensionamento do documento (a partir de R$ 2,00).
+
+👉 **Próximo passo:** informe a quantidade de folhas avulsas desejadas no bloco específico do formulário e veja o valor somado no resumo.`,
+
+        "6": `📎 **Envio de Vários Arquivos (PDF e Imagens):**
+
+• Você pode anexar **vários arquivos no mesmo pedido** nos formatos **PDF, JPG, JPEG e PNG** (até **10.00MB** por arquivo), visualizando a lista e removendo algum antes de enviar.
+• **Regra da mesma modalidade:** todos os arquivos de um mesmo pedido devem usar o **mesmo tipo de impressão** (ex.: PDF 1 P&B simples + PDF 2 P&B simples + Imagem 1 P&B simples). Se quiser modalidades diferentes (ex.: um arquivo P&B simples e outro colorido), faça **outro pedido** para a outra modalidade.
+• **Contagem automática de PDF:** ao enviar um PDF, o sistema conta as páginas automaticamente, exibe a quantidade (ex.: *"Seu documento possui 12 páginas."*), permite **corrigir manualmente** se necessário e pergunta **"Quais páginas deseja imprimir?"** (*Todas as páginas* ou *Somente páginas específicas*, como \`1, 3, 5-8, 12\`), bloqueando páginas inexistentes.
+
+👉 **Próximo passo:** anexe seus arquivos na aba **Fazer Pedido** e confira as páginas selecionadas antes de avançar.`,
+
+        "7": `📍 **Fotocópia / Xerox Presencial:**
+
+• Escolha **Fotocópia / Xerox** em **Tipo de Pedido**.
+• Configure o tipo de impressão, frente e verso e quantidade de cópias para calcular o valor estimado.
+• Informe a **data e horário aproximado** em que pretende levar o documento físico (isso serve como previsão de comparecimento, não como confirmação automática de agendamento).
+
+👉 **Próximo passo:** preencha seu nome, WhatsApp e a previsão de comparecimento na aba **Fazer Pedido**.`,
+
+        "8": `💳 **Pagamentos, Prazo Pix de 30 Minutos e Cartão de Fidelidade:**
+
+• **Formas de pagamento:** **PIX** ou **Dinheiro (Na Retirada)**.
+• **Tela de pagamento e prazo de 30 minutos:** a tela de pagamento fica salva no navegador para você abrir o app do banco, atualizar ou reabrir sem perder os dados do pedido, com contador regressivo de **30 minutos** (*"⏳ Tempo restante para pagamento: MM:SS"*). Se o tempo expirar, o sistema informa claramente, invalida o prazo e retorna ao início do pedido sem apagar informações antes do aviso.
+• **Confirmação do Pix:** o botão **"Já realizei o pagamento"** abre uma confirmação personalizada perguntando se você realmente realizou o Pix (é uma confirmação informada por você, não verificação bancária automática). Se houver pedido anterior pendente, o sistema avisa e pergunta se deseja pagar juntos ou separadamente.
+• **Cartão de fidelidade:** no formulário você escolhe entre **"Sim, quero participar!"** e **"Não, obrigado."**, registrando sua escolha e identificação para o cartão de fidelidade.
+
+👉 **Próximo passo:** após confirmar o pedido, acompanhe o contador e as instruções na tela de pagamento.`,
+
+        "9": `⏱️ **Horários de Funcionamento e Prazos:**
+
 • **Segunda a sexta-feira:** 13h às 20h.
 • **Sábado:** 07h às 20h.
 • **Domingo:** 07h às 19h.
 • **Feriados:** 08h às 18h.
+• **Tempo médio de produção:** 5 a 15 minutos após a confirmação, conforme o horário do pedido. Pedidos sem pagamento confirmado são desconsiderados e cancelados automaticamente.
 
-Pedidos podem ser enviados a qualquer momento; a produção ocorre dentro dos horários informados após a confirmação (tempo médio de produção: 5 a 15 minutos após a confirmação conforme o horário do pedido).`,
+👉 **Próximo passo:** envie seu pedido e realize o pagamento dentro do prazo para iniciar a produção.`,
 
         "10": `📄 **Conversor de PDF:**
-Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anexá-lo ao pedido e evitar alterações de formatação.<br><br><a href="conversor-pdf.html" class="welly-action-chip">🚀 Abrir Conversor de PDF</a>`,
 
-        "11": `📝 **Como Fazer um Pedido:**
-1. Preencha seu **Nome Completo** e **WhatsApp**.
-2. Escolha o **Tipo de Pedido** (Impressão de Arquivo, Fotocópia / Xerox ou Compra de Folha Sulfite Branca).
-3. Informe páginas, tipo de impressão/cobertura, frente e verso, cópias, acabamentos e anexe o arquivo ou cole o texto.
-4. Confira o **Resumo do Pedido** e o **Resumo de Valores**, escolha **PIX** ou **Dinheiro** e clique em **"Confirmar pedido"**.
-5. Aguarde a confirmação do envio para acessar diretamente a tela de pagamentos.`,
+Converter seu documento para PDF antes do envio ajuda a manter margens, fontes e layout exatamente como você montou.
 
-        "12": `ℹ️ **Outras Informações:**
-• Sempre revisamos o arquivo antes de imprimir e entramos em contato se precisarmos confirmar algo.
-• Para suporte direto via WhatsApp, utilize o botão **"💬 Dúvidas?"** no canto da tela.`
+👉 **Próximo passo:** clique no botão abaixo para abrir o Conversor de PDF.<br><br><a href="conversor-pdf.html" class="welly-action-chip">🚀 Abrir Conversor de PDF</a>`,
+
+        "11": `📝 **Passo a Passo para Fazer Seu Pedido:**
+
+1. Abra a aba **Fazer Pedido** e informe **Nome Completo** e **WhatsApp** (opcionalmente marque salvar neste dispositivo).
+2. Escolha se deseja participar do **cartão de fidelidade** e selecione o **Tipo de Pedido**.
+3. Escolha o **tipo de papel** (75g ou 120g), o **tipo de impressão**, **frente e verso**, **cópias** e **folhas avulsas** se quiser.
+4. Envie seus **PDFs ou imagens** (mesma modalidade), confira a contagem automática das páginas e escolha **Todas** ou **Páginas específicas**.
+5. Revise o **Resumo do Pedido** e o **Resumo de Valores**, escolha **PIX** ou **Dinheiro** e clique em **Confirmar pedido** para ir à tela de pagamento.
+
+👉 **Próximo passo:** vá para a aba **Fazer Pedido** e comece pelo preenchimento do seu nome e WhatsApp.`,
+
+        "12": `ℹ️ **Outras Informações e Atendimento:**
+
+• Todos os pedidos passam por conferência antes da impressão e só são processados com pagamento confirmado.
+• Se precisar de atendimento humano direto, toque no botão **💬 Dúvidas?** no canto inferior da tela para falar via WhatsApp.
+
+👉 **Próximo passo:** digite **0** para voltar ao menu principal ou **9** para encerrar esta conversa.`
     };
 
     let wellyConversaIniciada = false;
@@ -3688,6 +4398,8 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     function formatarTextoWellyHtml(texto) {
         return String(texto || "")
             .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+            .replace(/`([^`]+)`/g, '<code>$1</code>')
             .replace(/\n/g, '<br>');
     }
 
@@ -3740,7 +4452,7 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
 
     function calcularIntervaloDigitacaoMs(respostaTexto) {
         const len = String(respostaTexto || "").length;
-        return Math.min(1300, Math.max(420, 360 + len * 3));
+        return Math.min(1100, Math.max(380, 320 + len * 2));
     }
 
     function wellyResponderComDigitacao(textoResposta, extraHtml = "") {
@@ -3906,6 +4618,7 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         } catch (_) {}
         if (chkSalvar) chkSalvar.checked = false;
         atualizarEstadoVisualContatoStorage();
+        mostrarNotificacaoSite("Dados de contato salvos removidos deste dispositivo.");
     }
 
     function carregarContatoSalvoNaVisita() {
@@ -4023,7 +4736,7 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     }
 
     // =========================================================================
-    // CARROSSEL E POPUP DE ATUALIZAÇÃO
+    // CARROSSEL
     // =========================================================================
     let indiceTabelaAtual = 0;
     const totalTabelas = 3;
@@ -4073,27 +4786,441 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         });
     }
 
-    function fecharPopupAtualizacao() {
-        const popup = document.getElementById("popupAtualizacao");
-        if (popup) popup.classList.remove("active");
+    // =========================================================================
+    // MÚLTIPLOS ARQUIVOS, CONTAGEM AUTOMÁTICA DE PDF E SELEÇÃO DE PÁGINAS
+    // =========================================================================
+    let arquivosSelecionadosLista = [];
+    let proximoIdArquivo = 1;
+
+    function interpretarIntervaloPaginas(texto, totalPaginasDocumento) {
+        const maxPag = Math.max(1, parseInt(totalPaginasDocumento, 10) || 1);
+        const limpo = String(texto || "").trim();
+        if (!limpo) {
+            return { valido: false, erro: "Informe os números ou intervalos das páginas (ex.: 1, 3, 5-8, 12).", paginas: [] };
+        }
+
+        const partes = limpo.split(",").map(p => p.trim()).filter(Boolean);
+        if (partes.length === 0) {
+            return { valido: false, erro: "Seleção de páginas vazia.", paginas: [] };
+        }
+
+        const conjunto = new Set();
+
+        for (const parte of partes) {
+            const faixaMatch = parte.match(/^(\d+)\s*-\s*(\d+)$/);
+            if (faixaMatch) {
+                const inicio = parseInt(faixaMatch[1], 10);
+                const fim = parseInt(faixaMatch[2], 10);
+                if (inicio < 1 || fim < 1 || inicio > fim) {
+                    return { valido: false, erro: `Intervalo inválido: "${parte}".`, paginas: [] };
+                }
+                if (fim > maxPag) {
+                    return { valido: false, erro: `A página ${fim} não existe no documento (total: ${maxPag} páginas).`, paginas: [] };
+                }
+                for (let p = inicio; p <= fim; p++) {
+                    conjunto.add(p);
+                }
+            } else if (/^\d+$/.test(parte)) {
+                const num = parseInt(parte, 10);
+                if (num < 1 || num > maxPag) {
+                    return { valido: false, erro: `A página ${num} não existe no documento (total: ${maxPag} páginas).`, paginas: [] };
+                }
+                conjunto.add(num);
+            } else {
+                return { valido: false, erro: `Formato inválido em "${parte}". Use números ou intervalos como 1, 3, 5-8, 12.`, paginas: [] };
+            }
+        }
+
+        const ordenadas = Array.from(conjunto).sort((a, b) => a - b);
+        return { valido: true, erro: "", paginas: ordenadas };
+    }
+
+    async function contarPaginasPdfArquivo(file) {
+        if (!window.pdfjsLib || typeof window.pdfjsLib.getDocument !== "function") {
+            return null;
+        }
+        const arrayBuffer = await file.arrayBuffer();
+        const typedArray = new Uint8Array(arrayBuffer);
+        const docPdf = await window.pdfjsLib.getDocument({ data: typedArray }).promise;
+        return docPdf.numPages || 1;
+    }
+
+    function obterPaginasEfetivasArquivo(item) {
+        const totalDoc = Math.max(1, parseInt(item.paginasDetectadas, 10) || 1);
+        if (!item.ehPdf) {
+            return {
+                qtdSelecionada: 1,
+                descricaoSelecao: "1 página (imagem)",
+                erro: ""
+            };
+        }
+
+        if (item.modoPaginas === "especificas") {
+            const parsed = interpretarIntervaloPaginas(item.intervaloTexto, totalDoc);
+            if (!parsed.valido) {
+                return {
+                    qtdSelecionada: 0,
+                    descricaoSelecao: `Erro: ${parsed.erro}`,
+                    erro: parsed.erro
+                };
+            }
+            return {
+                qtdSelecionada: parsed.paginas.length,
+                descricaoSelecao: `Páginas específicas (${parsed.paginas.join(", ")}) — ${parsed.paginas.length} pág(s)`,
+                erro: ""
+            };
+        }
+
+        return {
+            qtdSelecionada: totalDoc,
+            descricaoSelecao: `Todas as páginas (${totalDoc})`,
+            erro: ""
+        };
+    }
+
+    function sincronizarPaginasComFormulario() {
+        const inputQtdP = document.getElementById("qtd_paginas");
+        const hTextoSel = document.getElementById("hidden_paginas_selecionadas_texto");
+        const hArqDet = document.getElementById("hidden_arquivos_detalhes");
+
+        if (arquivosSelecionadosLista.length === 0) {
+            if (hTextoSel) hTextoSel.value = "Todas as paginas";
+            if (hArqDet) hArqDet.value = "";
+            return;
+        }
+
+        let somaPaginas = 0;
+        const descricoes = [];
+
+        arquivosSelecionadosLista.forEach(item => {
+            const ef = obterPaginasEfetivasArquivo(item);
+            somaPaginas += ef.qtdSelecionada;
+            descricoes.push(`${item.file.name}: ${ef.descricaoSelecao}`);
+        });
+
+        if (inputQtdP && somaPaginas > 0) {
+            inputQtdP.value = String(somaPaginas);
+        }
+        if (hTextoSel) {
+            hTextoSel.value = descricoes.join(" | ");
+        }
+        if (hArqDet) {
+            hArqDet.value = descricoes.join(" ; ");
+        }
+    }
+
+    function renderizarListaArquivosMultiplos() {
+        const container = document.getElementById("listaArquivosSelecionados");
+        if (!container) return;
+        container.innerHTML = "";
+
+        if (arquivosSelecionadosLista.length === 0) {
+            sincronizarPaginasComFormulario();
+            calcularValor();
+            return;
+        }
+
+        arquivosSelecionadosLista.forEach(item => {
+            const ef = obterPaginasEfetivasArquivo(item);
+            const card = document.createElement("div");
+            card.className = "arquivo-item-card";
+
+            const topo = document.createElement("div");
+            topo.className = "arquivo-item-topo";
+
+            const infoDiv = document.createElement("div");
+            const nomeSpan = document.createElement("div");
+            nomeSpan.className = "arquivo-item-nome";
+            nomeSpan.textContent = `📎 ${item.file.name}`;
+
+            const metaSpan = document.createElement("div");
+            metaSpan.className = "arquivo-item-meta";
+            const tamanhoMb = (item.file.size / (1024 * 1024)).toFixed(2);
+            metaSpan.textContent = `${tamanhoMb} MB • ${item.ehPdf ? (item.contando ? "Contando páginas..." : `Seu documento possui ${item.paginasDetectadas} páginas.`) : "Imagem individual (1 página)"}`;
+
+            infoDiv.appendChild(nomeSpan);
+            infoDiv.appendChild(metaSpan);
+
+            const acoesDiv = document.createElement("div");
+            acoesDiv.className = "file-actions";
+
+            const btnRemover = document.createElement("button");
+            btnRemover.type = "button";
+            btnRemover.className = "btn-file-action danger";
+            btnRemover.textContent = "✕ Remover";
+            btnRemover.onclick = function () {
+                removerArquivoPorId(item.id);
+            };
+            acoesDiv.appendChild(btnRemover);
+
+            topo.appendChild(infoDiv);
+            topo.appendChild(acoesDiv);
+            card.appendChild(topo);
+
+            if (item.ehPdf) {
+                const painelPdf = document.createElement("div");
+                painelPdf.className = "pdf-contagem-painel";
+
+                const linhaContagem = document.createElement("div");
+                linhaContagem.className = "pdf-contagem-linha";
+
+                const textoContagem = document.createElement("span");
+                textoContagem.textContent = item.contando
+                    ? "Contando páginas do PDF..."
+                    : `Seu documento possui ${item.paginasDetectadas} páginas.`;
+
+                const correcaoWrap = document.createElement("label");
+                correcaoWrap.style.display = "inline-flex";
+                correcaoWrap.style.alignItems = "center";
+                correcaoWrap.style.gap = "6px";
+                correcaoWrap.style.fontSize = "12px";
+                correcaoWrap.textContent = "Corrigir total:";
+
+                const inputCorrecao = document.createElement("input");
+                inputCorrecao.type = "number";
+                inputCorrecao.min = "1";
+                inputCorrecao.value = String(item.paginasDetectadas || 1);
+                inputCorrecao.className = "pdf-correcao-input";
+                inputCorrecao.onchange = function () {
+                    const val = parseInt(this.value, 10);
+                    if (!isNaN(val) && val >= 1) {
+                        item.paginasDetectadas = val;
+                    } else {
+                        item.paginasDetectadas = 1;
+                        this.value = "1";
+                    }
+                    renderizarListaArquivosMultiplos();
+                };
+
+                correcaoWrap.appendChild(inputCorrecao);
+                linhaContagem.appendChild(textoContagem);
+                linhaContagem.appendChild(correcaoWrap);
+                painelPdf.appendChild(linhaContagem);
+
+                const perguntaPaginas = document.createElement("div");
+                perguntaPaginas.style.fontSize = "12.5px";
+                perguntaPaginas.style.fontWeight = "700";
+                perguntaPaginas.textContent = "Quais páginas deseja imprimir?";
+                painelPdf.appendChild(perguntaPaginas);
+
+                const radiosPag = document.createElement("div");
+                radiosPag.className = "radio-group";
+                radiosPag.style.gap = "14px";
+
+                const lblTodas = document.createElement("label");
+                lblTodas.className = "radio-label";
+                lblTodas.style.fontSize = "13px";
+                const rTodas = document.createElement("input");
+                rTodas.type = "radio";
+                rTodas.name = `modoPagPdf_${item.id}`;
+                rTodas.checked = item.modoPaginas !== "especificas";
+                rTodas.onchange = function () {
+                    item.modoPaginas = "todas";
+                    renderizarListaArquivosMultiplos();
+                };
+                lblTodas.appendChild(rTodas);
+                lblTodas.appendChild(document.createTextNode("Todas as páginas"));
+
+                const lblEsp = document.createElement("label");
+                lblEsp.className = "radio-label";
+                lblEsp.style.fontSize = "13px";
+                const rEsp = document.createElement("input");
+                rEsp.type = "radio";
+                rEsp.name = `modoPagPdf_${item.id}`;
+                rEsp.checked = item.modoPaginas === "especificas";
+                rEsp.onchange = function () {
+                    item.modoPaginas = "especificas";
+                    renderizarListaArquivosMultiplos();
+                };
+                lblEsp.appendChild(rEsp);
+                lblEsp.appendChild(document.createTextNode("Somente páginas específicas"));
+
+                radiosPag.appendChild(lblTodas);
+                radiosPag.appendChild(lblEsp);
+                painelPdf.appendChild(radiosPag);
+
+                if (item.modoPaginas === "especificas") {
+                    const inputEsp = document.createElement("input");
+                    inputEsp.type = "text";
+                    inputEsp.placeholder = "Ex: 1, 3, 5-8, 12";
+                    inputEsp.value = item.intervaloTexto || "";
+                    inputEsp.oninput = function () {
+                        item.intervaloTexto = this.value;
+                        sincronizarPaginasComFormulario();
+                        calcularValor();
+                    };
+                    painelPdf.appendChild(inputEsp);
+                }
+
+                const resumoSel = document.createElement("div");
+                resumoSel.className = "field-hint";
+                if (ef.erro) {
+                    resumoSel.style.color = "var(--danger)";
+                    resumoSel.style.fontWeight = "700";
+                    resumoSel.textContent = `⚠️ ${ef.erro}`;
+                } else {
+                    resumoSel.textContent = `✓ Selecionado: ${ef.descricaoSelecao}`;
+                }
+                painelPdf.appendChild(resumoSel);
+
+                card.appendChild(painelPdf);
+            }
+
+            container.appendChild(card);
+        });
+
+        sincronizarPaginasComFormulario();
+        calcularValor();
+    }
+
+    function removerArquivoPorId(id) {
+        arquivosSelecionadosLista = arquivosSelecionadosLista.filter(a => a.id !== id);
+        renderizarListaArquivosMultiplos();
+    }
+
+    function ocultarPreviewA4() {
+        arquivosSelecionadosLista = [];
+        const container = document.getElementById("listaArquivosSelecionados");
+        if (container) container.innerHTML = "";
+        sincronizarPaginasComFormulario();
+    }
+
+    function trocarArquivoA4() {
+        const inp = document.getElementById("arquivo");
+        if (inp) inp.click();
+    }
+
+    function removerArquivoA4() {
+        const inp = document.getElementById("arquivo");
+        if (inp) inp.value = "";
+        ocultarPreviewA4();
+        calcularValor();
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA DA TELA DE PAGAMENTO (30 MIN) E PEDIDOS PENDENTES
+    // =========================================================================
+    function lerSessaoPagamentoSalva() {
         try {
-            sessionStorage.setItem("welgrafx_atualizacao_vista", "true");
+            const raw = localStorage.getItem(STORAGE_SESSAO_PAGAMENTO_KEY) || sessionStorage.getItem(STORAGE_SESSAO_PAGAMENTO_KEY);
+            if (!raw) return null;
+            return JSON.parse(raw);
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function salvarSessaoPagamento(sessao) {
+        sessaoPagamentoAtiva = sessao;
+        try {
+            const str = JSON.stringify(sessao);
+            localStorage.setItem(STORAGE_SESSAO_PAGAMENTO_KEY, str);
+            sessionStorage.setItem(STORAGE_SESSAO_PAGAMENTO_KEY, str);
         } catch (_) {}
     }
 
-    function temCamposPreenchidos() {
-        const nomeEl = document.getElementById("nome");
-        const telEl = document.getElementById("telefone");
-        const arqEl = document.getElementById("arquivo");
-        const txtEl = document.getElementById("textoDireto");
-        const obsEl = document.getElementById("observacoes");
+    function limparSessaoPagamento() {
+        sessaoPagamentoAtiva = null;
+        if (intervaloContadorPix) {
+            clearInterval(intervaloContadorPix);
+            intervaloContadorPix = null;
+        }
+        try {
+            localStorage.removeItem(STORAGE_SESSAO_PAGAMENTO_KEY);
+            sessionStorage.removeItem(STORAGE_SESSAO_PAGAMENTO_KEY);
+        } catch (_) {}
+    }
 
-        const nome = nomeEl ? nomeEl.value.trim() : "";
-        const tel = telEl ? telEl.value.trim() : "";
-        const arqA4 = arqEl && arqEl.files ? arqEl.files.length : 0;
-        const texto = txtEl ? txtEl.value.trim() : "";
-        const obs = obsEl ? obsEl.value.trim() : "";
-        return (nome.length > 0 || tel.length > 0 || arqA4 > 0 || texto.length > 0 || obs.length > 0);
+    function formatarTempoRestanteMMSS(msRestantes) {
+        const totalSeg = Math.max(0, Math.floor(msRestantes / 1000));
+        const min = Math.floor(totalSeg / 60);
+        const seg = totalSeg % 60;
+        return `${String(min).padStart(2, "0")}:${String(seg).padStart(2, "0")}`;
+    }
+
+    function tratarExpiracaoPrazoPagamento() {
+        if (intervaloContadorPix) {
+            clearInterval(intervaloContadorPix);
+            intervaloContadorPix = null;
+        }
+
+        const timerBox = document.getElementById("timerPagamentoPixBox");
+        const timerTxt = document.getElementById("contadorPagamentoPixTexto");
+        if (timerBox) timerBox.classList.add("expirado");
+        if (timerTxt) timerTxt.textContent = "00:00 (EXPIRADO)";
+
+        if (sessaoPagamentoAtiva) {
+            sessaoPagamentoAtiva.expirado = true;
+            salvarSessaoPagamento(sessaoPagamentoAtiva);
+        }
+
+        abrirAvisoSite(
+            "⏳ Tempo para pagamento expirado",
+            "O prazo de 30 minutos para pagamento via Pix expirou. Este pagamento não é mais considerado válido. Você será retornado ao início do processo de pedido.",
+            function () {
+                limparSessaoPagamento();
+                reiniciarNovoPedido();
+            }
+        );
+    }
+
+    function iniciarContadorRegressivoPagamento() {
+        if (intervaloContadorPix) {
+            clearInterval(intervaloContadorPix);
+            intervaloContadorPix = null;
+        }
+
+        const timerBox = document.getElementById("timerPagamentoPixBox");
+        const timerTxt = document.getElementById("contadorPagamentoPixTexto");
+        if (!sessaoPagamentoAtiva || !timerBox || !timerTxt) return;
+
+        timerBox.classList.remove("hidden");
+        timerBox.classList.remove("expirado");
+
+        const atualizarTick = () => {
+            if (!sessaoPagamentoAtiva) return;
+            const agora = Date.now();
+            const restante = sessaoPagamentoAtiva.expiresAt - agora;
+            if (restante <= 0) {
+                tratarExpiracaoPrazoPagamento();
+            } else {
+                timerTxt.textContent = formatarTempoRestanteMMSS(restante);
+            }
+        };
+
+        atualizarTick();
+        intervaloContadorPix = setInterval(atualizarTick, 1000);
+    }
+
+    function confirmarPagamentoInformadoPeloCliente() {
+        abrirConfirmacaoSite(
+            "Confirmação de pagamento Pix",
+            "Você confirma que realmente realizou o pagamento via Pix referente a este pedido? (Esta confirmação é informada por você e não representa verificação bancária automática.)",
+            [
+                {
+                    label: "Cancelar",
+                    primario: false,
+                    onClick: function () {}
+                },
+                {
+                    label: "Sim, já realizei o Pix",
+                    primario: true,
+                    onClick: function () {
+                        if (sessaoPagamentoAtiva) {
+                            sessaoPagamentoAtiva.confirmadoPeloCliente = true;
+                            sessaoPagamentoAtiva.confirmadoEm = new Date().toLocaleTimeString("pt-BR");
+                            salvarSessaoPagamento(sessaoPagamentoAtiva);
+                        }
+                        const statusEl = document.getElementById("statusConfirmacaoPixCliente");
+                        if (statusEl) {
+                            statusEl.classList.remove("hidden");
+                            statusEl.textContent = "✓ Confirmação registrada pelo cliente. Envie o comprovante no WhatsApp se necessário.";
+                        }
+                        mostrarNotificacaoSite("Confirmação do Pix registrada para este pedido.");
+                    }
+                }
+            ]
+        );
     }
 
     window.addEventListener("beforeunload", function (e) {
@@ -4108,17 +5235,17 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
 
     window.addEventListener("keydown", function(e) {
         if (e.key === "Escape") {
+            const modalDialog = document.getElementById("wgDialogOverlay");
+            if (modalDialog && modalDialog.classList.contains("active")) {
+                e.preventDefault();
+                fecharDialogoSite();
+                return;
+            }
+
             const modalZoom = document.getElementById("modalZoomGuia");
             if (modalZoom && modalZoom.classList.contains("active")) {
                 e.preventDefault();
                 fecharModalZoomGuia();
-                return;
-            }
-
-            const popupAtual = document.getElementById("popupAtualizacao");
-            if (popupAtual && popupAtual.classList.contains("active")) {
-                e.preventDefault();
-                fecharPopupAtualizacao();
                 return;
             }
         }
@@ -4158,7 +5285,7 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     }
 
     // =========================================================================
-    // CÁLCULOS DE PREÇO E RESUMO (PRESERVADOS INTEGRALMENTE)
+    // CÁLCULOS DE PREÇO E RESUMO (75g, 120g, FRENTE E VERSO E FOLHAS AVULSAS)
     // =========================================================================
     const selectModalidade = document.getElementById("modalidade_pedido");
     const blocoPresencial = document.getElementById("blocoPresencial");
@@ -4166,6 +5293,9 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     const blocoA4 = document.getElementById("blocoA4");
     const horarioPresencial = document.getElementById("horario_presencial");
     const qtdFolhaBranca = document.getElementById("qtd_folha_branca");
+    const selectTipoPapel = document.getElementById("tipo_papel_selecao");
+    const inputFolhasAvulsas75 = document.getElementById("qtd_folhas_avulsas_75g");
+    const inputFolhasAvulsas120 = document.getElementById("qtd_folhas_avulsas_120g");
 
     const selectTipo = document.getElementById("tipo_impressao");
     const inputQtd = document.getElementById("quantidade");
@@ -4181,6 +5311,9 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
     const subtotalExibicao = document.getElementById("subtotalExibicao");
     const itemPrincipalNome = document.getElementById("itemPrincipalNome");
     const itemPrincipalValor = document.getElementById("itemPrincipalValor");
+    const rowFolhasAvulsasResumo = document.getElementById("rowFolhasAvulsasResumo");
+    const folhasAvulsasResumoNome = document.getElementById("folhasAvulsasResumoNome");
+    const folhasAvulsasResumoValor = document.getElementById("folhasAvulsasResumoValor");
     const rowAdicional1 = document.getElementById("rowAdicional1");
     const adicional1Nome = document.getElementById("adicional1Nome");
     const adicional1Valor = document.getElementById("adicional1Valor");
@@ -4224,7 +5357,53 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         return { custo, detalhe: dParts.join(" + ") };
     }
 
+    function calcularPrecoPapel120g(tipoUnico, qtd) {
+        if (qtd <= 0) return 0;
+        if (tipoUnico === "pb") return qtd * 1.20;
+        if (tipoUnico === "pb_cobertura_alta") return qtd * 1.70;
+        if (tipoUnico === "pouca_cor") return qtd * 1.70;
+        if (tipoUnico === "media_cor") return qtd * 2.00;
+        if (tipoUnico === "cobertura_total") return qtd * 2.80;
+        return qtd * 1.20;
+    }
+
+    function atualizarDescricaoTipoPapelUI() {
+        const descEl = document.getElementById("descricaoTipoPapelSelecionado");
+        const papelSel = selectTipoPapel ? selectTipoPapel.value : "75g";
+        if (!descEl) return;
+        if (papelSel === "120g") {
+            descEl.textContent = "Papel Sulfite 120g: mais encorpado que o sulfite tradicional de 75g. Indicado para certificados, convites, tags, cardápios e lembrancinhas. Sem adicional de 50% em frente e verso.";
+        } else {
+            descEl.textContent = "Papel Sulfite 75g: leve e flexível para documentos, textos e trabalhos escolares. Possui adicional de 50% em frente e verso.";
+        }
+    }
+
+    function calcularFolhasAvulsasIndependentes() {
+        let av75 = parseInt(inputFolhasAvulsas75 ? inputFolhasAvulsas75.value : "0", 10);
+        let av120 = parseInt(inputFolhasAvulsas120 ? inputFolhasAvulsas120.value : "0", 10);
+        if (isNaN(av75) || av75 < 0) av75 = 0;
+        if (isNaN(av120) || av120 < 0) av120 = 0;
+
+        const valor75 = av75 * 0.25;
+        const valor120 = av120 * 0.50;
+        const totalAvulsas = valor75 + valor120;
+
+        const partes = [];
+        if (av75 > 0) partes.push(`${av75}× 75g (R$ ${valor75.toFixed(2).replace(".", ",")})`);
+        if (av120 > 0) partes.push(`${av120}× 120g (R$ ${valor120.toFixed(2).replace(".", ",")})`);
+
+        return {
+            av75,
+            av120,
+            totalAvulsas,
+            textoResumo: partes.length > 0 ? partes.join(" + ") : "Nenhuma"
+        };
+    }
+
     function calcularValor() {
+        atualizarDescricaoTipoPapelUI();
+        sincronizarPaginasComFormulario();
+
         let subtotal = 0;
         let extras = 0;
         let nomeServicoPrincipal = "Impressão P&B simples";
@@ -4232,6 +5411,8 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
         const isPresencial = modalidadeVal === "presencial";
         const isFolhaBranca = modalidadeVal === "folha_branca";
+        const papelSelecionado = selectTipoPapel ? selectTipoPapel.value : "75g";
+        const ehPapel120g = papelSelecionado === "120g";
 
         if (isFolhaBranca) {
             if (blocoFolhaBranca) blocoFolhaBranca.classList.remove("hidden");
@@ -4265,27 +5446,35 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
             const tipoUnico = selectTipo ? selectTipo.value : 'pb';
 
             let subtotalCalculado = 0;
-            if (tipoUnico === 'pb') {
-                const resPB = calcularPrecoPBProgressivo(totalPaginasImpressas);
-                subtotalCalculado = resPB.custo;
-                nomeServicoPrincipal = `Fotocópia Presencial P&B (${totalPaginasImpressas} págs)`;
-            } else if (tipoUnico === 'pb_cobertura_alta') {
-                subtotalCalculado = totalPaginasImpressas * 1.00;
-                nomeServicoPrincipal = `Fotocópia Presencial P&B Cobertura Alta (${totalPaginasImpressas} fls)`;
-            } else if (tipoUnico === 'pouca_cor') {
-                subtotalCalculado = totalPaginasImpressas * 1.00;
-                nomeServicoPrincipal = `Fotocópia Presencial Colorida Pouca Cor (${totalPaginasImpressas} fls)`;
-            } else if (tipoUnico === 'media_cor') {
-                const precoUnitMedia = totalPaginasImpressas >= 6 ? 1.20 : 1.35;
-                subtotalCalculado = totalPaginasImpressas * precoUnitMedia;
-                nomeServicoPrincipal = `Fotocópia Presencial Colorida Média Cor (${totalPaginasImpressas} fls)`;
-            } else if (tipoUnico === 'cobertura_total') {
-                subtotalCalculado = totalPaginasImpressas * 2.00;
-                nomeServicoPrincipal = `Fotocópia Presencial Colorida Cobertura Total (${totalPaginasImpressas} fls)`;
+            if (ehPapel120g) {
+                subtotalCalculado = calcularPrecoPapel120g(tipoUnico, totalPaginasImpressas);
+                nomeServicoPrincipal = `Fotocópia Sulfite 120g (${totalPaginasImpressas} fls)`;
+            } else {
+                if (tipoUnico === 'pb') {
+                    const resPB = calcularPrecoPBProgressivo(totalPaginasImpressas);
+                    subtotalCalculado = resPB.custo;
+                    nomeServicoPrincipal = `Fotocópia Presencial P&B (${totalPaginasImpressas} págs)`;
+                } else if (tipoUnico === 'pb_cobertura_alta') {
+                    subtotalCalculado = totalPaginasImpressas * 1.00;
+                    nomeServicoPrincipal = `Fotocópia Presencial P&B Cobertura Alta (${totalPaginasImpressas} fls)`;
+                } else if (tipoUnico === 'pouca_cor') {
+                    subtotalCalculado = totalPaginasImpressas * 1.00;
+                    nomeServicoPrincipal = `Fotocópia Presencial Colorida Pouca Cor (${totalPaginasImpressas} fls)`;
+                } else if (tipoUnico === 'media_cor') {
+                    const precoUnitMedia = totalPaginasImpressas >= 6 ? 1.20 : 1.35;
+                    subtotalCalculado = totalPaginasImpressas * precoUnitMedia;
+                    nomeServicoPrincipal = `Fotocópia Presencial Colorida Média Cor (${totalPaginasImpressas} fls)`;
+                } else if (tipoUnico === 'cobertura_total') {
+                    subtotalCalculado = totalPaginasImpressas * 2.00;
+                    nomeServicoPrincipal = `Fotocópia Presencial Colorida Cobertura Total (${totalPaginasImpressas} fls)`;
+                }
             }
 
-            if (ehFrenteVerso) {
+            // Somente o sulfite 75g recebe o adicional de 50% para frente e verso
+            if (ehFrenteVerso && !ehPapel120g) {
                 subtotalCalculado = subtotalCalculado * 1.5;
+                nomeServicoPrincipal += " [F/V +50%]";
+            } else if (ehFrenteVerso) {
                 nomeServicoPrincipal += " [F/V]";
             }
 
@@ -4310,31 +5499,50 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
 
             let subtotalCalculado = 0;
 
-            if (tipoUnico === 'pb') {
-                const resPB = calcularPrecoPBProgressivo(totalPaginasImpressas);
-                subtotalCalculado = resPB.custo;
-                nomeServicoPrincipal = `Impressão P&B Simples (${totalPaginasImpressas} págs)`;
-            } else if (tipoUnico === 'pb_cobertura_alta') {
-                subtotalCalculado = totalPaginasImpressas * 1.00;
-                nomeServicoPrincipal = `P&B Cobertura Alta (${totalPaginasImpressas} fls)`;
-            } else if (tipoUnico === 'pouca_cor') {
-                subtotalCalculado = totalPaginasImpressas * 1.00;
-                nomeServicoPrincipal = `Colorida Pouca Cor (${totalPaginasImpressas} fls)`;
-            } else if (tipoUnico === 'media_cor') {
-                const precoUnitMedia = totalPaginasImpressas >= 6 ? 1.20 : 1.35;
-                subtotalCalculado = totalPaginasImpressas * precoUnitMedia;
-                nomeServicoPrincipal = `Colorida Média Cor (${totalPaginasImpressas} fls)`;
-            } else if (tipoUnico === 'cobertura_total') {
-                subtotalCalculado = totalPaginasImpressas * 2.00;
-                nomeServicoPrincipal = `Colorida Cobertura Total (${totalPaginasImpressas} fls)`;
+            if (ehPapel120g) {
+                subtotalCalculado = calcularPrecoPapel120g(tipoUnico, totalPaginasImpressas);
+                nomeServicoPrincipal = `Impressão Sulfite 120g (${totalPaginasImpressas} fls)`;
+            } else {
+                if (tipoUnico === 'pb') {
+                    const resPB = calcularPrecoPBProgressivo(totalPaginasImpressas);
+                    subtotalCalculado = resPB.custo;
+                    nomeServicoPrincipal = `Impressão P&B Simples (${totalPaginasImpressas} págs)`;
+                } else if (tipoUnico === 'pb_cobertura_alta') {
+                    subtotalCalculado = totalPaginasImpressas * 1.00;
+                    nomeServicoPrincipal = `P&B Cobertura Alta (${totalPaginasImpressas} fls)`;
+                } else if (tipoUnico === 'pouca_cor') {
+                    subtotalCalculado = totalPaginasImpressas * 1.00;
+                    nomeServicoPrincipal = `Colorida Pouca Cor (${totalPaginasImpressas} fls)`;
+                } else if (tipoUnico === 'media_cor') {
+                    const precoUnitMedia = totalPaginasImpressas >= 6 ? 1.20 : 1.35;
+                    subtotalCalculado = totalPaginasImpressas * precoUnitMedia;
+                    nomeServicoPrincipal = `Colorida Média Cor (${totalPaginasImpressas} fls)`;
+                } else if (tipoUnico === 'cobertura_total') {
+                    subtotalCalculado = totalPaginasImpressas * 2.00;
+                    nomeServicoPrincipal = `Colorida Cobertura Total (${totalPaginasImpressas} fls)`;
+                }
             }
 
-            if (ehFrenteVerso) {
+            // Somente o sulfite 75g recebe o adicional de 50% para frente e verso
+            if (ehFrenteVerso && !ehPapel120g) {
                 subtotalCalculado = subtotalCalculado * 1.5;
+                nomeServicoPrincipal += " [F/V +50%]";
+            } else if (ehFrenteVerso) {
                 nomeServicoPrincipal += " [F/V]";
             }
 
             subtotal = subtotalCalculado;
+        }
+
+        const avulsasInfo = calcularFolhasAvulsasIndependentes();
+        if (rowFolhasAvulsasResumo && folhasAvulsasResumoNome && folhasAvulsasResumoValor) {
+            if (avulsasInfo.totalAvulsas > 0) {
+                rowFolhasAvulsasResumo.style.display = "flex";
+                folhasAvulsasResumoNome.innerText = `Folhas sulfite avulsas (${avulsasInfo.textoResumo})`;
+                folhasAvulsasResumoValor.innerText = `R$ ${avulsasInfo.totalAvulsas.toFixed(2).replace('.', ',')}`;
+            } else {
+                rowFolhasAvulsasResumo.style.display = "none";
+            }
         }
 
         let totalPaginasDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
@@ -4362,7 +5570,10 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
             } else {
                 let textoBadge = `💡 <strong>Cálculo:</strong> ${totalPaginasDoc} página(s) por cópia`;
                 if (ehFrenteVerso) {
-                    textoBadge += ` (${Math.ceil(totalPaginasDoc / 2)} folha(s) por cópia em frente e verso - acréscimo de 50%)`;
+                    const notaExtra = ehPapel120g
+                        ? ` (${Math.ceil(totalPaginasDoc / 2)} folha(s) por cópia em frente e verso — sem adicional de 50% no 120g)`
+                        : ` (${Math.ceil(totalPaginasDoc / 2)} folha(s) por cópia em frente e verso — acréscimo de 50% no 75g)`;
+                    textoBadge += notaExtra;
                 }
                 textoBadge += ` × ${copias} cópia(s) = ${folhasFisicasTotais} folha(s) físicas estimadas.`;
                 badge.innerHTML = textoBadge;
@@ -4370,149 +5581,12 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         }
 
         let adicionalCount = 0;
-
-        if (optContact && optContact.checked) {
-            const custoContact = folhasFisicasTotais * 2.00;
-            extras += custoContact;
-            adicionalCount++;
-            if (adicionalCount === 1) {
-                rowAdicional1.style.display = "flex";
-                adicional1Nome.innerText = `Aplicação de papel contact (${folhasFisicasTotais} fls)`;
-                adicional1Valor.innerText = `R$ ${custoContact.toFixed(2).replace('.', ',')}`;
-            } else if (adicionalCount === 2) {
-                rowAdicional2.style.display = "flex";
-                adicional2Nome.innerText = `Aplicação de papel contact (${folhasFisicasTotais} fls)`;
-                adicional2Valor.innerText = `R$ ${custoContact.toFixed(2).replace('.', ',')}`;
-            } else if (adicionalCount === 3) {
-                rowAdicional3.style.display = "flex";
-                adicional3Nome.innerText = `Aplicação de papel contact (${folhasFisicasTotais} fls)`;
-                adicional3Valor.innerText = `R$ ${custoContact.toFixed(2).replace('.', ',')}`;
-            } else if (adicionalCount === 4) {
-                rowAdicional4.style.display = "flex";
-                adicional4Nome.innerText = `Aplicação de papel contact (${folhasFisicasTotais} fls)`;
-                adicional4Valor.innerText = `R$ ${custoContact.toFixed(2).replace('.', ',')}`;
-            }
-            const elemCont = document.getElementById("hidden_contact");
-            if (elemCont) elemCont.value = `Sim (R$ ${custoContact.toFixed(2).replace('.', ',')})`;
-        } else {
-            const elemCont = document.getElementById("hidden_contact");
-            if (elemCont) elemCont.value = "Nao";
-        }
-
-        if (optGuilhotina && optGuilhotina.checked) {
-            const custoGuilhotina = folhasFisicasTotais * 0.80;
-            extras += custoGuilhotina;
-            adicionalCount++;
-            if (adicionalCount === 1) {
-                rowAdicional1.style.display = "flex";
-                adicional1Nome.innerText = `Recorte com guilhotina (${folhasFisicasTotais} fls)`;
-                adicional1Valor.innerText = `R$ ${custoGuilhotina.toFixed(2).replace('.', ',')}`;
-            } else if (adicionalCount === 2) {
-                rowAdicional2.style.display = "flex";
-                adicional2Nome.innerText = `Recorte com guilhotina (${folhasFisicasTotais} fls)`;
-                adicional2Valor.innerText = `R$ ${custoGuilhotina.toFixed(2).replace('.', ',')}`;
-            } else if (adicionalCount === 3) {
-                rowAdicional3.style.display = "flex";
-                adicional3Nome.innerText = `Recorte com guilhotina (${folhasFisicasTotais} fls)`;
-                adicional3Valor.innerText = `R$ ${custoGuilhotina.toFixed(2).replace('.', ',')}`;
-            } else if (adicionalCount === 4) {
-                rowAdicional4.style.display = "flex";
-                adicional4Nome.innerText = `Recorte com guilhotina (${folhasFisicasTotais} fls)`;
-                adicional4Valor.innerText = `R$ ${custoGuilhotina.toFixed(2).replace('.', ',')}`;
-            }
-            const elemGuil = document.getElementById("hidden_guilhotina");
-            if (elemGuil) elemGuil.value = `Sim (R$ ${custoGuilhotina.toFixed(2).replace('.', ',')})`;
-        } else {
-            const elemGuil = document.getElementById("hidden_guilhotina");
-            if (elemGuil) elemGuil.value = "Nao";
-        }
-
-        if (optClipes && optClipes.checked) {
-            adicionalCount++;
-            if (adicionalCount === 1) {
-                rowAdicional1.style.display = "flex";
-                adicional1Nome.innerText = "Organização com clipes";
-                adicional1Valor.innerText = "Grátis";
-            } else if (adicionalCount === 2) {
-                rowAdicional2.style.display = "flex";
-                adicional2Nome.innerText = "Organização com clipes";
-                adicional2Valor.innerText = "Grátis";
-            } else if (adicionalCount === 3) {
-                rowAdicional3.style.display = "flex";
-                adicional3Nome.innerText = "Organização com clipes";
-                adicional3Valor.innerText = "Grátis";
-            } else if (adicionalCount === 4) {
-                rowAdicional4.style.display = "flex";
-                adicional4Nome.innerText = "Organização com clipes";
-                adicional4Valor.innerText = "Grátis";
-            }
-            const elemClipes = document.getElementById("hidden_clipes");
-            if (elemClipes) elemClipes.value = "Sim";
-        } else {
-            const elemClipes = document.getElementById("hidden_clipes");
-            if (elemClipes) elemClipes.value = "Nao";
-        }
-
-        if (optEtiquetas && optEtiquetas.checked) {
-            extras += 1.50;
-            adicionalCount++;
-            if (adicionalCount === 1) {
-                rowAdicional1.style.display = "flex";
-                adicional1Nome.innerText = "Etiquetas simples (A4)";
-                adicional1Valor.innerText = "R$ 1,50";
-            } else if (adicionalCount === 2) {
-                rowAdicional2.style.display = "flex";
-                adicional2Nome.innerText = "Etiquetas simples (A4)";
-                adicional2Valor.innerText = "R$ 1,50";
-            } else if (adicionalCount === 3) {
-                rowAdicional3.style.display = "flex";
-                adicional3Nome.innerText = "Etiquetas simples (A4)";
-                adicional3Valor.innerText = "R$ 1,50";
-            } else if (adicionalCount === 4) {
-                rowAdicional4.style.display = "flex";
-                adicional4Nome.innerText = "Etiquetas simples (A4)";
-                adicional4Valor.innerText = "R$ 1,50";
-            }
-            const elemEtiq = document.getElementById("hidden_etiquetas");
-            if (elemEtiq) elemEtiq.value = "Sim (R$ 1,50)";
-        } else {
-            const elemEtiq = document.getElementById("hidden_etiquetas");
-            if (elemEtiq) elemEtiq.value = "Nao";
-        }
-
-        if (optRedimensionamento && optRedimensionamento.checked) {
-            extras += 2.00;
-            adicionalCount++;
-            if (adicionalCount === 1) {
-                rowAdicional1.style.display = "flex";
-                adicional1Nome.innerText = "Redimensionamento";
-                adicional1Valor.innerText = "R$ 2,00";
-            } else if (adicionalCount === 2) {
-                rowAdicional2.style.display = "flex";
-                adicional2Nome.innerText = "Redimensionamento";
-                adicional2Valor.innerText = "R$ 2,00";
-            } else if (adicionalCount === 3) {
-                rowAdicional3.style.display = "flex";
-                adicional3Nome.innerText = "Redimensionamento";
-                adicional3Valor.innerText = "R$ 2,00";
-            } else if (adicionalCount === 4) {
-                rowAdicional4.style.display = "flex";
-                adicional4Nome.innerText = "Redimensionamento";
-                adicional4Valor.innerText = "R$ 2,00";
-            }
-            const elemRedim = document.getElementById("hidden_redimensionamento");
-            if (elemRedim) elemRedim.value = "Sim (R$ 2,00)";
-        } else {
-            const elemRedim = document.getElementById("hidden_redimensionamento");
-            if (elemRedim) elemRedim.value = "Nao";
-        }
-
         if (adicionalCount < 4) rowAdicional4.style.display = "none";
         if (adicionalCount < 3) rowAdicional3.style.display = "none";
         if (adicionalCount < 2) rowAdicional2.style.display = "none";
         if (adicionalCount < 1) rowAdicional1.style.display = "none";
 
-        let totalFinal = subtotal + extras;
+        let totalFinal = subtotal + extras + avulsasInfo.totalAvulsas;
 
         if (itemPrincipalNome) itemPrincipalNome.innerText = nomeServicoPrincipal;
         if (itemPrincipalValor) itemPrincipalValor.innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
@@ -4532,921 +5606,694 @@ Use o **Conversor de PDF** do WelGrafx para converter seu arquivo antes de anex�
         const resumoTotalPaginas = document.getElementById("resumoTotalPaginas");
         const resumoLado = document.getElementById("resumoLado");
         const resumoFolhas = document.getElementById("resumoFolhas");
-        const resumoAcabamento = document.getElementById("resumoAcabamento");
+        const resumoFolhasAvulsas = document.getElementById("resumoFolhasAvulsas");
+        const resumoFidelidade = document.getElementById("resumoFidelidade");
         const resumoArquivo = document.getElementById("resumoArquivo");
         const inputAcabamentoHidden = document.getElementById("acabamento_grampo");
 
         const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
         const isPresencial = modalidadeVal === "presencial";
         const isFolhaBranca = modalidadeVal === "folha_branca";
+        const papelLabel = (selectTipoPapel && selectTipoPapel.value === "120g") ? "Sulfite 120g" : "Sulfite 75g";
 
-        if (resumoServico) {
-            if (isFolhaBranca) resumoServico.innerText = "Compra de Folha Branca";
-            else if (isPresencial) resumoServico.innerText = "Fotocópia Presencial";
-            else resumoServico.innerText = "Impressão A4";
+        let servicoStr = "Impressão A4";
+        let tipoStr = `${selectTipo.options[selectTipo.selectedIndex].text} • ${papelLabel}`;
+        let docPagStr = `Documento: ${inputQtdPaginas.value} páginas`;
+        let copiasStr = `Cópias: ${inputQtd.value}`;
+        let totalPagStr = `Total de páginas impressas: 0`;
+        let ladoStr = "Somente frente";
+        let folhasStr = `0 folhas físicas`;
+
+        let orgSel = document.getElementById("organizacao_copias");
+        let orgStr = orgSel && orgSel.value === "Agrupar por página" ? "Agrupadas por página" : "Ordem normal";
+
+        const avulsasInfo = calcularFolhasAvulsasIndependentes();
+        if (resumoFolhasAvulsas) {
+            resumoFolhasAvulsas.innerText = avulsasInfo.textoResumo;
         }
 
-        const tipoMap = {
-            'pb': 'P&B Simples',
-            'pb_cobertura_alta': 'P&B Cobertura Alta',
-            'pouca_cor': 'Colorida Pouca Cor',
-            'media_cor': 'Colorida Média Cor',
-            'cobertura_total': 'Colorida Cobertura Total'
-        };
-
-        if (resumoTipo) {
-            if (isFolhaBranca) resumoTipo.innerText = "Folha Sulfite 75g Branca";
-            else resumoTipo.innerText = tipoMap[selectTipo ? selectTipo.value : 'pb'] || 'P&B Simples';
-        }
-
-        let pDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
-        if (isNaN(pDoc) || pDoc < 1) pDoc = 1;
-
-        let cCop = parseInt(inputQtd ? inputQtd.value : 1);
-        if (isNaN(cCop) || cCop < 1) cCop = 1;
-
-        const ladoOpcao = document.querySelector('input[name="Lado da Impressao"]:checked');
-        const strLado = ladoOpcao ? ladoOpcao.value : 'Somente frente';
-
-        let numFolhas = 1;
-        let totPag = 1;
-
-        if (isFolhaBranca) {
-            let qtdBrancas = parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : 1);
-            if (isNaN(qtdBrancas) || qtdBrancas < 1) qtdBrancas = 1;
-            numFolhas = qtdBrancas;
-            totPag = qtdBrancas;
-        } else {
-            const folhasPorCopia = strLado === "Frente e verso" ? Math.ceil(pDoc / 2) : pDoc;
-            numFolhas = folhasPorCopia * cCop;
-            totPag = pDoc * cCop;
-        }
-
-        if (resumoDocPaginas) {
-            if (isFolhaBranca) resumoDocPaginas.innerText = `📄 Folhas em branco`;
-            else if (isPresencial) resumoDocPaginas.innerText = `📄 Documento Físico`;
-            else resumoDocPaginas.innerText = `📄 Documento: ${pDoc} páginas`;
-        }
-        if (resumoOrganizacao) resumoOrganizacao.innerText = isFolhaBranca ? "N/A" : "Único tipo / Todas";
-        if (resumoCopias) resumoCopias.innerText = isFolhaBranca ? `🔄 Quantidade: ${numFolhas}` : `🔄 Cópias: ${cCop}`;
-        if (resumoTotalPaginas) resumoTotalPaginas.innerText = isFolhaBranca ? `🖨️ Total de folhas: ${numFolhas}` : `🖨️ Total de páginas: ${totPag}`;
-        if (resumoLado) resumoLado.innerText = isFolhaBranca ? "N/A" : strLado;
-        if (resumoFolhas) resumoFolhas.innerText = `${numFolhas} folhas físicas`;
-
-        const hQtd = document.getElementById("hidden_qtd_paginas");
-        const hTotPag = document.getElementById("hidden_total_paginas_impressas");
-        const hFolhas = document.getElementById("hidden_folhas_utilizadas");
-
-        if (hQtd) hQtd.value = isFolhaBranca ? numFolhas : pDoc;
-        if (hTotPag) hTotPag.value = totPag;
-        if (hFolhas) hFolhas.value = numFolhas;
-
-        const acabTexto = (selectAcabamento && selectAcabamento.value === 'grampeado') ? 'Grampeado' : 'Sem acabamento';
-        if (resumoAcabamento) resumoAcabamento.innerText = acabTexto;
-        if (inputAcabamentoHidden) inputAcabamentoHidden.value = acabTexto;
-
-        if (isFolhaBranca) {
-            if (resumoArquivo) resumoArquivo.innerText = "Nenhum arquivo necessário (Folhas em branco)";
-        } else if (isPresencial) {
-            if (resumoArquivo) resumoArquivo.innerText = "Documento Físico (Presencial)";
-        } else {
-            if (modoTextoAtivo) {
-                const txt = document.getElementById("textoDireto") ? document.getElementById("textoDireto").value.trim() : "";
-                if (resumoArquivo) resumoArquivo.innerText = txt ? 'Texto Colado' : 'Texto não informado';
+        const fidSim = document.getElementById("fidelidadeSim");
+        const fidIdent = document.getElementById("fidelidadeIdentificacao");
+        const participandoFid = Boolean(fidSim && fidSim.checked);
+        const identTexto = fidIdent ? fidIdent.value.trim() : "";
+        if (resumoFidelidade) {
+            if (participandoFid) {
+                resumoFidelidade.innerText = identTexto ? `Sim (${identTexto})` : "Sim, quero participar!";
             } else {
-                const arq = inputArquivo && inputArquivo.files ? inputArquivo.files[0] : null;
-                if (resumoArquivo) resumoArquivo.innerText = arq ? arq.name : 'Nenhum selecionado';
+                resumoFidelidade.innerText = "Não, obrigado.";
             }
         }
+        const hFidPart = document.getElementById("hidden_fidelidade_participar");
+        const hFidId = document.getElementById("hidden_fidelidade_identificacao");
+        if (hFidPart) hFidPart.value = participandoFid ? "Sim, quero participar!" : "Não, obrigado.";
+        if (hFidId) hFidId.value = participandoFid ? identTexto : "";
+
+        if (isFolhaBranca) {
+            servicoStr = "Folha Sulfite Branca A4";
+            tipoStr = "Sem impressão (75g)";
+            let qtdB = parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : 1) || 1;
+            docPagStr = "Documento: —";
+            copiasStr = `Quantidade: ${qtdB} folhas`;
+            totalPagStr = `Total de páginas: ${qtdB}`;
+            ladoStr = "Em branco";
+            folhasStr = `${qtdB} folhas físicas`;
+        } else {
+            servicoStr = isPresencial ? "Fotocópia / Xerox" : "Impressão A4";
+            let pDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1) || 1;
+            let c = parseInt(inputQtd ? inputQtd.value : 1) || 1;
+            let pImpressas = pDoc * c;
+
+            const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+            const ehFV = ladoOpcaoObj && ladoOpcaoObj.value === "Frente e verso";
+            ladoStr = ehFV ? "Frente e verso" : "Somente frente";
+
+            let folhasPorCopia = ehFV ? Math.ceil(pDoc / 2) : pDoc;
+            let folhasTot = folhasPorCopia * c;
+
+            docPagStr = `Documento: ${pDoc} páginas`;
+            copiasStr = `Cópias: ${c}`;
+            totalPagStr = `Total de páginas impressas: ${pImpressas}`;
+            folhasStr = `${folhasTot} folhas físicas`;
+        }
+
+        if (inputAcabamentoHidden) inputAcabamentoHidden.value = "Sem acabamento";
+
+        let arqStr = "Nenhum selecionado";
+        if (isFolhaBranca) {
+            arqStr = "Apenas folha sulfite em branco";
+        } else if (isPresencial) {
+            let hor = horarioPresencial && horarioPresencial.value ? horarioPresencial.value.replace("T", " às ") : "não informado";
+            arqStr = `Documento físico (Previsão: ${hor})`;
+        } else if (modoTextoDireto) {
+            let txt = document.getElementById("textoDireto").value.trim();
+            arqStr = txt ? `Texto colado (${txt.length} caracteres)` : "Texto em branco";
+        } else if (arquivosSelecionadosLista.length > 0) {
+            arqStr = arquivosSelecionadosLista.map(item => {
+                const ef = obterPaginasEfetivasArquivo(item);
+                return `${item.file.name} [${ef.descricaoSelecao}]`;
+            }).join(" | ");
+        }
+
+        if (resumoServico) resumoServico.innerText = servicoStr;
+        if (resumoTipo) resumoTipo.innerText = tipoStr;
+        if (resumoDocPaginas) resumoDocPaginas.innerText = docPagStr;
+        if (resumoOrganizacao) resumoOrganizacao.innerText = orgStr;
+        if (resumoCopias) resumoCopias.innerText = copiasStr;
+        if (resumoTotalPaginas) resumoTotalPaginas.innerText = totalPagStr;
+        if (resumoLado) resumoLado.innerText = ladoStr;
+        if (resumoFolhas) resumoFolhas.innerText = folhasStr;
+        if (resumoArquivo) resumoArquivo.innerText = arqStr;
     }
 
-    let modoTextoAtivo = false;
+    if (selectModalidade) selectModalidade.addEventListener("change", calcularValor);
+    if (horarioPresencial) horarioPresencial.addEventListener("change", calcularValor);
+    if (qtdFolhaBranca) qtdFolhaBranca.addEventListener("input", calcularValor);
+    if (selectTipoPapel) selectTipoPapel.addEventListener("change", calcularValor);
+    if (inputFolhasAvulsas75) inputFolhasAvulsas75.addEventListener("input", calcularValor);
+    if (inputFolhasAvulsas120) inputFolhasAvulsas120.addEventListener("input", calcularValor);
+    if (selectTipo) selectTipo.addEventListener("change", calcularValor);
+    if (inputQtd) inputQtd.addEventListener("input", calcularValor);
+    if (inputQtdPaginas) inputQtdPaginas.addEventListener("input", calcularValor);
+    if (selectAcabamento) selectAcabamento.addEventListener("change", calcularValor);
+    document.querySelectorAll('input[name="Lado da Impressao"]').forEach(el => {
+        el.addEventListener('change', calcularValor);
+    });
+    document.querySelectorAll('input[name="FidelidadeOpcao"]').forEach(el => {
+        el.addEventListener('change', function () {
+            const sim = document.getElementById("fidelidadeSim");
+            const det = document.getElementById("fidelidadeCamposDetalhes");
+            if (det) det.classList.toggle("hidden", !(sim && sim.checked));
+            calcularValor();
+        });
+    });
+    const fidIdInput = document.getElementById("fidelidadeIdentificacao");
+    if (fidIdInput) fidIdInput.addEventListener("input", calcularValor);
+    let orgSelEl = document.getElementById("organizacao_copias");
+    if (orgSelEl) orgSelEl.addEventListener("change", calcularValor);
+
+    let modoTextoDireto = false;
     const btnToggleModo = document.getElementById("btnToggleModo");
     const campoArquivoContainer = document.getElementById("campoArquivoContainer");
     const campoTextoContainer = document.getElementById("campoTextoContainer");
     const inputArquivo = document.getElementById("arquivo");
-    const inputTexto = document.getElementById("textoDireto");
-    const grupoEnvioArquivo = document.getElementById("grupoEnvioArquivo");
-
-    if (selectModalidade) {
-        selectModalidade.addEventListener("change", function() {
-            const modalidadeVal = this.value;
-            const isPres = modalidadeVal === "presencial";
-            const isBranca = modalidadeVal === "folha_branca";
-
-            if (isPres || isBranca) {
-                if (grupoEnvioArquivo) grupoEnvioArquivo.classList.add("hidden");
-                if (inputArquivo) inputArquivo.removeAttribute("required");
-                if (inputTexto) inputTexto.removeAttribute("required");
-            } else {
-                if (grupoEnvioArquivo) grupoEnvioArquivo.classList.remove("hidden");
-                if (modoTextoAtivo) {
-                    if (inputTexto) inputTexto.setAttribute("required", "required");
-                } else {
-                    if (inputArquivo) inputArquivo.setAttribute("required", "required");
-                }
-            }
-            calcularValor();
-        });
-    }
 
     if (btnToggleModo) {
-        btnToggleModo.addEventListener("click", function () {
-            modoTextoAtivo = !modoTextoAtivo;
-            if (modoTextoAtivo) {
-                if (campoArquivoContainer) campoArquivoContainer.classList.add("hidden");
-                if (campoTextoContainer) campoTextoContainer.classList.remove("hidden");
-                btnToggleModo.innerText = "📎 Prefiro anexar um arquivo";
-                if (inputArquivo) {
-                    inputArquivo.removeAttribute("required");
-                    inputArquivo.value = "";
-                }
-                if (inputTexto) inputTexto.setAttribute("required", "required");
-                ocultarPreviewA4();
+        btnToggleModo.addEventListener("click", function() {
+            modoTextoDireto = !modoTextoDireto;
+            if (modoTextoDireto) {
+                campoArquivoContainer.classList.add("hidden");
+                campoTextoContainer.classList.remove("hidden");
+                btnToggleModo.innerHTML = "📎 Prefiro anexar arquivo";
+                if (inputArquivo) inputArquivo.removeAttribute("required");
             } else {
-                if (campoTextoContainer) campoTextoContainer.classList.add("hidden");
-                if (campoArquivoContainer) campoArquivoContainer.classList.remove("hidden");
-                btnToggleModo.innerText = "✏️ Prefiro colar um texto";
-                if (inputTexto) {
-                    inputTexto.removeAttribute("required");
-                    inputTexto.value = "";
-                }
-                if (inputArquivo) inputArquivo.setAttribute("required", "required");
+                campoArquivoContainer.classList.remove("hidden");
+                campoTextoContainer.classList.add("hidden");
+                btnToggleModo.innerHTML = "✏️ Prefiro colar um texto";
             }
             calcularValor();
         });
     }
-
-    const filePreview = document.getElementById("filePreview");
-    const fileNameDisplay = document.getElementById("fileNameDisplay");
 
     if (inputArquivo) {
-        inputArquivo.addEventListener("change", function () {
-            if (this.files && this.files[0]) {
-                const file = this.files[0];
-                if (fileNameDisplay) fileNameDisplay.innerText = file.name;
-                if (filePreview) filePreview.classList.remove("hidden");
-            } else {
-                ocultarPreviewA4();
+        inputArquivo.addEventListener("change", async function() {
+            const files = this.files;
+            if (!files || files.length === 0) return;
+
+            const maxSizeBytes = 10 * 1024 * 1024;
+            const extensoesPermitidas = /\.(pdf|png|jpg|jpeg)$/i;
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (!extensoesPermitidas.test(file.name)) {
+                    abrirAvisoSite("Formato não permitido", `O arquivo "${file.name}" não é aceito. Utilize apenas PDF, JPG, JPEG ou PNG.`);
+                    continue;
+                }
+                if (file.size > maxSizeBytes) {
+                    abrirAvisoSite("Arquivo muito grande", `O arquivo "${file.name}" excede o limite de 10.00MB por arquivo.`);
+                    continue;
+                }
+
+                const ehPdf = /\.pdf$/i.test(file.name);
+                const item = {
+                    id: proximoIdArquivo++,
+                    file: file,
+                    ehPdf: ehPdf,
+                    contando: ehPdf,
+                    paginasDetectadas: 1,
+                    modoPaginas: "todas",
+                    intervaloTexto: ""
+                };
+
+                arquivosSelecionadosLista.push(item);
+                renderizarListaArquivosMultiplos();
+
+                if (ehPdf) {
+                    try {
+                        const numPag = await contarPaginasPdfArquivo(file);
+                        item.paginasDetectadas = numPag && numPag > 0 ? numPag : 1;
+                    } catch (_) {
+                        item.paginasDetectadas = 1;
+                    } finally {
+                        item.contando = false;
+                        renderizarListaArquivosMultiplos();
+                    }
+                }
             }
-            calcularValor();
+
+            this.value = "";
         });
     }
 
-    function removerArquivoA4() {
-        if (inputArquivo) inputArquivo.value = "";
-        ocultarPreviewA4();
-        calcularValor();
-    }
-
-    function trocarArquivoA4() {
-        if (inputArquivo) inputArquivo.click();
-    }
-
-    function ocultarPreviewA4() {
-        if (filePreview) filePreview.classList.add("hidden");
-        if (fileNameDisplay) fileNameDisplay.innerText = "";
-    }
-
-    if (selectTipo) selectTipo.addEventListener("change", calcularValor);
-    if (inputQtd) inputQtd.addEventListener("input", calcularValor);
-    if (inputQtdPaginas) inputQtdPaginas.addEventListener("input", calcularValor);
-    if (qtdFolhaBranca) qtdFolhaBranca.addEventListener("input", calcularValor);
-    if (selectAcabamento) selectAcabamento.addEventListener("change", calcularValor);
-    if (optRedimensionamento) optRedimensionamento.addEventListener("change", calcularValor);
-    if (optEtiquetas) optEtiquetas.addEventListener("change", calcularValor);
-    if (optGuilhotina) optGuilhotina.addEventListener("change", calcularValor);
-    if (optClipes) optClipes.addEventListener("change", calcularValor);
-    if (optContact) optContact.addEventListener("change", calcularValor);
-
-    document.querySelectorAll('input[name="Lado da Impressao"]').forEach(r => {
-        r.addEventListener("change", calcularValor);
-    });
-
-    document.querySelectorAll('input[name="Forma de Pagamento"]').forEach(r => {
-        r.addEventListener("change", calcularValor);
-    });
-
-    if (inputTexto) {
-        inputTexto.addEventListener("input", atualizarResumoConferencia);
+    function temCamposPreenchidos() {
+        const nome = document.getElementById("nome").value.trim();
+        const tel = document.getElementById("telefone").value.trim();
+        const obs = document.getElementById("observacoes").value.trim();
+        const temArq = arquivosSelecionadosLista.length > 0;
+        const temTxt = document.getElementById("textoDireto").value.trim().length > 0;
+        return Boolean(nome || tel || obs || temArq || temTxt);
     }
 
     // =========================================================================
-    // COMPROVANTE PDF REFORMULADO (A4, SEM CORTES, QUEBRA AUTOMÁTICA, MULTI-PÁGINA)
+    // CONTROLE DE ENVIO, PROGRESSO INLINE E TELA DE PAGAMENTO COM PERSISTÊNCIA
     // =========================================================================
-    function geradorComprovantePDF(dadosPedido) {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-            throw new Error("Biblioteca jsPDF indisponível no momento.");
-        }
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({
-            orientation: 'portrait',
-            unit: 'mm',
-            format: 'a4'
-        });
-
-        const pageWidth = doc.internal.pageSize.getWidth();
-        const pageHeight = doc.internal.pageSize.getHeight();
-        const margemEsq = 16;
-        const margemDir = 16;
-        const larguraUtil = pageWidth - margemEsq - margemDir;
-        const limiteInferior = pageHeight - 24;
-        let y = 18;
-
-        function desenharRodapePagina() {
-            doc.setDrawColor(203, 213, 225);
-            doc.setLineWidth(0.3);
-            doc.line(margemEsq, pageHeight - 17, pageWidth - margemDir, pageHeight - 17);
-
-            doc.setFont("Helvetica", "normal");
-            doc.setFontSize(7.5);
-            doc.setTextColor(100, 116, 139);
-            const avisoRodape = "WelGrafx — Comprovante de solicitação de pedido (não equivale à confirmação de conclusão da produção). Obrigado pela preferência!";
-            const linhasRodape = doc.splitTextToSize(avisoRodape, larguraUtil);
-            doc.text(linhasRodape, margemEsq, pageHeight - 12);
-        }
-
-        function garantirEspaco(alturaNecessaria) {
-            if (y + alturaNecessaria > limiteInferior) {
-                desenharRodapePagina();
-                doc.addPage();
-                y = 18;
-                doc.setFont("Helvetica", "bold");
-                doc.setFontSize(10);
-                doc.setTextColor(2, 132, 199);
-                doc.text(`WelGrafx — Comprovante de Pedido (${dadosPedido.protocolo}) [Continuação]`, margemEsq, y);
-                y += 8;
-            }
-        }
-
-        doc.setFillColor(2, 132, 199);
-        doc.roundedRect(margemEsq, y - 6, larguraUtil, 22, 3, 3, "F");
-
-        doc.setFont("Helvetica", "bold");
-        doc.setFontSize(17);
-        doc.setTextColor(255, 255, 255);
-        doc.text("WelGrafx", margemEsq + 5, y + 3);
-
-        doc.setFont("Helvetica", "bold");
-        doc.setFontSize(11);
-        doc.text("COMPROVANTE DE PEDIDO", pageWidth - margemDir - 5, y + 3, { align: "right" });
-
-        doc.setFont("Helvetica", "normal");
-        doc.setFontSize(8.5);
-        doc.text(`ID: ${dadosPedido.protocolo}   |   Data/Hora: ${dadosPedido.dataHora}`, margemEsq + 5, y + 11);
-
-        y += 24;
-
-        function adicionarSecaoTitulo(titulo) {
-            garantirEspaco(12);
-            doc.setFillColor(241, 245, 249);
-            doc.rect(margemEsq, y - 4, larguraUtil, 7.5, "F");
-            doc.setFont("Helvetica", "bold");
-            doc.setFontSize(10);
-            doc.setTextColor(2, 132, 199);
-            doc.text(titulo, margemEsq + 2, y + 1);
-            y += 9;
-        }
-
-        function adicionarLinhaChaveValor(rotulo, valor) {
-            const textoValor = String(valor && String(valor).trim() ? valor : "—");
-            const colRotuloLargura = 46;
-            const xValor = margemEsq + colRotuloLargura + 3;
-            const larguraValor = larguraUtil - colRotuloLargura - 3;
-
-            doc.setFont("Helvetica", "bold");
-            doc.setFontSize(9);
-            const linhasRotulo = doc.splitTextToSize(rotulo + ":", colRotuloLargura);
-
-            doc.setFont("Helvetica", "normal");
-            doc.setFontSize(9);
-            const linhasValor = doc.splitTextToSize(textoValor, larguraValor);
-
-            const qtdLinhas = Math.max(linhasRotulo.length, linhasValor.length);
-            const alturaLinha = 4.3;
-            const espacoBloco = qtdLinhas * alturaLinha + 2.2;
-
-            garantirEspaco(espacoBloco);
-
-            doc.setFont("Helvetica", "bold");
-            doc.setTextColor(71, 85, 105);
-            doc.text(linhasRotulo, margemEsq, y);
-
-            doc.setFont("Helvetica", "normal");
-            doc.setTextColor(15, 23, 42);
-            doc.text(linhasValor, xValor, y);
-
-            y += espacoBloco;
-        }
-
-        adicionarSecaoTitulo("IDENTIFICAÇÃO DO CLIENTE");
-        adicionarLinhaChaveValor("Nome", dadosPedido.nome);
-        adicionarLinhaChaveValor("Telefone / WhatsApp", dadosPedido.telefone);
-        y += 2;
-
-        adicionarSecaoTitulo("DETALHES DO PEDIDO");
-        adicionarLinhaChaveValor("Tipo de serviço", dadosPedido.modalidade);
-        if (dadosPedido.isPresencial) {
-            adicionarLinhaChaveValor("Previsão presencial", dadosPedido.horarioPresencial);
-        } else if (!dadosPedido.isFolhaBranca) {
-            adicionarLinhaChaveValor("Arquivo enviado", dadosPedido.arquivoNome);
-        }
-        adicionarLinhaChaveValor("Tipo de papel", dadosPedido.tipoPapel || "Sulfite A4 75g");
-        adicionarLinhaChaveValor("Quantidade", dadosPedido.quantidadeResumo || `Páginas: ${dadosPedido.qtdPaginas} | Cópias: ${dadosPedido.copias} | Folhas: ${dadosPedido.folhasFisicas}`);
-        adicionarLinhaChaveValor("Configurações", `${dadosPedido.tipoImpressao} — ${dadosPedido.lado}`);
-        adicionarLinhaChaveValor("Acabamentos", dadosPedido.acabamentosResumo || dadosPedido.acabamento);
-        adicionarLinhaChaveValor("Forma de pagamento", dadosPedido.pagamento);
-        adicionarLinhaChaveValor("Observações", dadosPedido.observacoes || "Nenhuma");
-        y += 2;
-
-        adicionarSecaoTitulo("RESUMO FINANCEIRO");
-
-        const colItemX = margemEsq + 2;
-        const colQtdX = margemEsq + larguraUtil * 0.56;
-        const colUnitX = margemEsq + larguraUtil * 0.76;
-        const colTotalDirX = pageWidth - margemDir - 2;
-        const larguraItem = larguraUtil * 0.52;
-
-        garantirEspaco(8);
-        doc.setFont("Helvetica", "bold");
-        doc.setFontSize(8.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text("Item / Serviço", colItemX, y);
-        doc.text("Qtd", colQtdX, y, { align: "center" });
-        doc.text("Unit.", colUnitX, y, { align: "right" });
-        doc.text("Valor", colTotalDirX, y, { align: "right" });
-        y += 2;
-        doc.setDrawColor(148, 163, 184);
-        doc.setLineWidth(0.3);
-        doc.line(margemEsq, y, pageWidth - margemDir, y);
-        y += 4.5;
-
-        function adicionarItemTabelaFinanceira(descricao, qtdStr, unitStr, valorStr) {
-            doc.setFont("Helvetica", "normal");
-            doc.setFontSize(8.8);
-            const linhasDesc = doc.splitTextToSize(String(descricao), larguraItem);
-            const alturaItem = linhasDesc.length * 4.2 + 2.5;
-            garantirEspaco(alturaItem);
-
-            doc.setTextColor(15, 23, 42);
-            doc.text(linhasDesc, colItemX, y);
-            doc.setTextColor(71, 85, 105);
-            doc.text(String(qtdStr || "-"), colQtdX, y, { align: "center" });
-            doc.text(String(unitStr || "-"), colUnitX, y, { align: "right" });
-            doc.setFont("Helvetica", "bold");
-            doc.setTextColor(15, 23, 42);
-            doc.text(String(valorStr), colTotalDirX, y, { align: "right" });
-
-            y += alturaItem;
-        }
-
-        const itensFin = Array.isArray(dadosPedido.itensFinanceiros) ? dadosPedido.itensFinanceiros : [
-            {
-                nome: dadosPedido.itemPrincipalNome,
-                qtd: dadosPedido.folhasFisicas,
-                unit: "Tab.",
-                valor: dadosPedido.itemPrincipalValor
-            }
-        ];
-
-        itensFin.forEach(item => {
-            adicionarItemTabelaFinanceira(item.nome, item.qtd, item.unit, item.valor);
-        });
-
-        y += 2;
-        garantirEspaco(24);
-        doc.setDrawColor(203, 213, 225);
-        doc.line(margemEsq, y, pageWidth - margemDir, y);
-        y += 5.5;
-
-        doc.setFont("Helvetica", "bold");
-        doc.setFontSize(9.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text("Subtotal:", colUnitX - 10, y, { align: "right" });
-        doc.setTextColor(15, 23, 42);
-        doc.text(dadosPedido.subtotalFormatado || dadosPedido.valorTotal, colTotalDirX, y, { align: "right" });
-        y += 5;
-
-        if (dadosPedido.descontoFormatado && dadosPedido.descontoValorNum > 0) {
-            doc.setTextColor(16, 185, 129);
-            doc.text("Descontos:", colUnitX - 10, y, { align: "right" });
-            doc.text(`- ${dadosPedido.descontoFormatado}`, colTotalDirX, y, { align: "right" });
-            y += 5;
-        }
-
-        doc.setFillColor(236, 253, 245);
-        doc.roundedRect(margemEsq, y - 3.5, larguraUtil, 9.5, 2, 2, "F");
-        doc.setFont("Helvetica", "bold");
-        doc.setFontSize(11);
-        doc.setTextColor(15, 23, 42);
-        doc.text("TOTAL FINAL:", colItemX + 1, y + 2.5);
-        doc.setTextColor(16, 185, 129);
-        doc.text(dadosPedido.valorTotal, colTotalDirX, y + 2.5, { align: "right" });
-        y += 14;
-
-        if (dadosPedido.isPresencial) {
-            garantirEspaco(12);
-            doc.setFont("Helvetica", "italic");
-            doc.setFontSize(8);
-            doc.setTextColor(180, 83, 9);
-            const notaPres = doc.splitTextToSize("Nota: O horário informado é apenas uma previsão de comparecimento, não constituindo confirmação automática de agendamento.", larguraUtil);
-            doc.text(notaPres, margemEsq, y);
-            y += notaPres.length * 4 + 4;
-        }
-
-        desenharRodapePagina();
-        doc.save("comprovante-welgrafx.pdf");
-    }
-
-    // =========================================================================
-    // VALIDAÇÃO, ENVIO DIRETO NA PÁGINA E TRANSIÇÃO PARA PAGAMENTO
-    // =========================================================================
-    const formImpressao = document.getElementById("formImpressao");
+    const form = document.getElementById("formImpressao");
     const telaSucesso = document.getElementById("telaSucesso");
-    const boxDetalhesPagamento = document.getElementById("boxDetalhesPagamento");
+    const boxDetalhes = document.getElementById("boxDetalhesPagamento");
     const btnNotificarWhats = document.getElementById("btnNotificarWhats");
+    const indicadorProcessamentoInline = document.getElementById("indicadorProcessamentoInline");
+    const textoStatusProcessamento = document.getElementById("textoStatusProcessamento");
+    const barraProgressoEnvio = document.getElementById("barraProgressoEnvio");
+    const detalheProgressoEnvio = document.getElementById("detalheProgressoEnvio");
+    const erroEnvioInline = document.getElementById("erroEnvioInline");
+    const mensagemErroEnvio = document.getElementById("mensagemErroEnvio");
 
-    function validarFormularioCompleto() {
-        const erros = [];
-        const nomeEl = document.getElementById("nome");
-        const telEl = document.getElementById("telefone");
-        const nomeVal = nomeEl ? nomeEl.value.trim() : "";
-        const telVal = telEl ? telEl.value.trim() : "";
-        const digitosTel = telVal.replace(/\D/g, "");
-
-        if (!nomeVal || nomeVal.length < 2) {
-            erros.push("Informe seu nome completo.");
+    function atualizarProgressoEnvio(etapaTexto, detalheTexto, percentual) {
+        if (textoStatusProcessamento) textoStatusProcessamento.innerText = etapaTexto;
+        if (detalheProgressoEnvio && detalheTexto) detalheProgressoEnvio.innerText = detalheTexto;
+        if (barraProgressoEnvio && typeof percentual === "number") {
+            barraProgressoEnvio.style.width = `${Math.max(10, Math.min(100, percentual))}%`;
         }
-        if (!digitosTel || digitosTel.length < 10) {
-            erros.push("Informe um número de telefone/WhatsApp válido com DDD.");
-        }
-
-        const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
-        const isPresencial = modalidadeVal === "presencial";
-        const isFolhaBranca = modalidadeVal === "folha_branca";
-
-        if (isFolhaBranca) {
-            const qBranca = parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : "0", 10);
-            if (isNaN(qBranca) || qBranca < 1) {
-                erros.push("Informe uma quantidade válida de folhas em branco (mínimo 1).");
-            }
-        } else {
-            const pDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : "0", 10);
-            const cCop = parseInt(inputQtd ? inputQtd.value : "0", 10);
-            if (isNaN(pDoc) || pDoc < 1) {
-                erros.push("Informe a quantidade total de páginas do documento (mínimo 1).");
-            }
-            if (isNaN(cCop) || cCop < 1) {
-                erros.push("Informe a quantidade de cópias (mínimo 1).");
-            }
-        }
-
-        if (isPresencial) {
-            const hPres = horarioPresencial ? horarioPresencial.value.trim() : "";
-            if (!hPres) {
-                erros.push("Informe a data e horário aproximado para a fotocópia presencial.");
-            }
-        } else if (!isFolhaBranca) {
-            if (modoTextoAtivo) {
-                const txt = inputTexto ? inputTexto.value.trim() : "";
-                if (!txt) {
-                    erros.push("Cole o texto para impressão ou alterne para anexar um arquivo.");
-                }
-            } else {
-                const arq = inputArquivo && inputArquivo.files && inputArquivo.files[0] ? inputArquivo.files[0] : null;
-                if (!arq) {
-                    erros.push("Anexe um arquivo para impressão ou clique em 'Prefiro colar um texto'.");
-                } else {
-                    const maxBytes = 10 * 1024 * 1024;
-                    if (arq.size > maxBytes) {
-                        erros.push("O arquivo excede o limite máximo de 10.00MB.");
-                    }
-                    const extPermitidas = [".pdf", ".doc", ".docx", ".png", ".jpg", ".jpeg"];
-                    const nomeLower = arq.name.toLowerCase();
-                    if (!extPermitidas.some(ext => nomeLower.endsWith(ext))) {
-                        erros.push("Formato de arquivo não suportado. Utilize PDF, DOC, DOCX, PNG, JPG ou JPEG.");
-                    }
-                }
-            }
-        }
-
-        return erros;
     }
 
-    function coletarSnapshotPedido() {
-        const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
-        const isPresencial = modalidadeVal === "presencial";
-        const isFolhaBranca = modalidadeVal === "folha_branca";
-
-        const totalCalculado = calcularValor();
-        const totalFormatado = `R$ ${totalCalculado.toFixed(2).replace('.', ',')}`;
-
-        const tipoTextoObj = selectTipo ? selectTipo.options[selectTipo.selectedIndex] : null;
-        const nomeCliente = document.getElementById("nome") ? document.getElementById("nome").value.trim() : "";
-        const telCliente = document.getElementById("telefone") ? document.getElementById("telefone").value.trim() : "";
-
-        let nomeArquivo = "Nenhum";
-        const arq = inputArquivo && inputArquivo.files && inputArquivo.files[0] ? inputArquivo.files[0] : null;
-        if (isFolhaBranca) {
-            nomeArquivo = "Não se aplica (Folhas em branco)";
-        } else if (isPresencial) {
-            nomeArquivo = "Documento Físico (Presencial)";
-        } else if (modoTextoAtivo) {
-            nomeArquivo = "Texto colado diretamente";
-        } else if (arq) {
-            nomeArquivo = arq.name;
-        }
-
-        const qtdP = isFolhaBranca ? (qtdFolhaBranca ? qtdFolhaBranca.value : "1") : (inputQtdPaginas ? inputQtdPaginas.value : "1");
-        const ladoOpObj = document.querySelector('input[name="Lado da Impressao"]:checked');
-        const ladoStr = isFolhaBranca ? "Não se aplica" : (ladoOpObj ? ladoOpObj.value : "Somente frente");
-        const qtdC = isFolhaBranca ? "1" : (inputQtd ? inputQtd.value : "1");
-        const pDocNum = parseInt(qtdP) || 1;
-        const cCopNum = parseInt(qtdC) || 1;
-
-        let totalFolhasFisicas = 1;
-        if (isFolhaBranca) {
-            totalFolhasFisicas = pDocNum;
-        } else {
-            const folhasPorCopia = ladoStr === "Frente e verso" ? Math.ceil(pDocNum / 2) : pDocNum;
-            totalFolhasFisicas = folhasPorCopia * cCopNum;
-        }
-
-        const acab = (selectAcabamento && selectAcabamento.value === 'grampeado') ? 'Grampeado (canto superior esquerdo)' : 'Sem acabamento';
-        const extrasLista = [];
-        const itensFinanceiros = [];
-
-        const itemPrincipalStr = itemPrincipalNome ? itemPrincipalNome.innerText : "Serviço Principal";
-        const itemPrincipalValStr = itemPrincipalValor ? itemPrincipalValor.innerText : totalFormatado;
-        itensFinanceiros.push({
-            nome: itemPrincipalStr,
-            qtd: isFolhaBranca ? `${totalFolhasFisicas} fls` : `${pDocNum * cCopNum} págs`,
-            unit: isFolhaBranca ? "R$ 0,25" : "Tabela",
-            valor: itemPrincipalValStr
-        });
-
-        if (optContact && optContact.checked) {
-            const custoC = totalFolhasFisicas * 2.00;
-            const labelC = `Aplicação de papel contact (${totalFolhasFisicas} fls)`;
-            const valC = `R$ ${custoC.toFixed(2).replace('.', ',')}`;
-            extrasLista.push(`${labelC}: ${valC}`);
-            itensFinanceiros.push({ nome: labelC, qtd: `${totalFolhasFisicas} fls`, unit: "R$ 2,00", valor: valC });
-        }
-        if (optGuilhotina && optGuilhotina.checked) {
-            const custoG = totalFolhasFisicas * 0.80;
-            const labelG = `Recorte com guilhotina (${totalFolhasFisicas} fls)`;
-            const valG = `R$ ${custoG.toFixed(2).replace('.', ',')}`;
-            extrasLista.push(`${labelG}: ${valG}`);
-            itensFinanceiros.push({ nome: labelG, qtd: `${totalFolhasFisicas} fls`, unit: "R$ 0,80", valor: valG });
-        }
-        if (optClipes && optClipes.checked) {
-            extrasLista.push("Organização com clipes (Grátis)");
-            itensFinanceiros.push({ nome: "Organização com clipes", qtd: "1", unit: "Grátis", valor: "Grátis" });
-        }
-        if (optEtiquetas && optEtiquetas.checked) {
-            extrasLista.push("Impressão de folha com etiquetas simples (R$ 1,50)");
-            itensFinanceiros.push({ nome: "Etiquetas simples (A4)", qtd: "1", unit: "R$ 1,50", valor: "R$ 1,50" });
-        }
-        if (optRedimensionamento && optRedimensionamento.checked) {
-            extrasLista.push("Redimensionamento do Documento (R$ 2,00)");
-            itensFinanceiros.push({ nome: "Redimensionamento do Documento", qtd: "1", unit: "R$ 2,00", valor: "R$ 2,00" });
-        }
-
-        const acabamentosResumo = [acab, ...extrasLista].join(" • ");
-        const pagFormObj = document.querySelector('input[name="Forma de Pagamento"]:checked');
-        const pagForm = pagFormObj ? pagFormObj.value : "PIX";
-        const obsText = document.getElementById("observacoes") ? document.getElementById("observacoes").value.trim() : "";
-        const horarioStr = horarioPresencial ? horarioPresencial.value : "";
-
-        return {
-            modalidadeVal,
-            isPresencial,
-            isFolhaBranca,
-            modalidade: isFolhaBranca ? "Compra de Folha Branca" : (isPresencial ? "Fotocópia Presencial" : "Impressão Digital"),
-            nome: nomeCliente,
-            telefone: telCliente,
-            arquivoNome: nomeArquivo,
-            qtdPaginas: qtdP,
-            copias: qtdC,
-            folhasFisicas: totalFolhasFisicas + " folhas",
-            totalFolhasFisicas,
-            tipoImpressao: isFolhaBranca ? "Folha Sulfite 75g Branca" : (tipoTextoObj ? tipoTextoObj.text : "P&B Simples"),
-            tipoImpressaoValorCod: selectTipo ? selectTipo.value : "pb",
-            lado: ladoStr,
-            acabamento: acab,
-            acabamentosResumo,
-            horarioPresencial: horarioStr,
-            pagamento: pagForm,
-            observacoes: obsText,
-            itensFinanceiros,
-            itemPrincipalNome: itemPrincipalStr,
-            itemPrincipalValor: itemPrincipalValStr,
-            subtotalFormatado: subtotalExibicao ? subtotalExibicao.innerText : totalFormatado,
-            descontoValorNum: 0,
-            descontoFormatado: "",
-            valorTotal: totalFormatado,
-            totalCalculado
-        };
-    }
-
-    function limparWatchdogEnvio() {
+    function mostrarErroEnvioInline(msg) {
+        envioEmAndamento = false;
+        pedidoJaConfirmado = false;
         if (timeoutEnvioWatchdog) {
             clearTimeout(timeoutEnvioWatchdog);
             timeoutEnvioWatchdog = null;
         }
-    }
-
-    function exibirIndicadorProcessamentoInline(etapaTexto, detalheTexto, pct) {
-        const box = document.getElementById("indicadorProcessamentoInline");
-        const statusEl = document.getElementById("textoStatusProcessamento");
-        const detalheEl = document.getElementById("detalheProgressoEnvio");
-        const barraEl = document.getElementById("barraProgressoEnvio");
-        const erroBox = document.getElementById("erroEnvioInline");
-
-        if (erroBox) erroBox.classList.add("hidden");
-        if (box) box.classList.remove("hidden");
-        if (statusEl) statusEl.innerText = etapaTexto || TEXTO_BOTAO_ENVIANDO;
-        if (detalheEl && detalheTexto) detalheEl.innerText = detalheTexto;
-        if (barraEl && typeof pct === "number") barraEl.style.width = `${pct}%`;
-    }
-
-    function ocultarIndicadorProcessamentoInline() {
-        const box = document.getElementById("indicadorProcessamentoInline");
-        if (box) box.classList.add("hidden");
-    }
-
-    // Usado apenas quando o envio REAL do pedido não foi confirmado pelo serviço
-    function exibirFalhaRealNoEnvio(mensagem) {
-        limparWatchdogEnvio();
-        envioEmAndamento = false;
+        if (indicadorProcessamentoInline) indicadorProcessamentoInline.classList.add("hidden");
+        if (erroEnvioInline) erroEnvioInline.classList.remove("hidden");
+        if (mensagemErroEnvio && msg) mensagemErroEnvio.innerText = msg;
         atualizarEstadoBotaoConfirmar();
-        ocultarIndicadorProcessamentoInline();
-
-        const erroBox = document.getElementById("erroEnvioInline");
-        const msgEl = document.getElementById("mensagemErroEnvio");
-        if (msgEl) msgEl.innerText = mensagem;
-        if (erroBox) erroBox.classList.remove("hidden");
     }
 
-    function ocultarFalhaRealNoEnvio() {
-        const erroBox = document.getElementById("erroEnvioInline");
-        if (erroBox) erroBox.classList.add("hidden");
+    function limparEstadoEnvioInline() {
+        if (timeoutEnvioWatchdog) {
+            clearTimeout(timeoutEnvioWatchdog);
+            timeoutEnvioWatchdog = null;
+        }
+        if (indicadorProcessamentoInline) indicadorProcessamentoInline.classList.add("hidden");
+        if (erroEnvioInline) erroEnvioInline.classList.add("hidden");
     }
 
     function tentarNovamenteEnvio() {
         if (estaEmManutencao()) {
-            ocultarFalhaRealNoEnvio();
             aplicarModoManutencaoUI();
             return;
         }
-        if (pedidoJaConfirmado) return;
-        const snapshot = dadosPedidoPendenteEnvio || coletarSnapshotPedido();
-        dadosPedidoPendenteEnvio = snapshot;
-        executarEnvioReal(snapshot);
+        if (envioEmAndamento || pedidoJaConfirmado) return;
+        if (form) {
+            if (typeof form.requestSubmit === "function") {
+                form.requestSubmit();
+            } else {
+                form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+            }
+        }
     }
 
-    // Renderiza a tela de pagamento existente preservando integralmente QR Code Pix e Dinheiro
-    function renderizarTelaPagamentoExistente(snapshot, protocolo, avisoPosEnvio) {
-        selecionarAbaPrincipal("fazer-pedido", false);
-        if (formImpressao) formImpressao.classList.add("hidden");
+    function prepararCamposOcultosEnvio(dados) {
+        const { isFolhaBranca, isPresencial, totalPaginasDoc, copias, ladoSelecionado, ehFrenteVerso, folhasFisicasTotais, totalFinal } = dados;
 
-        const avisoEl = document.getElementById("avisoPosEnvioTelaPagamento");
-        if (avisoEl) {
-            if (avisoPosEnvio) {
-                avisoEl.innerText = avisoPosEnvio;
-                avisoEl.classList.remove("hidden");
-            } else {
-                avisoEl.innerText = "";
-                avisoEl.classList.add("hidden");
-            }
+        if (isFolhaBranca) {
+            let qtdB = parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : 1) || 1;
+            document.getElementById("hidden_servico_nome").value = "Compra de Folha Sulfite Branca";
+            document.getElementById("hidden_tipo_texto").value = "Folha Sulfite A4 75g em Branco";
+            document.getElementById("hidden_qtd_paginas").value = "0";
+            document.getElementById("hidden_total_paginas_impressas").value = String(qtdB);
+            document.getElementById("hidden_folhas_utilizadas").value = String(qtdB);
+            document.getElementById("hidden_orientacao").value = "Compra de folha sulfite em branco";
+        } else {
+            document.getElementById("hidden_servico_nome").value = isPresencial ? "Fotocópia / Xerox" : "Impressão A4";
+            const papelNome = (selectTipoPapel && selectTipoPapel.value === "120g") ? "Sulfite 120g" : "Sulfite 75g";
+            document.getElementById("hidden_tipo_texto").value = `${selectTipo.options[selectTipo.selectedIndex].text} • ${papelNome} (${ladoSelecionado})`;
+            document.getElementById("hidden_qtd_paginas").value = String(totalPaginasDoc);
+            document.getElementById("hidden_total_paginas_impressas").value = String(totalPaginasDoc * copias);
+            document.getElementById("hidden_folhas_utilizadas").value = String(folhasFisicasTotais);
+            document.getElementById("hidden_orientacao").value = isPresencial
+                ? `Fotocópia / Xerox - Previsão: ${horarioPresencial ? horarioPresencial.value : "Não informado"}`
+                : (modoTextoDireto ? "Texto colado" : "Impressão de arquivo");
         }
 
-        const valorFormatado = snapshot.valorTotal;
+        document.getElementById("hidden_total").value = `R$ ${totalFinal.toFixed(2).replace('.', ',')}`;
+        document.getElementById("hidden_redimensionamento").value = (optRedimensionamento && optRedimensionamento.checked) ? "Sim (R$ 2,00)" : "Nao";
+        document.getElementById("hidden_etiquetas").value = (optEtiquetas && optEtiquetas.checked) ? "Sim (R$ 1,50)" : "Nao";
+        document.getElementById("hidden_guilhotina").value = (optGuilhotina && optGuilhotina.checked) ? `Sim (${folhasFisicasTotais} fls)` : "Nao";
+        document.getElementById("hidden_clipes").value = (optClipes && optClipes.checked) ? "Sim" : "Nao";
+        document.getElementById("hidden_contact").value = (optContact && optContact.checked) ? "Sim (R$ 2,00/fl)" : "Nao";
+        document.getElementById("hidden_conferencia").value = "Sim";
+    }
 
-        if (boxDetalhesPagamento) {
-            if (snapshot.pagamento === "PIX") {
-                boxDetalhesPagamento.innerHTML = `
-                    <div class="pix-box-novo">
-                        <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar:</div>
-                        <div class="valor-destaque">${valorFormatado}</div>
-                        <img src="qrcode-pix.jpg" alt="QR Code Pix" class="qr-code-pix">
-                        <button type="button" class="btn-copiar-pix" onclick="navigator.clipboard.writeText('${CHAVE_PIX_TEXTO}'); alert('Chave PIX copiada!');">📋 Copiar Chave PIX</button>
-                    </div>
-                `;
-            } else {
-                boxDetalhesPagamento.innerHTML = `
-                    <div class="dinheiro-box-novo">
-                        <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">Valor a pagar na retirada:</div>
-                        <div class="valor-destaque">${valorFormatado}</div>
-                    </div>
-                `;
-            }
+    function renderizarTelaPagamento(sessao) {
+        const formaPagamento = sessao.formaPagamento || "PIX";
+        const totalFinal = Number(sessao.totalFinal || 0);
+        const nome = sessao.nome || "";
+        const telefone = sessao.telefone || "";
+        const servicoLabel = sessao.servicoLabel || "Impressão A4";
+        const fidTexto = sessao.fidelidadeTexto || "Não, obrigado.";
+        const codigoPedido = sessao.codigoPedido || `WG-${Date.now().toString().slice(-6)}`;
+
+        permitirSaida = true;
+        naAbaPagamento = true;
+        if (form) form.classList.add("hidden");
+        if (telaSucesso) telaSucesso.classList.remove("hidden");
+        limparEstadoEnvioInline();
+
+        const textoConf = document.getElementById("textoConfirmacaoSucesso");
+        if (textoConf) {
+            textoConf.innerHTML = `Pedido <strong>${codigoPedido}</strong> confirmado! Siga as instruções abaixo para concluir o pagamento.`;
         }
+
+        const avisoPosEnvio = document.getElementById("avisoPosEnvioTelaPagamento");
+        if (avisoPosEnvio) {
+            avisoPosEnvio.classList.remove("hidden");
+            avisoPosEnvio.innerHTML = `
+                <strong>📌 Aviso importante após o envio:</strong><br>
+                Seu pedido foi registrado com <strong>conferência de arquivo</strong> e <strong>fidelidade: ${fidTexto}</strong>.<br>
+                Lembre-se: pedidos sem pagamento confirmado são desconsiderados e cancelados automaticamente.
+            `;
+        }
+
+        if (formaPagamento === "PIX") {
+            iniciarContadorRegressivoPagamento();
+            const jaConfirmou = Boolean(sessao.confirmadoPeloCliente);
+            boxDetalhes.innerHTML = `
+                <div class="pix-box-novo">
+                    <h3 style="color: var(--primary); font-size: 18px;">📱 Pagamento via PIX</h3>
+                    <p style="font-size: 13px; color: var(--text-muted);">Escaneie o QR Code ou copie a chave PIX abaixo (Pedido ${codigoPedido}):</p>
+                    <img src="images/qrcode-pix.png" alt="QR Code PIX" class="qr-code-pix" onerror="this.style.display='none';">
+                    <div class="valor-destaque">R$ ${totalFinal.toFixed(2).replace('.', ',')}</div>
+                    <input type="text" id="chavePixInput" value="${CHAVE_PIX_TEXTO}" readonly style="text-align:center; font-weight:700; font-size: 13px; background: var(--bg-card);">
+                    <button type="button" class="btn-copiar-pix" id="btnCopiarPix" onclick="copiarChavePix()">
+                        📋 Copiar Chave PIX
+                    </button>
+                    <button type="button" class="btn-confirmar-pix-cliente" onclick="confirmarPagamentoInformadoPeloCliente()">
+                        ✓ Já realizei o pagamento
+                    </button>
+                    <div id="statusConfirmacaoPixCliente" class="status-confirmacao-pix-cliente ${jaConfirmou ? "" : "hidden"}">
+                        ✓ Confirmação informada pelo cliente registrada.
+                    </div>
+                </div>
+            `;
+        } else {
+            const timerBox = document.getElementById("timerPagamentoPixBox");
+            if (timerBox) timerBox.classList.add("hidden");
+            boxDetalhes.innerHTML = `
+                <div class="dinheiro-box-novo">
+                    <h3 style="color: var(--primary); font-size: 18px;">💵 Pagamento em Dinheiro na Retirada</h3>
+                    <p style="font-size: 13px; color: var(--text-muted);">Pagamento será realizado no momento da retirada (Pedido ${codigoPedido}):</p>
+                    <div class="valor-destaque">R$ ${totalFinal.toFixed(2).replace('.', ',')}</div>
+                    <p style="font-size: 12px; color: var(--text-muted); text-align:center;">
+                        Por favor, tenha o valor exato ou informe se precisará de troco nas observações do pedido.
+                    </p>
+                </div>
+            `;
+        }
+
+        const msgWhats = `Olá WelGrafx! Acabei de enviar meu pedido (${codigoPedido}) no site:\n\n` +
+            `👤 *Nome:* ${nome}\n` +
+            `📱 *WhatsApp:* ${telefone}\n` +
+            `📋 *Serviço:* ${servicoLabel}\n` +
+            `🎁 *Fidelidade:* ${fidTexto}\n` +
+            `💰 *Valor Total:* R$ ${totalFinal.toFixed(2).replace('.', ',')}\n` +
+            `💳 *Pagamento:* ${formaPagamento}`;
 
         if (btnNotificarWhats) {
-            const msgWhats = encodeURIComponent(`Olá! Fiz um pedido no site WelGrafx (Protocolo ${protocolo}) no valor de ${valorFormatado} em nome de ${snapshot.nome}.`);
-            btnNotificarWhats.href = `https://wa.me/5541999682836?text=${msgWhats}`;
+            btnNotificarWhats.href = `https://wa.me/5541999682836?text=${encodeURIComponent(msgWhats)}`;
         }
-
-        if (telaSucesso) telaSucesso.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function executarEnvioReal(snapshot) {
-        if (estaEmManutencao()) {
-            aplicarModoManutencaoUI();
-            return false;
-        }
-        if (pedidoJaConfirmado || envioEmAndamento) return false;
+    function concluirConfirmacaoEnvio() {
+        if (!envioEmAndamento) return;
 
-        envioEmAndamento = true;
-        ocultarFalhaRealNoEnvio();
+        if (timeoutEnvioWatchdog) {
+            clearTimeout(timeoutEnvioWatchdog);
+            timeoutEnvioWatchdog = null;
+        }
+
+        envioEmAndamento = false;
+        pedidoJaConfirmado = true;
         atualizarEstadoBotaoConfirmar();
-        exibirIndicadorProcessamentoInline(
-            TEXTO_BOTAO_ENVIANDO,
-            "Transmitindo seu pedido para o sistema de atendimento...",
-            35
+        atualizarProgressoEnvio(
+            "Pedido confirmado!",
+            "Preparando a tela de pagamento...",
+            100
         );
 
-        if (snapshot.isPresencial || snapshot.isFolhaBranca) {
-            const hFile = document.getElementById("arquivo");
-            if (hFile) hFile.value = "";
-        }
-
-        const elemHiddenTotal = document.getElementById("hidden_total");
-        if (elemHiddenTotal) elemHiddenTotal.value = snapshot.valorTotal;
-
-        const elemHiddenTipoText = document.getElementById("hidden_tipo_texto");
-        if (elemHiddenTipoText) {
-            elemHiddenTipoText.value = snapshot.isFolhaBranca ? "Folha Sulfite Branca" : snapshot.tipoImpressao;
-        }
-
-        const protocolo = "WG-" + Math.floor(100000 + Math.random() * 900000);
-        const agora = new Date();
-        const dataHoraStr = agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR");
-
-        const dadosComprovante = {
-            ...snapshot,
-            protocolo,
-            dataHora: dataHoraStr,
-            tipoPapel: "Sulfite A4 75g",
-            quantidadeResumo: snapshot.isFolhaBranca
-                ? `${snapshot.folhasFisicas} (Sulfite em branco)`
-                : `${snapshot.qtdPaginas} pág(s) × ${snapshot.copias} cópia(s) (${snapshot.folhasFisicas})`
+        const dados = dadosPedidoPendenteEnvio || {};
+        const agora = Date.now();
+        const novaSessao = {
+            codigoPedido: `WG-${agora.toString().slice(-6)}`,
+            nome: dados.nome || "",
+            telefone: dados.telefone || "",
+            servicoLabel: dados.servicoLabel || "Impressão A4",
+            fidelidadeTexto: dados.fidelidadeTexto || "Não, obrigado.",
+            formaPagamento: dados.formaPagamento || "PIX",
+            totalFinal: Number(dados.totalFinal || 0),
+            startedAt: agora,
+            expiresAt: agora + DURACAO_PAGAMENTO_MS,
+            confirmadoPeloCliente: false,
+            expirado: false
         };
 
-        let finalizadoRecebimento = false;
+        salvarSessaoPagamento(novaSessao);
+        dadosPedidoPendenteEnvio = null;
 
-        const concluirRecebimentoPedido = function () {
-            if (finalizadoRecebimento) return;
-            finalizadoRecebimento = true;
-            limparWatchdogEnvio();
-
-            // A partir deste ponto, o envio do pedido já foi confirmado como recebido
-            pedidoJaConfirmado = true;
-            envioEmAndamento = false;
-            naAbaPagamento = true;
-            atualizarEstadoBotaoConfirmar();
-            exibirIndicadorProcessamentoInline(
-                "Pedido confirmado! Preparando pagamento...",
-                "Recebimento confirmado. Abrindo a tela de pagamentos...",
-                92
-            );
-
-            let avisoPosEnvio = "";
-            try {
-                geradorComprovantePDF(dadosComprovante);
-            } catch (errPdf) {
-                console.error("Erro posterior ao envio (comprovante PDF):", errPdf);
-                avisoPosEnvio = "Seu pedido já foi enviado e recebido com sucesso. Houve um problema ao gerar o comprovante PDF automático, mas você pode realizar o pagamento normalmente abaixo.";
+        setTimeout(() => {
+            renderizarTelaPagamento(novaSessao);
+            if (telaSucesso) {
+                telaSucesso.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-
-            try {
-                renderizarTelaPagamentoExistente(snapshot, protocolo, avisoPosEnvio);
-                ocultarIndicadorProcessamentoInline();
-            } catch (errPag) {
-                console.error("Erro ao carregar tela de pagamento:", errPag);
-                ocultarIndicadorProcessamentoInline();
-                selecionarAbaPrincipal("fazer-pedido", false);
-                if (formImpressao) formImpressao.classList.add("hidden");
-                if (telaSucesso) {
-                    const avisoEl = document.getElementById("avisoPosEnvioTelaPagamento");
-                    if (avisoEl) {
-                        avisoEl.innerText = "Seu pedido já foi enviado e recebido com sucesso. Ocorreu um erro ao exibir parte da tela de pagamento, mas seu pedido não precisa ser reenviado.";
-                        avisoEl.classList.remove("hidden");
-                    }
-                    telaSucesso.classList.remove("hidden");
-                }
-            }
-        };
-
-        const iframeEl = document.getElementById("hidden_iframe");
-        if (iframeEl) {
-            iframeEl.onload = function () {
-                if (!envioEmAndamento || pedidoJaConfirmado) return;
-                concluirRecebimentoPedido();
-            };
-            iframeEl.onerror = function () {
-                if (pedidoJaConfirmado || finalizadoRecebimento) return;
-                exibirFalhaRealNoEnvio("Não foi possível confirmar o recebimento do envio. Verifique sua conexão e tente novamente.");
-            };
-        }
-
-        // Watchdog de confirmação: em envios via iframe cross-origin (formsubmit.co),
-        // alguns navegadores ou respostas podem não disparar load de forma padrão após o POST.
-        // Aguardamos 4.5s para o load normal e, se o POST foi disparado sem erro síncrono,
-        // confirmamos o recebimento com segurança em vez de acusar falha indevida.
-        limparWatchdogEnvio();
-        timeoutEnvioWatchdog = setTimeout(function () {
-            if (!envioEmAndamento || pedidoJaConfirmado || finalizadoRecebimento) return;
-            concluirRecebimentoPedido();
-        }, 4500);
-
-        try {
-            formImpressao.submit();
-            exibirIndicadorProcessamentoInline(
-                TEXTO_BOTAO_ENVIANDO,
-                "Aguardando confirmação do recebimento...",
-                65
-            );
-            return true;
-        } catch (errSubmit) {
-            exibirFalhaRealNoEnvio("Falha ao iniciar o envio do pedido. Seus dados continuam preservados na tela.");
-            return false;
-        }
+        }, 350);
     }
 
-    if (formImpressao) {
-        formImpressao.addEventListener("submit", function (e) {
+    function executarEnvioRealFormulario(dados) {
+        if (!form || envioEmAndamento || pedidoJaConfirmado) return;
+
+        envioEmAndamento = true;
+        dadosPedidoPendenteEnvio = dados;
+        atualizarEstadoBotaoConfirmar();
+        limparEstadoEnvioInline();
+
+        if (indicadorProcessamentoInline) {
+            indicadorProcessamentoInline.classList.remove("hidden");
+        }
+        atualizarProgressoEnvio(
+            "Enviando seu pedido...",
+            "Enviando os dados e aguardando confirmação do servidor...",
+            45
+        );
+
+        prepararCamposOcultosEnvio(dados);
+
+        if (timeoutEnvioWatchdog) {
+            clearTimeout(timeoutEnvioWatchdog);
+        }
+        timeoutEnvioWatchdog = setTimeout(() => {
+            if (envioEmAndamento && !pedidoJaConfirmado) {
+                mostrarErroEnvioInline("O envio demorou mais que o esperado ou não recebeu confirmação do servidor. Verifique sua conexão e tente novamente.");
+            }
+        }, 25000);
+
+        form.submit();
+    }
+
+    if (form) {
+        form.addEventListener("submit", function(e) {
             e.preventDefault();
 
             if (estaEmManutencao()) {
                 aplicarModoManutencaoUI();
+                abrirAvisoSite("Manutenção temporária", "O envio de pedidos pelo site está temporariamente suspenso devido à manutenção.");
                 return false;
             }
 
-            if (pedidoJaConfirmado || envioEmAndamento) {
+            if (envioEmAndamento || pedidoJaConfirmado) {
                 return false;
             }
 
-            const erros = validarFormularioCompleto();
-            if (erros.length > 0) {
-                alert("Por favor, revise os campos antes de continuar:\n\n• " + erros.join("\n• "));
+            const nome = document.getElementById("nome").value.trim();
+            const telefone = document.getElementById("telefone").value.trim();
+            if (!nome) {
+                abrirAvisoSite("Campo obrigatório", "Por favor, informe seu Nome Completo antes de confirmar o pedido.");
+                document.getElementById("nome").focus();
+                return false;
+            }
+            if (!telefone) {
+                abrirAvisoSite("Campo obrigatório", "Por favor, informe seu WhatsApp para Contato antes de confirmar o pedido.");
+                document.getElementById("telefone").focus();
                 return false;
             }
 
-            dadosPedidoPendenteEnvio = coletarSnapshotPedido();
-            return executarEnvioReal(dadosPedidoPendenteEnvio);
+            const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
+            const isPresencial = modalidadeVal === "presencial";
+            const isFolhaBranca = modalidadeVal === "folha_branca";
+
+            let totalPaginasDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1) || 1;
+            let copias = parseInt(inputQtd ? inputQtd.value : 1) || 1;
+            const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
+            const ladoSelecionado = ladoOpcaoObj ? ladoOpcaoObj.value : "Frente";
+            const ehFrenteVerso = ladoSelecionado === "Frente e verso";
+
+            if (!isFolhaBranca && !isPresencial && !modoTextoDireto) {
+                if (arquivosSelecionadosLista.length === 0) {
+                    abrirAvisoSite("Arquivo obrigatório", "Por favor, anexe pelo menos um arquivo (PDF, JPG, JPEG ou PNG) ou mude para a opção de colar texto.");
+                    return false;
+                }
+                for (const item of arquivosSelecionadosLista) {
+                    const ef = obterPaginasEfetivasArquivo(item);
+                    if (ef.erro || ef.qtdSelecionada < 1) {
+                        abrirAvisoSite("Seleção de páginas inválida", `Verifique as páginas do arquivo "${item.file.name}": ${ef.erro || "selecione ao menos 1 página."}`);
+                        return false;
+                    }
+                }
+            }
+
+            if (!isFolhaBranca && !isPresencial && modoTextoDireto) {
+                const txtDireto = document.getElementById("textoDireto").value.trim();
+                if (!txtDireto) {
+                    abrirAvisoSite("Texto obrigatório", "Por favor, cole o texto que deseja imprimir antes de confirmar o pedido.");
+                    return false;
+                }
+            }
+
+            let folhasFisicasTotais = 0;
+            if (isFolhaBranca) {
+                folhasFisicasTotais = parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : 1) || 1;
+            } else {
+                const folhasPorCopia = ehFrenteVerso ? Math.ceil(totalPaginasDoc / 2) : totalPaginasDoc;
+                folhasFisicasTotais = folhasPorCopia * copias;
+            }
+
+            const totalFinal = calcularValor();
+            const formaPagamentoObj = document.querySelector('input[name="Forma de Pagamento"]:checked');
+            const formaPagamento = formaPagamentoObj ? formaPagamentoObj.value : "PIX";
+            const fidSim = document.getElementById("fidelidadeSim");
+            const fidIdent = document.getElementById("fidelidadeIdentificacao");
+            const fidelidadeTexto = (fidSim && fidSim.checked)
+                ? (fidIdent && fidIdent.value.trim() ? `Sim (${fidIdent.value.trim()})` : "Sim, quero participar!")
+                : "Não, obrigado.";
+
+            const servicoLabel = isFolhaBranca
+                ? "Folha Sulfite Branca A4"
+                : (isPresencial ? `Fotocópia / Xerox (${totalPaginasDoc * copias} págs)` : `Impressão A4 (${totalPaginasDoc * copias} págs)`);
+
+            const dadosPreparados = {
+                nome,
+                telefone,
+                isFolhaBranca,
+                isPresencial,
+                totalPaginasDoc,
+                copias,
+                ladoSelecionado,
+                ehFrenteVerso,
+                folhasFisicasTotais,
+                totalFinal,
+                formaPagamento,
+                fidelidadeTexto,
+                servicoLabel
+            };
+
+            persistirContatoLocalSeAtivo();
+
+            const sessaoExistente = lerSessaoPagamentoSalva();
+            if (sessaoExistente && !sessaoExistente.expirado && (sessaoExistente.expiresAt - Date.now()) > 0 && !sessaoExistente.confirmadoPeloCliente) {
+                const valorAnterior = Number(sessaoExistente.totalFinal || 0);
+                const combinado = valorAnterior + totalFinal;
+                abrirConfirmacaoSite(
+                    "Pedido anterior aguardando pagamento",
+                    `Você possui um pedido anterior aguardando pagamento no valor de R$ ${valorAnterior.toFixed(2).replace('.', ',')}.\n\n` +
+                    `Pedido anterior: R$ ${valorAnterior.toFixed(2).replace('.', ',')}\n` +
+                    `Novo pedido: R$ ${totalFinal.toFixed(2).replace('.', ',')}\n` +
+                    `Total combinado (se pagar juntos): R$ ${combinado.toFixed(2).replace('.', ',')}\n\n` +
+                    `Como deseja prosseguir?`,
+                    [
+                        {
+                            label: `Pagar juntos (R$ ${combinado.toFixed(2).replace('.', ',')})`,
+                            primario: true,
+                            onClick: function () {
+                                dadosPreparados.totalFinal = combinado;
+                                executarEnvioRealFormulario(dadosPreparados);
+                            }
+                        },
+                        {
+                            label: "Continuar separadamente",
+                            primario: false,
+                            onClick: function () {
+                                executarEnvioRealFormulario(dadosPreparados);
+                            }
+                        }
+                    ]
+                );
+                return false;
+            }
+
+            executarEnvioRealFormulario(dadosPreparados);
+            return false;
         });
     }
 
+    const hiddenIframe = document.getElementById("hidden_iframe");
+    if (hiddenIframe) {
+        hiddenIframe.addEventListener("load", function() {
+            if (!envioEmAndamento || pedidoJaConfirmado) return;
+            concluirConfirmacaoEnvio();
+        });
+    }
+
+    function copiarChavePix() {
+        const copyText = document.getElementById("chavePixInput");
+        const btnCopiar = document.getElementById("btnCopiarPix");
+        if (!copyText) return;
+
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                if (btnCopiar) {
+                    const textoOriginal = btnCopiar.innerHTML;
+                    btnCopiar.innerHTML = "✅ Chave PIX Copiada!";
+                    btnCopiar.style.background = "#10b981";
+                    setTimeout(() => {
+                        btnCopiar.innerHTML = textoOriginal;
+                        btnCopiar.style.background = "";
+                    }, 3000);
+                }
+                mostrarNotificacaoSite("Chave PIX copiada para a área de transferência.");
+            });
+        } else {
+            document.execCommand("copy");
+            if (btnCopiar) {
+                btnCopiar.innerHTML = "✅ Chave PIX Copiada!";
+                btnCopiar.style.background = "#10b981";
+            }
+            mostrarNotificacaoSite("Chave PIX copiada.");
+        }
+    }
+
     function reiniciarNovoPedido() {
-        permitirSaida = true;
+        limparSessaoPagamento();
+        permitirSaida = false;
         naAbaPagamento = false;
         envioEmAndamento = false;
         pedidoJaConfirmado = false;
         dadosPedidoPendenteEnvio = null;
-        limparWatchdogEnvio();
 
-        ocultarIndicadorProcessamentoInline();
-        ocultarFalhaRealNoEnvio();
-        const avisoEl = document.getElementById("avisoPosEnvioTelaPagamento");
-        if (avisoEl) {
-            avisoEl.innerText = "";
-            avisoEl.classList.add("hidden");
+        if (form) {
+            form.reset();
+            form.classList.remove("hidden");
         }
-
-        if (telaSucesso) telaSucesso.classList.add("hidden");
-        if (formImpressao) {
-            formImpressao.reset();
-            formImpressao.classList.remove("hidden");
+        if (telaSucesso) {
+            telaSucesso.classList.add("hidden");
         }
         ocultarPreviewA4();
+        limparEstadoEnvioInline();
         carregarContatoSalvoNaVisita();
-        calcularValor();
-        aplicarModoManutencaoUI();
-        selecionarAbaPrincipal("fazer-pedido", true);
 
-        setTimeout(() => { permitirSaida = false; }, 1000);
+        if (selectModalidade) selectModalidade.value = "digital";
+        if (selectTipoPapel) selectTipoPapel.value = "75g";
+        if (inputFolhasAvulsas75) inputFolhasAvulsas75.value = "0";
+        if (inputFolhasAvulsas120) inputFolhasAvulsas120.value = "0";
+
+        const fidDet = document.getElementById("fidelidadeCamposDetalhes");
+        if (fidDet) fidDet.classList.add("hidden");
+
+        ativarAbaPorId("fazer-pedido", true);
+        calcularValor();
+        atualizarEstadoBotaoConfirmar();
     }
 
-    document.addEventListener("DOMContentLoaded", function() {
-        montarAvataresFixosWelly();
-        aplicarModoManutencaoUI();
-        selecionarAbaPrincipal(obterAbaSalva(), false);
+    // =========================================================================
+    // INICIALIZAÇÃO GERAL DO SITE
+    // =========================================================================
+    (function inicializarSiteWelGrafx() {
+        const sessaoSalva = lerSessaoPagamentoSalva();
+        if (sessaoSalva && !estaEmManutencao()) {
+            const restante = (sessaoSalva.expiresAt || 0) - Date.now();
+            if (sessaoSalva.expirado || restante <= 0) {
+                ativarAbaPorId("fazer-pedido", false);
+                calcularValor();
+                gerenciadorVerificacaoSite.iniciar();
+                tratarExpiracaoPrazoPagamento();
+                return;
+            } else {
+                sessaoPagamentoAtiva = sessaoSalva;
+                ativarAbaPorId("fazer-pedido", false);
+                renderizarTelaPagamento(sessaoSalva);
+                gerenciadorVerificacaoSite.iniciar();
+                return;
+            }
+        }
+
+        const abaInicial = obterAbaSalva();
+        ativarAbaPorId(abaInicial, false);
         inicializarContatoStorage();
         calcularValor();
         gerenciadorVerificacaoSite.iniciar();
-
-        if (!estaEmManutencao()) {
-            try {
-                if (!sessionStorage.getItem("welgrafx_atualizacao_vista")) {
-                    const popupAtual = document.getElementById("popupAtualizacao");
-                    if (popupAtual) popupAtual.classList.add("active");
-                }
-            } catch (_) {}
-        }
-    });
+        inicializarAvisoPapel120g();
+        inicializarTutorialVisual();
+    })();
 </script>
 </body>
 </html>
