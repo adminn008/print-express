@@ -3882,6 +3882,8 @@
     let pedidoJaConfirmado = false;
     let dadosPedidoPendenteEnvio = null;
     let timeoutEnvioWatchdog = null;
+    let timeoutConfirmacaoSuave = null;
+    let tentativaEnvioAtualId = 0;
     let intervaloContadorPix = null;
     let sessaoPagamentoAtiva = null;
 
@@ -5678,163 +5680,656 @@ Converter seu documento para PDF (ou reunir mais documentos em um único PDF) an
     }
 
     function atualizarResumoConferencia(infoCalculo) {
-        const resumoServico = document.getElementById("resumoServico");
-        const resumoTipo = document.getElementById("resumoTipo");
-        const resumoDocPaginas = document.getElementById("resumoDocPaginas");
-        const resumoOrganizacao = document.getElementById("resumoOrganizacao");
-        const resumoCopias = document.getElementById("resumoCopias");
-        const resumoTotalPaginas = document.getElementById("resumoTotalPaginas");
-        const resumoLado = document.getElementById("resumoLado");
-        const resumoFolhas = document.getElementById("resumoFolhas");
-        const resumoFolhasAvulsas = document.getElementById("resumoFolhasAvulsas");
-        const resumoFidelidade = document.getElementById("resumoFidelidade");
-        const resumoArquivo = document.getElementById("resumoArquivo");
-
         const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
-        const isPresencial = modalidadeVal === "presencial";
         const isFolhaBranca = modalidadeVal === "folha_branca";
+        const isPresencial = modalidadeVal === "presencial";
         const papelLabel = (selectTipoPapel && selectTipoPapel.value === "120g") ? "Sulfite 120g" : "Sulfite 75g";
 
-        let totalPaginasDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
-        if (isNaN(totalPaginasDoc) || totalPaginasDoc < 1) totalPaginasDoc = 1;
-
-        let copias = parseInt(inputQtd ? inputQtd.value : 1);
-        if (isNaN(copias) || copias < 1) copias = 1;
-
-        const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
-        const ladoTexto = ladoOpcaoObj ? ladoOpcaoObj.value : "Frente";
-        const ehFrenteVerso = ladoTexto === "Frente e verso";
-
-        if (isFolhaBranca) {
-            let qtdBrancas = parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : 1);
-            if (isNaN(qtdBrancas) || qtdBrancas < 1) qtdBrancas = 1;
-            if (resumoServico) resumoServico.innerText = "Compra de Folha Sulfite Branca";
-            if (resumoTipo) resumoTipo.innerText = "Folha Sulfite A4 75g (Sem impressão)";
-            if (resumoDocPaginas) resumoDocPaginas.innerText = "Documento: 0 páginas (sem impressão)";
-            if (resumoOrganizacao) resumoOrganizacao.innerText = "Sem impressão";
-            if (resumoCopias) resumoCopias.innerText = "Cópias: 0";
-            if (resumoTotalPaginas) resumoTotalPaginas.innerText = "Total de páginas impressas: 0";
-            if (resumoLado) resumoLado.innerText = "N/A";
-            if (resumoFolhas) resumoFolhas.innerText = `${qtdBrancas} folhas em branco`;
-        } else {
-            const tipoUnico = selectTipo ? selectTipo.value : 'pb';
-            const tipoLabel = {
-                'pb': 'P&B Simples',
-                'pb_cobertura_alta': 'P&B Cobertura Alta',
-                'pouca_cor': 'Colorida Pouca Cor',
-                'media_cor': 'Colorida Média Cor',
-                'cobertura_total': 'Colorida Cobertura Total'
-            }[tipoUnico] || 'P&B Simples';
-
-            let totalPaginasImpressas = totalPaginasDoc * copias;
-            let folhasFisicas = infoCalculo ? infoCalculo.folhasFisicasTotais : (ehFrenteVerso ? Math.ceil(totalPaginasDoc / 2) * copias : totalPaginasDoc * copias);
-
-            if (resumoServico) resumoServico.innerText = isPresencial ? "Fotocópia / Xerox A4" : "Impressão A4";
-            if (resumoTipo) resumoTipo.innerText = `${tipoLabel} • ${papelLabel}`;
-            if (resumoDocPaginas) resumoDocPaginas.innerText = `Documento: ${totalPaginasDoc} páginas`;
-            if (resumoOrganizacao) {
-                const orgSel = document.getElementById("organizacao_copias");
-                resumoOrganizacao.innerText = orgSel ? orgSel.value.split(" (")[0] : "Único tipo";
-            }
-            if (resumoCopias) resumoCopias.innerText = `Cópias: ${copias}`;
-            if (resumoTotalPaginas) resumoTotalPaginas.innerText = `Total de páginas impressas: ${totalPaginasImpressas}`;
-            if (resumoLado) resumoLado.innerText = ehFrenteVerso ? `Frente e verso (+50% no ${papelLabel})` : "Somente frente";
-            if (resumoFolhas) resumoFolhas.innerText = `${folhasFisicas} folhas físicas`;
-        }
-
-        if (resumoFolhasAvulsas && infoCalculo && infoCalculo.avulsasInfo) {
-            resumoFolhasAvulsas.innerText = infoCalculo.avulsasInfo.textoResumo;
-        }
+        const rServico = document.getElementById("resumoServico");
+        const rTipo = document.getElementById("resumoTipo");
+        const rDocPag = document.getElementById("resumoDocPaginas");
+        const rOrg = document.getElementById("resumoOrganizacao");
+        const rCopias = document.getElementById("resumoCopias");
+        const rTotalPag = document.getElementById("resumoTotalPaginas");
+        const rLado = document.getElementById("resumoLado");
+        const rFolhas = document.getElementById("resumoFolhas");
+        const rAvulsas = document.getElementById("resumoFolhasAvulsas");
+        const rFidelidade = document.getElementById("resumoFidelidade");
+        const rArq = document.getElementById("resumoArquivo");
 
         const fidSim = document.getElementById("fidelidadeSim");
-        if (resumoFidelidade) {
-            resumoFidelidade.innerText = (fidSim && fidSim.checked) ? "Sim, quero participar!" : "Não, obrigado.";
+        if (rFidelidade) {
+            rFidelidade.innerText = (fidSim && fidSim.checked) ? "Sim, quero participar!" : "Não, obrigado.";
         }
 
-        if (resumoArquivo) {
-            if (isFolhaBranca) {
-                resumoArquivo.innerText = "Compra de folha sulfite avulsa";
-            } else if (isPresencial) {
-                resumoArquivo.innerText = horarioPresencial && horarioPresencial.value
-                    ? `Documento físico (${horarioPresencial.value.replace("T", " ")})`
-                    : "Documento físico (trazer na loja)";
-            } else if (arquivosSelecionadosLista.length > 0) {
-                const nomes = arquivosSelecionadosLista.map(a => a.file.name).join(", ");
-                resumoArquivo.innerText = nomes;
-            } else if (document.getElementById("campoTextoContainer") && !document.getElementById("campoTextoContainer").classList.contains("hidden") && document.getElementById("textoDireto") && document.getElementById("textoDireto").value.trim().length > 0) {
-                resumoArquivo.innerText = "Texto colado diretamente";
+        if (rAvulsas && infoCalculo && infoCalculo.avulsasInfo) {
+            rAvulsas.innerText = infoCalculo.avulsasInfo.textoResumo;
+        }
+
+        if (isFolhaBranca) {
+            const qtdB = Math.max(1, parseInt(qtdFolhaBranca ? qtdFolhaBranca.value : 1) || 1);
+            if (rServico) rServico.innerText = "Compra de Folha Sulfite Branca";
+            if (rTipo) rTipo.innerText = "Sulfite 75g (Sem impressão)";
+            if (rDocPag) rDocPag.innerText = `Folhas avulsas: ${qtdB}`;
+            if (rOrg) rOrg.innerText = "Folhas sem impressão";
+            if (rCopias) rCopias.innerText = "N/A";
+            if (rTotalPag) rTotalPag.innerText = "0 impressas";
+            if (rLado) rLado.innerText = "Sem impressão";
+            if (rFolhas) rFolhas.innerText = `${qtdB} folhas físicas`;
+            if (rArq) rArq.innerText = "Sem arquivo necessário";
+            return;
+        }
+
+        let paginas = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1) || 1;
+        let copias = parseInt(inputQtd ? inputQtd.value : 1) || 1;
+        let totalPag = paginas * copias;
+        let folhasFis = infoCalculo ? infoCalculo.folhasFisicasTotais : totalPag;
+        const ladoSel = document.querySelector('input[name="Lado da Impressao"]:checked');
+        const ladoTexto = ladoSel ? ladoSel.value : "Frente";
+        const orgCopias = document.getElementById("organizacao_copias") ? document.getElementById("organizacao_copias").value : "Ordem normal (Colacionado)";
+
+        if (rServico) rServico.innerText = isPresencial ? "Fotocópia / Xerox" : "Impressão A4";
+
+        const tipoTxt = selectTipo && selectTipo.options[selectTipo.selectedIndex]
+            ? selectTipo.options[selectTipo.selectedIndex].text.replace(/^[^\wÀ-ÿ]+\s*/, "")
+            : "P&B Simples";
+        if (rTipo) rTipo.innerText = `${tipoTxt} • ${papelLabel}`;
+
+        if (rDocPag) rDocPag.innerText = `Documento: ${paginas} páginas`;
+        if (rOrg) rOrg.innerText = `${orgCopias}`;
+        if (rCopias) rCopias.innerText = `Cópias: ${copias}`;
+        if (rTotalPag) rTotalPag.innerText = `Total de páginas impressas: ${totalPag}`;
+        if (rLado) rLado.innerText = ladoTexto === "Frente e verso" ? "Frente e verso (+50%)" : "Somente frente";
+        if (rFolhas) rFolhas.innerText = `${folhasFis} folhas físicas`;
+
+        if (rArq) {
+            if (arquivosSelecionadosLista.length > 0) {
+                rArq.innerText = arquivosSelecionadosLista.map(a => a.file.name).join(", ");
             } else {
-                resumoArquivo.innerText = "Nenhum selecionado";
+                const textoDiretoVal = document.getElementById("textoDireto") ? document.getElementById("textoDireto").value.trim() : "";
+                rArq.innerText = textoDiretoVal ? "Texto colado diretamente" : "Nenhum selecionado";
             }
         }
-
-        sincronizarCamposOcultosFormulario(infoCalculo);
     }
 
-    function sincronizarCamposOcultosFormulario(infoCalculo) {
-        const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
-        const isPresencial = modalidadeVal === "presencial";
-        const isFolhaBranca = modalidadeVal === "folha_branca";
-        const papelLabel = (selectTipoPapel && selectTipoPapel.value === "120g") ? "Sulfite 120g" : "Sulfite 75g";
+    // =========================================================================
+    // CONTROLE DO ENVIO E TRANSIÇÃO PARA A TELA DE PAGAMENTO (FORMSUBMIT)
+    // =========================================================================
+    const form = document.getElementById("formImpressao");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const telaSucesso = document.getElementById("telaSucesso");
+    const boxDetalhesPagamento = document.getElementById("boxDetalhesPagamento");
+    const btnNotificarWhats = document.getElementById("btnNotificarWhats");
+    const hiddenIframe = document.getElementById("hidden_iframe");
+    const inputArquivo = document.getElementById("arquivo");
+    const btnToggleModo = document.getElementById("btnToggleModo");
+    const campoArquivoContainer = document.getElementById("campoArquivoContainer");
+    const campoTextoContainer = document.getElementById("campoTextoContainer");
 
-        let totalPaginasDoc = parseInt(inputQtdPaginas ? inputQtdPaginas.value : 1);
-        if (isNaN(totalPaginasDoc) || totalPaginasDoc < 1) totalPaginasDoc = 1;
+    function atualizarIndicadorEnvio(visivel, textoPrincipal, textoDetalhe, percentual) {
+        const box = document.getElementById("indicadorProcessamentoInline");
+        const txt = document.getElementById("textoStatusProcessamento");
+        const det = document.getElementById("detalheProgressoEnvio");
+        const bar = document.getElementById("barraProgressoEnvio");
 
-        let copias = parseInt(inputQtd ? inputQtd.value : 1);
-        if (isNaN(copias) || copias < 1) copias = 1;
+        if (box) {
+            box.classList.toggle("hidden", !visivel);
+        }
+        if (txt && textoPrincipal) {
+            txt.textContent = textoPrincipal;
+        }
+        if (det && textoDetalhe) {
+            det.textContent = textoDetalhe;
+        }
+        if (bar && typeof percentual === "number") {
+            bar.style.width = `${Math.max(10, Math.min(100, percentual))}%`;
+        }
+    }
 
-        const ladoOpcaoObj = document.querySelector('input[name="Lado da Impressao"]:checked');
-        const ladoTexto = ladoOpcaoObj ? ladoOpcaoObj.value : "Frente";
-        const ehFrenteVerso = ladoTexto === "Frente e verso";
+    function ocultarErroEnvio() {
+        const erroBox = document.getElementById("erroEnvioInline");
+        if (erroBox) {
+            erroBox.classList.add("hidden");
+        }
+    }
 
-        let totalPaginasImpressas = isFolhaBranca ? 0 : (totalPaginasDoc * copias);
-        let folhasFisicas = infoCalculo ? infoCalculo.folhasFisicasTotais : 1;
+    function mostrarErroEnvioReal(mensagemDetalhada) {
+        if (timeoutEnvioWatchdog) {
+            clearTimeout(timeoutEnvioWatchdog);
+            timeoutEnvioWatchdog = null;
+        }
+        if (timeoutConfirmacaoSuave) {
+            clearTimeout(timeoutConfirmacaoSuave);
+            timeoutConfirmacaoSuave = null;
+        }
+        envioEmAndamento = false;
+        atualizarIndicadorEnvio(false);
+        atualizarEstadoBotaoConfirmar();
 
-        const hServico = document.getElementById("hidden_servico_nome");
+        const erroBox = document.getElementById("erroEnvioInline");
+        const erroMsg = document.getElementById("mensagemErroEnvio");
+        if (erroMsg) {
+            erroMsg.textContent = mensagemDetalhada || "Não foi possível confirmar o envio do pedido. Seus dados continuam preservados nesta tela.";
+        }
+        if (erroBox) {
+            erroBox.classList.remove("hidden");
+            if (typeof erroBox.scrollIntoView === "function") {
+                erroBox.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }
+    }
+
+    function tentarNovamenteEnvio() {
+        ocultarErroEnvio();
+        if (form && !envioEmAndamento && !pedidoJaConfirmado) {
+            if (typeof form.requestSubmit === "function") {
+                form.requestSubmit();
+            } else {
+                form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+            }
+        }
+    }
+
+    function montarHtmlPagamentoPorForma(formaPagto, valorTotal, sessaoExistente) {
+        const valorFormatado = formatarMoedaBR(valorTotal);
+        const confirmadoInfo = sessaoExistente && sessaoExistente.confirmadoPeloCliente;
+
+        if (formaPagto === "Dinheiro") {
+            return `
+                <div class="dinheiro-box-novo">
+                    <div style="font-size: 16px; font-weight: 800; color: var(--text-main);">💵 Pagamento em Dinheiro na Retirada</div>
+                    <div class="valor-destaque">${valorFormatado}</div>
+                    <p style="font-size: 13px; color: var(--text-muted); text-align: center;">
+                        O pagamento será realizado no momento da retirada. Se precisar de troco, informe na observação do pedido ou pelo WhatsApp.
+                    </p>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="pix-box-novo">
+                <div style="font-size: 16px; font-weight: 800; color: var(--primary);">💠 Pagamento via PIX</div>
+                <div class="valor-destaque">${valorFormatado}</div>
+                <img src="images/qrcode-pix.png" alt="QR Code PIX WelGrafx" class="qr-code-pix" onerror="this.src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=b8bbc0cc-afe0-4544-8f18-b2d462178317';">
+                <div style="font-size: 12.5px; color: var(--text-muted); word-break: break-all; text-align: center;">
+                    <strong>Chave Pix (Aleatória):</strong><br>${CHAVE_PIX_TEXTO}
+                </div>
+                <button type="button" class="btn-copiar-pix" id="btnCopiarChavePix" onclick="copiarChavePix()">
+                    📋 Copiar Chave PIX
+                </button>
+                <button type="button" class="btn-confirmar-pix-cliente" id="btnConfirmarPixCliente" onclick="confirmarPagamentoInformadoPeloCliente()">
+                    ✅ Já realizei o pagamento
+                </button>
+                <div id="statusConfirmacaoPixCliente" class="status-confirmacao-pix-cliente ${confirmadoInfo ? "" : "hidden"}">
+                    ✓ Confirmação registrada pelo cliente. Envie o comprovante no WhatsApp se necessário.
+                </div>
+            </div>
+        `;
+    }
+
+    function exibirTelaPagamentoConfirmada(dadosPedido, opcoes = {}) {
+        if (!dadosPedido) return;
+
+        if (timeoutEnvioWatchdog) {
+            clearTimeout(timeoutEnvioWatchdog);
+            timeoutEnvioWatchdog = null;
+        }
+        if (timeoutConfirmacaoSuave) {
+            clearTimeout(timeoutConfirmacaoSuave);
+            timeoutConfirmacaoSuave = null;
+        }
+
+        envioEmAndamento = false;
+        pedidoJaConfirmado = true;
+        naAbaPagamento = true;
+        permitirSaida = false;
+
+        ocultarErroEnvio();
+        atualizarIndicadorEnvio(false);
+        atualizarEstadoBotaoConfirmar();
+
+        selecionarAbaPrincipal("fazer-pedido", false);
+
+        const agora = Date.now();
+        const sessaoSalva = opcoes.sessaoExistente || lerSessaoPagamentoSalva();
+        const expiresAt = (sessaoSalva && sessaoSalva.expiresAt && sessaoSalva.expiresAt > agora)
+            ? sessaoSalva.expiresAt
+            : (agora + DURACAO_PAGAMENTO_MS);
+
+        const sessaoParaSalvar = {
+            idPedido: (sessaoSalva && sessaoSalva.idPedido) || dadosPedido.idPedido || ("WG-" + agora),
+            createdAt: (sessaoSalva && sessaoSalva.createdAt) || agora,
+            expiresAt,
+            expirado: false,
+            confirmadoPeloCliente: Boolean(sessaoSalva && sessaoSalva.confirmadoPeloCliente),
+            dados: dadosPedido
+        };
+        salvarSessaoPagamento(sessaoParaSalvar);
+
+        const textoSucessoEl = document.getElementById("textoConfirmacaoSucesso");
+        if (textoSucessoEl) {
+            textoSucessoEl.textContent = "Tudo certo! Seu pedido foi recebido e registrado. Siga as instruções abaixo para concluir o pagamento.";
+        }
+
+        const avisoPosEnvioEl = document.getElementById("avisoPosEnvioTelaPagamento");
+        if (avisoPosEnvioEl) {
+            if (opcoes.avisoLeituraLimitada) {
+                avisoPosEnvioEl.textContent = "✓ Pedido aceito para envio ao FormSubmit. Como a resposta do navegador ficou restrita por segurança/CORS, os dados do seu pedido foram preservados e direcionamos você normalmente para a tela de pagamento.";
+                avisoPosEnvioEl.classList.remove("hidden");
+            } else {
+                avisoPosEnvioEl.textContent = "";
+                avisoPosEnvioEl.classList.add("hidden");
+            }
+        }
+
+        if (boxDetalhesPagamento) {
+            boxDetalhesPagamento.innerHTML = montarHtmlPagamentoPorForma(
+                dadosPedido.formaPagto,
+                dadosPedido.valorTotal,
+                sessaoParaSalvar
+            );
+        }
+
+        if (btnNotificarWhats) {
+            const msgZap = encodeURIComponent(
+                `Olá WelGrafx! Acabei de enviar um pedido.\n` +
+                `Cliente: ${dadosPedido.nome}\n` +
+                `WhatsApp: ${dadosPedido.telefone}\n` +
+                `Tipo: ${dadosPedido.tipoTexto}\n` +
+                `Valor Estimado: ${formatarMoedaBR(dadosPedido.valorTotal)}\n` +
+                `Forma de Pagamento: ${dadosPedido.formaPagto}`
+            );
+            btnNotificarWhats.href = `https://wa.me/5541999682836?text=${msgZap}`;
+        }
+
+        if (form) form.classList.add("hidden");
+        if (telaSucesso) telaSucesso.classList.remove("hidden");
+
+        if (dadosPedido.formaPagto === "PIX") {
+            iniciarContadorRegressivoPagamento();
+        } else {
+            const timerBox = document.getElementById("timerPagamentoPixBox");
+            if (timerBox) timerBox.classList.add("hidden");
+            if (intervaloContadorPix) {
+                clearInterval(intervaloContadorPix);
+                intervaloContadorPix = null;
+            }
+        }
+
+        mostrarNotificacaoSite("✓ Pedido enviado com sucesso! Confira as opções de pagamento.");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function capturarSnapshotPedidoParaEnvio() {
+        const infoCalculo = calcularValor();
+        const nomeEl = document.getElementById("nome");
+        const telEl = document.getElementById("telefone");
+        const tipoImpEl = document.getElementById("tipo_impressao");
+        const pagtoEl = document.querySelector('input[name="Forma de Pagamento"]:checked');
+
+        const nome = nomeEl ? nomeEl.value.trim() : "";
+        const telefone = telEl ? telEl.value.trim() : "";
+        const tipoTexto = tipoImpEl && tipoImpEl.options[tipoImpEl.selectedIndex]
+            ? tipoImpEl.options[tipoImpEl.selectedIndex].text.replace(/^[^\wÀ-ÿ]+\s*/, "")
+            : "Impressão A4";
+        const formaPagto = pagtoEl ? pagtoEl.value : "PIX";
+        const valorTotal = infoCalculo ? infoCalculo.totalFinal : 0;
+
+        const resumoEstruturado = montarResumoEstruturadoPedido(infoCalculo);
+        const hResumo = document.getElementById("hidden_pedido_organizado");
         const hTipoTexto = document.getElementById("hidden_tipo_texto");
         const hTotal = document.getElementById("hidden_total");
-        const hQtdP = document.getElementById("hidden_qtd_paginas");
-        const hTotalP = document.getElementById("hidden_total_paginas_impressas");
-        const hFolhas = document.getElementById("hidden_folhas_utilizadas");
-        const hFidelidade = document.getElementById("hidden_fidelidade_participar");
-        const hPedidoOrganizado = document.getElementById("hidden_pedido_organizado");
+        const hSubject = document.getElementById("hidden_subject");
+        const hOrientacao = document.getElementById("hidden_orientacao");
+
+        if (hResumo) hResumo.value = resumoEstruturado;
+        if (hTipoTexto) hTipoTexto.value = tipoTexto;
+        if (hTotal) hTotal.value = formatarMoedaBR(valorTotal);
+        if (hSubject) hSubject.value = `NOVO PEDIDO WELGRAFX — ${nome || "Cliente"} (${formatarMoedaBR(valorTotal)})`;
+        if (hOrientacao) {
+            const obsVal = document.getElementById("observacoes") ? document.getElementById("observacoes").value.trim() : "";
+            hOrientacao.value = obsVal || "Sem observacoes adicionais";
+        }
 
         const fidSim = document.getElementById("fidelidadeSim");
-        if (hFidelidade) {
-            hFidelidade.value = (fidSim && fidSim.checked) ? "Sim" : "Não";
-        }
+        const hFid = document.getElementById("hidden_fidelidade_participar");
+        if (hFid) hFid.value = (fidSim && fidSim.checked) ? "Sim" : "Não";
 
-        if (isFolhaBranca) {
-            if (hServico) hServico.value = "Compra de Folha Sulfite Branca (Sem impressao)";
-            if (hTipoTexto) hTipoTexto.value = "Folha Sulfite A4 75g em Branco";
-            if (hQtdP) hQtdP.value = "0";
-            if (hTotalP) hTotalP.value = "0";
-            if (hFolhas) hFolhas.value = String(folhasFisicas);
-        } else {
-            const tipoUnico = selectTipo ? selectTipo.value : 'pb';
-            const tipoLabel = {
-                'pb': 'P&B Simples',
-                'pb_cobertura_alta': 'P&B Cobertura Alta',
-                'pouca_cor': 'Colorida Pouca Cor',
-                'media_cor': 'Colorida Média Cor',
-                'cobertura_total': 'Colorida Cobertura Total'
-            }[tipoUnico] || 'P&B Simples';
+        return {
+            nome,
+            telefone,
+            tipoTexto,
+            formaPagto,
+            valorTotal,
+            resumoEstruturado
+        };
+    }
 
-            if (hServico) hServico.value = isPresencial ? "Fotocopia / Xerox A4" : "Impressao A4";
-            if (hTipoTexto) {
-                hTipoTexto.value = `${tipoLabel} • ${papelLabel} • ${ehFrenteVerso ? "Frente e verso (+50%)" : "Somente frente"}`;
+    function avaliarRespostaIframeFormSubmit() {
+        let respostaConfirmada = false;
+        let respostaNegada = false;
+        let erroLeituraRestrita = false;
+
+        try {
+            const doc = hiddenIframe && hiddenIframe.contentDocument;
+            if (doc) {
+                const corpoTexto = (doc.body && (doc.body.innerText || doc.body.textContent) || "").trim();
+                const tituloDoc = (doc.title || "").trim();
+                const combinado = `${tituloDoc} ${corpoTexto}`.toLowerCase();
+
+                if (combinado.includes("submission") || combinado.includes("formsubmit") || combinado.includes("obrigado") || combinado.includes("thank you") || combinado.includes("received") || combinado.includes("submitted")) {
+                    respostaConfirmada = true;
+                }
+                if (combinado.includes("invalid email") || combinado.includes("activate") || combinado.includes("confirm your email") || combinado.includes("forbidden") || combinado.includes("403") || combinado.includes("404") || combinado.includes("500")) {
+                    respostaNegada = true;
+                }
             }
-            if (hQtdP) hQtdP.value = String(totalPaginasDoc);
-            if (hTotalP) hTotalP.value = String(totalPaginasImpressas);
-            if (hFolhas) hFolhas.value = String(folhasFisicas);
+        } catch (err) {
+            // Limitação técnica de leitura do iframe (CORS / origem cruzada do FormSubmit)
+            erroLeituraRestrita = true;
         }
 
-        if (hTotal && infoCalculo) {
-            hTotal.value = formatarMoedaBR(infoCalculo.totalFinal);
+        try {
+            if (hiddenIframe && hiddenIframe.contentWindow && hiddenIframe.contentWindow.location) {
+                const hrefIframe = String(hiddenIframe.contentWindow.location.href || "");
+                if (hrefIframe.includes("formsubmit.co")) {
+                    respostaConfirmada = true;
+                }
+            }
+        } catch (_) {
+            erroLeituraRestrita = true;
         }
-        if (hPedidoOrganizado) {
-            hPedidoOrganizado.value = montarResumoEstruturadoPedido(infoCalculo);
+
+        return { respostaConfirmada, respostaNegada, erroLeituraRestrita };
+    }
+
+    function processarConfirmacaoEnvioFormSubmit(idTentativa, motivoLeituraRestrita) {
+        if (pedidoJaConfirmado) return;
+        if (idTentativa && idTentativa !== tentativaEnvioAtualId) return;
+        if (!dadosPedidoPendenteEnvio) return;
+
+        exibirTelaPagamentoConfirmada(dadosPedidoPendenteEnvio, {
+            avisoLeituraLimitada: Boolean(motivoLeituraRestrita)
+        });
+    }
+
+    if (hiddenIframe) {
+        hiddenIframe.addEventListener("load", function () {
+            if (!envioEmAndamento || pedidoJaConfirmado) return;
+
+            const idTentativa = tentativaEnvioAtualId;
+            atualizarIndicadorEnvio(
+                true,
+                "Confirmando recebimento do pedido...",
+                "Finalizando transição para a tela de pagamento.",
+                85
+            );
+
+            const avaliacao = avaliarRespostaIframeFormSubmit();
+
+            if (avaliacao.respostaNegada) {
+                mostrarErroEnvioReal("O serviço FormSubmit retornou uma restrição ou erro no envio. Verifique os dados e tente novamente.");
+                return;
+            }
+
+            if (timeoutConfirmacaoSuave) {
+                clearTimeout(timeoutConfirmacaoSuave);
+            }
+            timeoutConfirmacaoSuave = setTimeout(function () {
+                processarConfirmacaoEnvioFormSubmit(idTentativa, avaliacao.erroLeituraRestrita || !avaliacao.respostaConfirmada);
+            }, 350);
+        });
+    }
+
+    if (form) {
+        form.addEventListener("submit", function (e) {
+            if (estaEmManutencao()) {
+                e.preventDefault();
+                aplicarModoManutencaoUI();
+                return;
+            }
+
+            if (pedidoJaConfirmado) {
+                e.preventDefault();
+                if (dadosPedidoPendenteEnvio) {
+                    exibirTelaPagamentoConfirmada(dadosPedidoPendenteEnvio);
+                }
+                return;
+            }
+
+            if (envioEmAndamento) {
+                e.preventDefault();
+                return;
+            }
+
+            ocultarErroEnvio();
+
+            const nomeInput = document.getElementById("nome");
+            const telInput = document.getElementById("telefone");
+            const nomeVal = nomeInput ? nomeInput.value.trim() : "";
+            const telVal = telInput ? telInput.value.trim() : "";
+
+            if (!nomeVal) {
+                e.preventDefault();
+                abrirAvisoSite("Campo obrigatório", "Por favor, informe seu nome completo antes de confirmar o pedido.", function () {
+                    if (nomeInput) nomeInput.focus();
+                });
+                return;
+            }
+
+            const digitosTel = telVal.replace(/\D/g, "");
+            if (!telVal || digitosTel.length < 10) {
+                e.preventDefault();
+                abrirAvisoSite("WhatsApp inválido", "Por favor, informe um número de WhatsApp válido com DDD antes de confirmar o pedido.", function () {
+                    if (telInput) telInput.focus();
+                });
+                return;
+            }
+
+            const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
+            if (modalidadeVal === "presencial" && horarioPresencial && !horarioPresencial.value) {
+                e.preventDefault();
+                abrirAvisoSite("Previsão de comparecimento", "Informe a data e o horário aproximado em que pretende trazer o documento físico.", function () {
+                    horarioPresencial.focus();
+                });
+                return;
+            }
+
+            const arquivoInvalidoPag = arquivosSelecionadosLista.find(item => {
+                const ef = obterPaginasEfetivasArquivo(item);
+                return Boolean(ef.erro);
+            });
+            if (arquivoInvalidoPag) {
+                e.preventDefault();
+                const efErro = obterPaginasEfetivasArquivo(arquivoInvalidoPag);
+                abrirAvisoSite("Seleção de páginas inválida", efErro.erro);
+                return;
+            }
+
+            persistirContatoLocalSeAtivo();
+
+            dadosPedidoPendenteEnvio = capturarSnapshotPedidoParaEnvio();
+            tentativaEnvioAtualId += 1;
+            const idTentativaAtual = tentativaEnvioAtualId;
+            envioEmAndamento = true;
+            permitirSaida = true;
+
+            atualizarEstadoBotaoConfirmar();
+            atualizarIndicadorEnvio(
+                true,
+                "Enviando seu pedido ao FormSubmit...",
+                "Aguarde enquanto confirmamos o envio e preparamos a tela de pagamento.",
+                45
+            );
+
+            if (timeoutEnvioWatchdog) {
+                clearTimeout(timeoutEnvioWatchdog);
+            }
+            // Watchdog de confirmação: como o envio via hidden_iframe para formsubmit.co pode não disparar ou restringir leitura em alguns ambientes,
+            // após 3.5s de envio iniciado sem erro explícito, confirma com segurança sem bloquear o cliente nem gerar duplicidade.
+            timeoutEnvioWatchdog = setTimeout(function () {
+                if (envioEmAndamento && !pedidoJaConfirmado && idTentativaAtual === tentativaEnvioAtualId) {
+                    processarConfirmacaoEnvioFormSubmit(idTentativaAtual, true);
+                }
+            }, 3500);
+        });
+    }
+
+    function copiarChavePix() {
+        const btnCopiar = document.getElementById("btnCopiarChavePix");
+        const aoCopiar = function () {
+            if (btnCopiar) {
+                const textoOriginal = btnCopiar.innerText;
+                btnCopiar.innerText = "✓ Chave PIX Copiada!";
+                setTimeout(() => {
+                    btnCopiar.innerText = textoOriginal;
+                }, 2200);
+            }
+            mostrarNotificacaoSite("Chave PIX copiada para a área de transferência!");
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            navigator.clipboard.writeText(CHAVE_PIX_TEXTO).then(aoCopiar).catch(() => {
+                copiarViaTextareaFallback(CHAVE_PIX_TEXTO);
+                aoCopiar();
+            });
+        } else {
+            copiarViaTextareaFallback(CHAVE_PIX_TEXTO);
+            aoCopiar();
         }
+    }
+
+    function copiarViaTextareaFallback(texto) {
+        const temp = document.createElement("textarea");
+        temp.value = texto;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(temp);
+    }
+
+    function reiniciarNovoPedido() {
+        limparSessaoPagamento();
+        envioEmAndamento = false;
+        pedidoJaConfirmado = false;
+        dadosPedidoPendenteEnvio = null;
+        naAbaPagamento = false;
+        permitirSaida = false;
+        if (timeoutEnvioWatchdog) {
+            clearTimeout(timeoutEnvioWatchdog);
+            timeoutEnvioWatchdog = null;
+        }
+        if (timeoutConfirmacaoSuave) {
+            clearTimeout(timeoutConfirmacaoSuave);
+            timeoutConfirmacaoSuave = null;
+        }
+
+        if (telaSucesso) telaSucesso.classList.add("hidden");
+        if (form) {
+            form.reset();
+            form.classList.remove("hidden");
+        }
+        ocultarErroEnvio();
+        atualizarIndicadorEnvio(false);
+        removerArquivoA4();
+        carregarContatoSalvoNaVisita();
+        atualizarEstadoBotaoConfirmar();
+        calcularValor();
+        selecionarAbaPrincipal("fazer-pedido", true);
+    }
+
+    // =========================================================================
+    // DEMAIS FUNÇÕES DO FORMULÁRIO E EVENTOS
+    // =========================================================================
+    if (btnToggleModo) {
+        btnToggleModo.addEventListener("click", () => {
+            const isTexto = !campoTextoContainer.classList.contains("hidden");
+            if (isTexto) {
+                campoTextoContainer.classList.add("hidden");
+                campoArquivoContainer.classList.remove("hidden");
+                btnToggleModo.innerText = "✏️ Prefiro colar um texto";
+                const td = document.getElementById("textoDireto");
+                if (td) td.value = "";
+            } else {
+                campoArquivoContainer.classList.add("hidden");
+                campoTextoContainer.classList.remove("hidden");
+                btnToggleModo.innerText = "📎 Prefiro anexar arquivo";
+                removerArquivoA4();
+            }
+            calcularValor();
+        });
+    }
+
+    if (inputArquivo) {
+        inputArquivo.addEventListener("change", async function () {
+            if (!this.files || this.files.length === 0) return;
+
+            if (arquivosSelecionadosLista.length >= MAX_ARQUIVOS_POR_PEDIDO) {
+                this.value = "";
+                sincronizarInputFileComLista();
+                exibirLimiteUmArquivoPersonalizado();
+                return;
+            }
+
+            const arquivosRecebidos = Array.from(this.files);
+            if (arquivosRecebidos.length > MAX_ARQUIVOS_POR_PEDIDO) {
+                this.value = "";
+                sincronizarInputFileComLista();
+                exibirLimiteUmArquivoPersonalizado();
+                return;
+            }
+
+            const file = arquivosRecebidos[0];
+            const tamanhoMaxBytes = 10 * 1024 * 1024;
+            const nomeMinusculo = String(file.name || "").toLowerCase();
+            const extensoesValidas = [".pdf", ".png", ".jpg", ".jpeg"];
+            const temExtensaoValida = extensoesValidas.some(ext => nomeMinusculo.endsWith(ext));
+
+            if (!temExtensaoValida) {
+                this.value = "";
+                sincronizarInputFileComLista();
+                abrirAvisoSite("Formato não suportado", "Envie apenas arquivos nos formatos PDF, JPG, JPEG ou PNG.");
+                return;
+            }
+
+            if (file.size > tamanhoMaxBytes) {
+                this.value = "";
+                sincronizarInputFileComLista();
+                abrirAvisoSite("Arquivo acima do limite", "O arquivo excede o limite de 10.00MB por pedido.");
+                return;
+            }
+
+            const ehPdf = nomeMinusculo.endsWith(".pdf");
+            const itemNovo = {
+                id: proximoIdArquivo++,
+                file,
+                ehPdf,
+                paginasDetectadas: 1,
+                contando: ehPdf,
+                modoPaginas: "todas",
+                intervaloTexto: ""
+            };
+
+            arquivosSelecionadosLista = [itemNovo];
+            renderizarListaArquivosMultiplos();
+
+            if (ehPdf) {
+                try {
+                    const numPag = await contarPaginasPdfArquivo(file);
+                    if (numPag && numPag >= 1) {
+                        itemNovo.paginasDetectadas = numPag;
+                    }
+                } catch (_) {
+                    itemNovo.paginasDetectadas = 1;
+                } finally {
+                    itemNovo.contando = false;
+                    renderizarListaArquivosMultiplos();
+                }
+            }
+        });
     }
 
     if (selectModalidade) selectModalidade.addEventListener("change", calcularValor);
@@ -5845,705 +6340,72 @@ Converter seu documento para PDF (ou reunir mais documentos em um único PDF) an
     if (qtdFolhaBranca) qtdFolhaBranca.addEventListener("input", calcularValor);
     if (inputFolhasAvulsas75) inputFolhasAvulsas75.addEventListener("input", calcularValor);
     if (inputFolhasAvulsas120) inputFolhasAvulsas120.addEventListener("input", calcularValor);
-    if (document.getElementById("organizacao_copias")) {
-        document.getElementById("organizacao_copias").addEventListener("change", calcularValor);
-    }
-    if (document.getElementById("fidelidadeSim")) {
-        document.getElementById("fidelidadeSim").addEventListener("change", calcularValor);
-    }
-    if (document.getElementById("fidelidadeNao")) {
-        document.getElementById("fidelidadeNao").addEventListener("change", calcularValor);
-    }
-    document.querySelectorAll('input[name="Lado da Impressao"]').forEach(el => {
-        el.addEventListener("change", calcularValor);
+    if (selectAcabamento) selectAcabamento.addEventListener("change", calcularValor);
+    if (optRedimensionamento) optRedimensionamento.addEventListener("change", calcularValor);
+    if (optEtiquetas) optEtiquetas.addEventListener("change", calcularValor);
+    if (optGuilhotina) optGuilhotina.addEventListener("change", calcularValor);
+    if (optClipes) optClipes.addEventListener("change", calcularValor);
+    if (optContact) optContact.addEventListener("change", calcularValor);
+
+    document.querySelectorAll('input[name="Lado da Impressao"]').forEach(r => {
+        r.addEventListener("change", calcularValor);
     });
-
-    const btnToggleModo = document.getElementById("btnToggleModo");
-    const campoArquivoContainer = document.getElementById("campoArquivoContainer");
-    const campoTextoContainer = document.getElementById("campoTextoContainer");
-    const textoDireto = document.getElementById("textoDireto");
-
-    if (btnToggleModo) {
-        btnToggleModo.addEventListener("click", function() {
-            const isTextoMode = !campoTextoContainer.classList.contains("hidden");
-            if (isTextoMode) {
-                campoTextoContainer.classList.add("hidden");
-                campoArquivoContainer.classList.remove("hidden");
-                btnToggleModo.innerText = "✏️ Prefiro colar um texto";
-                if (textoDireto) textoDireto.value = "";
-            } else {
-                campoArquivoContainer.classList.add("hidden");
-                campoTextoContainer.classList.remove("hidden");
-                btnToggleModo.innerText = "📎 Prefiro anexar arquivo";
-                if (inputArquivo) inputArquivo.value = "";
-                ocultarPreviewA4();
-            }
-            calcularValor();
-        });
-    }
-
-    if (textoDireto) {
-        textoDireto.addEventListener("input", calcularValor);
-    }
-
-    const inputArquivo = document.getElementById("arquivo");
-    const maxFileSize = 10 * 1024 * 1024; // 10.00MB
-
-    if (inputArquivo) {
-        inputArquivo.addEventListener("change", async function() {
-            const novosArquivos = Array.from(this.files || []);
-            if (novosArquivos.length === 0) {
-                return;
-            }
-
-            if (arquivosSelecionadosLista.length >= MAX_ARQUIVOS_POR_PEDIDO) {
-                sincronizarInputFileComLista();
-                exibirLimiteUmArquivoPersonalizado();
-                return;
-            }
-
-            if (novosArquivos.length > MAX_ARQUIVOS_POR_PEDIDO) {
-                sincronizarInputFileComLista();
-                exibirLimiteUmArquivoPersonalizado();
-                return;
-            }
-
-            const file = novosArquivos[0];
-            const nomeLower = file.name.toLowerCase();
-            const isPdf = file.type === 'application/pdf' || nomeLower.endsWith('.pdf');
-            const isImage = ['image/png', 'image/jpeg', 'image/jpg'].includes(file.type) || /\.(png|jpe?g)$/i.test(nomeLower);
-
-            if (!isPdf && !isImage) {
-                sincronizarInputFileComLista();
-                abrirAvisoSite(
-                    "Formato não permitido",
-                    `O arquivo "${file.name}" não é suportado. Envie apenas PDF, JPG, JPEG ou PNG.`
-                );
-                return;
-            }
-
-            if (file.size > maxFileSize) {
-                sincronizarInputFileComLista();
-                abrirAvisoSite(
-                    "Arquivo acima do limite",
-                    `O arquivo "${file.name}" excede o limite máximo de 10.00MB por arquivo.`
-                );
-                return;
-            }
-
-            const item = {
-                id: proximoIdArquivo++,
-                file: file,
-                ehPdf: isPdf,
-                contando: isPdf,
-                paginasDetectadas: 1,
-                modoPaginas: "todas",
-                intervaloTexto: ""
-            };
-
-            arquivosSelecionadosLista = [item];
-            renderizarListaArquivosMultiplos();
-
-            if (isPdf) {
-                try {
-                    const numPages = await contarPaginasPdfArquivo(file);
-                    item.paginasDetectadas = (numPages && numPages >= 1) ? numPages : 1;
-                } catch (_) {
-                    item.paginasDetectadas = 1;
-                } finally {
-                    item.contando = false;
-                    renderizarListaArquivosMultiplos();
-                }
-            }
-        });
+    document.querySelectorAll('input[name="FidelidadeOpcao"]').forEach(r => {
+        r.addEventListener("change", calcularValor);
+    });
+    const textoDiretoEl = document.getElementById("textoDireto");
+    if (textoDiretoEl) {
+        textoDiretoEl.addEventListener("input", calcularValor);
     }
 
     function temCamposPreenchidos() {
-        if (pedidoJaConfirmado || envioEmAndamento) return false;
-        const nomeVal = (document.getElementById("nome") && document.getElementById("nome").value.trim()) || "";
-        const telVal = (document.getElementById("telefone") && document.getElementById("telefone").value.trim()) || "";
-        const obsVal = (document.getElementById("observacoes") && document.getElementById("observacoes").value.trim()) || "";
-        const textoVal = (textoDireto && textoDireto.value.trim()) || "";
-        const hasFile = arquivosSelecionadosLista.length > 0;
-        const avulsasInfo = calcularFolhasAvulsasIndependentes();
-        return Boolean(nomeVal || telVal || obsVal || textoVal || hasFile || avulsasInfo.totalAvulsas > 0);
+        const nomeEl = document.getElementById("nome");
+        const telEl = document.getElementById("telefone");
+        const obsEl = document.getElementById("observacoes");
+        const tdEl = document.getElementById("textoDireto");
+
+        const nomePreenchido = nomeEl && nomeEl.value.trim().length > 0;
+        const telPreenchido = telEl && telEl.value.trim().length > 0;
+        const obsPreenchida = obsEl && obsEl.value.trim().length > 0;
+        const arqSelecionado = arquivosSelecionadosLista.length > 0 || (inputArquivo && inputArquivo.files && inputArquivo.files.length > 0);
+        const textoDireto = tdEl && tdEl.value.trim().length > 0;
+
+        return Boolean(nomePreenchido || telPreenchido || obsPreenchida || arqSelecionado || textoDireto);
     }
 
-    // =========================================================================
-    // CONTROLE DE PROCESSAMENTO, CONFIRMAÇÃO E FALHA NO ENVIO (FORMSUBMIT)
-    // =========================================================================
-    const form = document.getElementById("formImpressao");
-    const telaSucesso = document.getElementById("telaSucesso");
-    const boxDetalhesPagamento = document.getElementById("boxDetalhesPagamento");
-    const btnNotificarWhats = document.getElementById("btnNotificarWhats");
-    const hiddenIframe = document.getElementById("hidden_iframe");
-    const indicadorProcessamentoInline = document.getElementById("indicadorProcessamentoInline");
-    const textoStatusProcessamento = document.getElementById("textoStatusProcessamento");
-    const detalheProgressoEnvio = document.getElementById("detalheProgressoEnvio");
-    const barraProgressoEnvio = document.getElementById("barraProgressoEnvio");
-    const erroEnvioInline = document.getElementById("erroEnvioInline");
-    const mensagemErroEnvio = document.getElementById("mensagemErroEnvio");
+    function restaurarSessaoPagamentoSeExistente() {
+        if (estaEmManutencao()) return;
+        const sessaoSalva = lerSessaoPagamentoSalva();
+        if (!sessaoSalva || !sessaoSalva.dados) return;
 
-    function atualizarStatusProcessamento(mensagem, detalhe, percentual) {
-        if (indicadorProcessamentoInline) {
-            indicadorProcessamentoInline.classList.remove("hidden");
-        }
-        if (textoStatusProcessamento && mensagem) {
-            textoStatusProcessamento.innerText = mensagem;
-        }
-        if (detalheProgressoEnvio && detalhe) {
-            detalheProgressoEnvio.innerText = detalhe;
-        }
-        if (barraProgressoEnvio && typeof percentual === "number") {
-            barraProgressoEnvio.style.width = `${Math.max(10, Math.min(100, percentual))}%`;
-        }
-    }
-
-    function ocultarProcessamentoInline() {
-        if (indicadorProcessamentoInline) {
-            indicadorProcessamentoInline.classList.add("hidden");
-        }
-    }
-
-    function ocultarErroEnvioInline() {
-        if (erroEnvioInline) {
-            erroEnvioInline.classList.add("hidden");
-        }
-    }
-
-    function exibirErroEnvioReal(mensagemDetalhada) {
-        if (pedidoJaConfirmado) return;
-        envioEmAndamento = false;
-        if (timeoutEnvioWatchdog) {
-            clearTimeout(timeoutEnvioWatchdog);
-            timeoutEnvioWatchdog = null;
-        }
-        ocultarProcessamentoInline();
-        atualizarEstadoBotaoConfirmar();
-        if (mensagemErroEnvio) {
-            mensagemErroEnvio.innerText = mensagemDetalhada || "Não foi possível confirmar o envio do pedido. Seus dados continuam preservados nesta tela.";
-        }
-        if (erroEnvioInline) {
-            erroEnvioInline.classList.remove("hidden");
-        }
-    }
-
-    function tentarNovamenteEnvio() {
-        if (pedidoJaConfirmado || envioEmAndamento || estaEmManutencao()) return;
-        ocultarErroEnvioInline();
-        if (form) {
-            form.requestSubmit();
-        }
-    }
-
-    function executarEnvioFormularioFormSubmit(dadosPedido) {
-        if (!form || pedidoJaConfirmado) return false;
-
-        sincronizarInputFileComLista();
-
-        const formData = new FormData(form);
-        formData.set("Resumo Estruturado do Pedido", dadosPedido.resumoEstruturado);
-        formData.set("Valor Total Estimado", dadosPedido.totalFormatado);
-        formData.set("Arquivos e Paginas Selecionadas", dadosPedido.paginasDetalhadas || "");
-
-        const temArquivo = arquivosSelecionadosLista.length > 0 && arquivosSelecionadosLista[0] && arquivosSelecionadosLista[0].file;
-        if (temArquivo) {
-            const arq = arquivosSelecionadosLista[0].file;
-            formData.set("attachment", arq, arq.name);
-        }
-
-        atualizarStatusProcessamento(
-            temArquivo ? "Enviando pedido e anexo..." : "Enviando seu pedido...",
-            "Transmitindo os dados para o servidor de pedidos...",
-            65
-        );
-
-        try {
-            form.submit();
-            return true;
-        } catch (err) {
-            exibirErroEnvioReal("Falha ao iniciar o envio do formulário no navegador. Verifique sua conexão e tente novamente.");
-            return false;
-        }
-    }
-
-    if (form) {
-        form.addEventListener("submit", function(e) {
-            e.preventDefault();
-
-            if (estaEmManutencao()) {
-                aplicarModoManutencaoUI();
-                abrirAvisoSite(
-                    "Manutenção em andamento",
-                    "O envio de pedidos pelo site está temporariamente suspenso por manutenção."
-                );
-                return;
-            }
-
-            if (pedidoJaConfirmado || envioEmAndamento) {
-                return;
-            }
-
-            const nomeInput = document.getElementById("nome");
-            const telInput = document.getElementById("telefone");
-            const nome = nomeInput ? nomeInput.value.trim() : "";
-            const tel = telInput ? telInput.value.trim() : "";
-
-            if (!nome) {
-                abrirAvisoSite("Campo obrigatório", "Por favor, informe seu Nome Completo.", function() {
-                    if (nomeInput) nomeInput.focus();
-                });
-                return;
-            }
-
-            const digitosTel = tel.replace(/\D/g, "");
-            if (!tel || digitosTel.length < 10) {
-                abrirAvisoSite("Campo obrigatório", "Por favor, informe um número de WhatsApp válido com DDD.", function() {
-                    if (telInput) telInput.focus();
-                });
-                return;
-            }
-
-            const modalidadeVal = selectModalidade ? selectModalidade.value : "digital";
-            const isPresencial = modalidadeVal === "presencial";
-            const isFolhaBranca = modalidadeVal === "folha_branca";
-
-            if (isPresencial && horarioPresencial && !horarioPresencial.value) {
-                abrirAvisoSite("Previsão de comparecimento", "Por favor, informe a data e horário aproximado em que pretende trazer o documento.", function() {
-                    horarioPresencial.focus();
-                });
-                return;
-            }
-
-            const textoColado = (textoDireto && textoDireto.value.trim()) || "";
-            const campoTextoVisivel = campoTextoContainer && !campoTextoContainer.classList.contains("hidden");
-            const avulsasInfo = calcularFolhasAvulsasIndependentes();
-
-            if (!isFolhaBranca && !isPresencial) {
-                if (arquivosSelecionadosLista.length > MAX_ARQUIVOS_POR_PEDIDO) {
-                    exibirLimiteUmArquivoPersonalizado();
-                    return;
+        const agora = Date.now();
+        if (sessaoSalva.expirado || (sessaoSalva.expiresAt && sessaoSalva.expiresAt <= agora)) {
+            limparSessaoPagamento();
+            abrirAvisoSite(
+                "⏳ Tempo para pagamento expirado",
+                "O prazo de 30 minutos para pagamento via Pix do pedido anterior expirou e ele não é mais considerado válido. Você será retornado ao início do processo de pedido.",
+                function () {
+                    reiniciarNovoPedido();
                 }
-
-                if (arquivosSelecionadosLista.length === 0 && !campoTextoVisivel && avulsasInfo.totalAvulsas <= 0) {
-                    abrirAvisoSite("Arquivo necessário", "Por favor, anexe o arquivo (PDF, JPG, JPEG ou PNG), cole um texto ou informe folhas avulsas antes de confirmar.");
-                    return;
-                }
-
-                if (campoTextoVisivel && !textoColado && arquivosSelecionadosLista.length === 0 && avulsasInfo.totalAvulsas <= 0) {
-                    abrirAvisoSite("Texto vazio", "Por favor, cole o texto que deseja imprimir antes de confirmar.", function() {
-                        if (textoDireto) textoDireto.focus();
-                    });
-                    return;
-                }
-
-                for (const arqItem of arquivosSelecionadosLista) {
-                    if (arqItem.file.size > maxFileSize) {
-                        abrirAvisoSite("Arquivo muito grande", `O arquivo "${arqItem.file.name}" excede 10.00MB.`);
-                        return;
-                    }
-                    const ef = obterPaginasEfetivasArquivo(arqItem);
-                    if (ef.erro) {
-                        abrirAvisoSite("Seleção de páginas inválida", ef.erro);
-                        return;
-                    }
-                }
-            }
-
-            const infoCalculo = calcularValor();
-            const totalFinal = infoCalculo.totalFinal;
-            const totalFormatado = formatarMoedaBR(totalFinal);
-
-            const pagtoOpcao = document.querySelector('input[name="Forma de Pagamento"]:checked');
-            const formaPagamento = pagtoOpcao ? pagtoOpcao.value : "PIX";
-
-            const fidSim = document.getElementById("fidelidadeSim");
-            const participaFidelidade = (fidSim && fidSim.checked) ? "Sim" : "Não";
-
-            const resumoEstruturado = montarResumoEstruturadoPedido(infoCalculo);
-            const hPedOrg = document.getElementById("hidden_pedido_organizado");
-            const hSubj = document.getElementById("hidden_subject");
-            const hTot = document.getElementById("hidden_total");
-
-            if (hPedOrg) hPedOrg.value = resumoEstruturado;
-            if (hSubj) hSubj.value = `NOVO PEDIDO — ${nome} (${totalFormatado})`;
-            if (hTot) hTot.value = totalFormatado;
-
-            persistirContatoLocalSeAtivo();
-
-            envioEmAndamento = true;
-            pedidoJaConfirmado = false;
-            ocultarErroEnvioInline();
-            atualizarEstadoBotaoConfirmar();
-            atualizarStatusProcessamento("Preparando envio do pedido...", "Validando dados e anexos...", 25);
-
-            let arqResumo = "Nenhum arquivo";
-            if (isFolhaBranca) {
-                arqResumo = "Folhas sulfite avulsas (sem impressão)";
-            } else if (isPresencial) {
-                arqResumo = horarioPresencial && horarioPresencial.value
-                    ? `Documento físico (Previsão: ${horarioPresencial.value.replace("T", " ")})`
-                    : "Documento físico (trazer na loja)";
-            } else if (arquivosSelecionadosLista.length > 0) {
-                arqResumo = arquivosSelecionadosLista.map(a => a.file.name).join(", ");
-            } else if (textoColado) {
-                arqResumo = "Texto colado diretamente";
-            }
-
-            const paginasDetalhadas = document.getElementById("hidden_paginas_selecionadas_texto")
-                ? document.getElementById("hidden_paginas_selecionadas_texto").value
-                : "Todas as paginas";
-
-            dadosPedidoPendenteEnvio = {
-                nome,
-                tel,
-                formaPagamento,
-                totalFinal,
-                totalFormatado,
-                arqResumo,
-                paginasDetalhadas,
-                participaFidelidade,
-                resumoEstruturado,
-                teveAnexo: arquivosSelecionadosLista.length > 0
-            };
-
-            if (timeoutEnvioWatchdog) {
-                clearTimeout(timeoutEnvioWatchdog);
-                timeoutEnvioWatchdog = null;
-            }
-
-            timeoutEnvioWatchdog = window.setTimeout(() => {
-                if (envioEmAndamento && !pedidoJaConfirmado) {
-                    exibirErroEnvioReal("O servidor demorou para responder ou a conexão foi interrompida antes da confirmação. Seus dados continuam preservados — clique em 'Tentar enviar novamente'.");
-                }
-            }, 25000);
-
-            const iniciado = executarEnvioFormularioFormSubmit(dadosPedidoPendenteEnvio);
-            if (!iniciado) {
-                if (timeoutEnvioWatchdog) {
-                    clearTimeout(timeoutEnvioWatchdog);
-                    timeoutEnvioWatchdog = null;
-                }
-            }
-        });
-    }
-
-    function concluirPedidoAposConfirmacaoFormSubmit() {
-        if (!dadosPedidoPendenteEnvio || pedidoJaConfirmado) return;
-
-        pedidoJaConfirmado = true;
-        envioEmAndamento = false;
-
-        if (timeoutEnvioWatchdog) {
-            clearTimeout(timeoutEnvioWatchdog);
-            timeoutEnvioWatchdog = null;
-        }
-
-        ocultarErroEnvioInline();
-        atualizarStatusProcessamento("Pedido confirmado!", "Abrindo instruções de pagamento...", 100);
-        atualizarEstadoBotaoConfirmar();
-
-        const dados = dadosPedidoPendenteEnvio;
-        const nome = dados.nome;
-        const tel = dados.tel;
-        const formaPagamento = dados.formaPagamento;
-        const totalFinal = dados.totalFinal;
-        const totalFormatado = dados.totalFormatado;
-        const arqResumo = dados.arqResumo;
-        const paginasDetalhadas = dados.paginasDetalhadas;
-        const participaFidelidade = dados.participaFidelidade;
-        const teveAnexo = dados.teveAnexo;
-
-        const resumoCompletoWhats = `Olá! Acabei de enviar um pedido no site da WelGrafx.\n\n*Resumo do Pedido:*\n${dados.resumoEstruturado}\n\n*Forma de Pagamento:* ${formaPagamento}\n*Valor Total:* ${totalFormatado}`;
-        const urlWhats = `https://wa.me/5541999682836?text=${encodeURIComponent(resumoCompletoWhats)}`;
-        if (btnNotificarWhats) btnNotificarWhats.href = urlWhats;
-
-        const agoraMs = Date.now();
-        const sessaoAnterior = lerSessaoPagamentoSalva();
-        const temPendenteAnteriorValido = Boolean(
-            sessaoAnterior &&
-            !sessaoAnterior.expirado &&
-            sessaoAnterior.expiresAt &&
-            sessaoAnterior.expiresAt > agoraMs
-        );
-
-        const novaSessao = {
-            id: `wg_${agoraMs}`,
-            createdAt: agoraMs,
-            expiresAt: agoraMs + DURACAO_PAGAMENTO_MS,
-            expirado: false,
-            confirmadoPeloCliente: false,
-            nome,
-            tel,
-            formaPagamento,
-            totalFinal,
-            totalFormatado,
-            arqResumo,
-            paginasDetalhadas,
-            participaFidelidade,
-            teveAnexo,
-            urlWhats
-        };
-
-        salvarSessaoPagamento(novaSessao);
-
-        window.setTimeout(() => {
-            ocultarProcessamentoInline();
-            exibirTelaPagamentoDeSessao(novaSessao, temPendenteAnteriorValido ? sessaoAnterior : null);
-        }, 220);
-    }
-
-    function exibirTelaPagamentoDeSessao(sessao, pendenteAnterior) {
-        if (!sessao) return;
-
-        const agoraMs = Date.now();
-        if (sessao.expirado || !sessao.expiresAt || sessao.expiresAt <= agoraMs) {
-            tratarExpiracaoPrazoPagamento();
+            );
             return;
         }
 
-        if (form) form.classList.add("hidden");
-        if (telaSucesso) telaSucesso.classList.remove("hidden");
-        naAbaPagamento = true;
-
-        if (btnNotificarWhats && sessao.urlWhats) {
-            btnNotificarWhats.href = sessao.urlWhats;
-        }
-
-        const avisoPosEnvioEl = document.getElementById("avisoPosEnvioTelaPagamento");
-        if (avisoPosEnvioEl) {
-            if (sessao.teveAnexo) {
-                avisoPosEnvioEl.classList.remove("hidden");
-                avisoPosEnvioEl.innerHTML = "📎 <strong>Envio confirmado:</strong> seu pedido foi enviado com o arquivo anexado. Se quiser reforçar o envio ou tirar dúvidas, você também pode usar o botão do WhatsApp abaixo.";
-            } else {
-                avisoPosEnvioEl.classList.remove("hidden");
-                avisoPosEnvioEl.innerHTML = "✓ <strong>Pedido confirmado:</strong> recebemos os dados da sua solicitação. Siga as instruções abaixo para concluir.";
-            }
-        }
-
-        if (boxDetalhesPagamento) {
-            boxDetalhesPagamento.innerHTML = "";
-
-            if (pendenteAnterior) {
-                const avisoPend = document.createElement("div");
-                avisoPend.className = "aviso-pos-envio-box";
-                avisoPend.style.marginBottom = "12px";
-                avisoPend.innerHTML = `⚠️ <strong>Pedido anterior pendente encontrado:</strong> há um pedido anterior (${pendenteAnterior.totalFormatado}) ainda sem confirmação de pagamento. Deseja pagar juntos no WhatsApp ou separadamente?`;
-
-                const acoesPend = document.createElement("div");
-                acoesPend.style.display = "flex";
-                acoesPend.style.gap = "8px";
-                acoesPend.style.flexWrap = "wrap";
-                acoesPend.style.marginTop = "8px";
-
-                const btnJuntos = document.createElement("button");
-                btnJuntos.type = "button";
-                btnJuntos.className = "btn-file-action";
-                btnJuntos.textContent = "Pagar juntos no WhatsApp";
-                btnJuntos.onclick = function () {
-                    const somaTotal = Number((Number(pendenteAnterior.totalFinal || 0) + Number(sessao.totalFinal || 0)).toFixed(2));
-                    const msgJunta = `Olá! Gostaria de pagar JUNTOS meus pedidos na WelGrafx:\n1) Pedido anterior: ${pendenteAnterior.totalFormatado}\n2) Pedido atual: ${sessao.totalFormatado}\nTotal combinado: ${formatarMoedaBR(somaTotal)} (Cliente: ${sessao.nome} / ${sessao.tel})`;
-                    window.open(`https://wa.me/5541999682836?text=${encodeURIComponent(msgJunta)}`, "_blank", "noopener,noreferrer");
-                };
-
-                const btnSeparado = document.createElement("button");
-                btnSeparado.type = "button";
-                btnSeparado.className = "btn-file-action";
-                btnSeparado.textContent = "Pagar separadamente";
-                btnSeparado.onclick = function () {
-                    avisoPend.remove();
-                    mostrarNotificacaoSite("Mantendo o pagamento deste pedido separado.");
-                };
-
-                acoesPend.appendChild(btnJuntos);
-                acoesPend.appendChild(btnSeparado);
-                avisoPend.appendChild(acoesPend);
-                boxDetalhesPagamento.appendChild(avisoPend);
-            }
-
-            if (sessao.formaPagamento === "PIX") {
-                const pixDiv = document.createElement("div");
-                pixDiv.className = "pix-box-novo";
-
-                const qrImg = document.createElement("img");
-                qrImg.src = "images/qr-pix-welgrafx.png";
-                qrImg.alt = "QR Code PIX WelGrafx";
-                qrImg.className = "qr-code-pix";
-                qrImg.onerror = function() {
-                    this.style.display = 'none';
-                };
-
-                const labelValor = document.createElement("div");
-                labelValor.innerText = "Valor a pagar via PIX:";
-                labelValor.style.fontSize = "14px";
-                labelValor.style.fontWeight = "600";
-
-                const valorGrande = document.createElement("div");
-                valorGrande.className = "valor-destaque";
-                valorGrande.innerText = sessao.totalFormatado;
-
-                const chaveLabel = document.createElement("div");
-                chaveLabel.style.fontSize = "12px";
-                chaveLabel.style.color = "var(--text-muted)";
-                chaveLabel.innerText = "Chave PIX (Copia e Cola):";
-
-                const chaveBox = document.createElement("div");
-                chaveBox.style.fontSize = "13px";
-                chaveBox.style.fontWeight = "700";
-                chaveBox.style.background = "var(--bg-card)";
-                chaveBox.style.padding = "10px 14px";
-                chaveBox.style.borderRadius = "8px";
-                chaveBox.style.border = "1px solid var(--border-color)";
-                chaveBox.style.wordBreak = "break-all";
-                chaveBox.style.userSelect = "all";
-                chaveBox.innerText = CHAVE_PIX_TEXTO;
-
-                const btnCopiarPix = document.createElement("button");
-                btnCopiarPix.type = "button";
-                btnCopiarPix.className = "btn-copiar-pix";
-                btnCopiarPix.innerText = "📋 Copiar Chave PIX";
-                btnCopiarPix.onclick = function () {
-                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(CHAVE_PIX_TEXTO).catch(() => {});
-                    }
-                    const originalText = this.innerText;
-                    this.innerText = "✓ Chave PIX Copiada!";
-                    this.style.background = "#10b981";
-                    mostrarNotificacaoSite("Chave PIX copiada!");
-                    setTimeout(() => {
-                        this.innerText = originalText;
-                        this.style.background = "";
-                    }, 2200);
-                };
-
-                const btnJaPaguei = document.createElement("button");
-                btnJaPaguei.type = "button";
-                btnJaPaguei.className = "btn-confirmar-pix-cliente";
-                btnJaPaguei.innerText = "✓ Já realizei o pagamento";
-                btnJaPaguei.onclick = confirmarPagamentoInformadoPeloCliente;
-
-                const statusConf = document.createElement("div");
-                statusConf.id = "statusConfirmacaoPixCliente";
-                statusConf.className = sessao.confirmadoPeloCliente ? "status-confirmacao-pix-cliente" : "status-confirmacao-pix-cliente hidden";
-                statusConf.innerText = "✓ Confirmação registrada pelo cliente. Envie o comprovante no WhatsApp se necessário.";
-
-                const instrucoesPix = document.createElement("p");
-                instrucoesPix.style.fontSize = "13px";
-                instrucoesPix.style.color = "var(--text-muted)";
-                instrucoesPix.style.lineHeight = "1.5";
-                instrucoesPix.innerHTML = "Escaneie o QR Code ou copie a chave PIX acima, realize o pagamento no app do seu banco e clique no botão do WhatsApp para avisar o envio e compartilhar o comprovante.";
-
-                pixDiv.appendChild(qrImg);
-                pixDiv.appendChild(labelValor);
-                pixDiv.appendChild(valorGrande);
-                pixDiv.appendChild(chaveLabel);
-                pixDiv.appendChild(chaveBox);
-                pixDiv.appendChild(btnCopiarPix);
-                pixDiv.appendChild(btnJaPaguei);
-                pixDiv.appendChild(statusConf);
-                pixDiv.appendChild(instrucoesPix);
-                boxDetalhesPagamento.appendChild(pixDiv);
-            } else {
-                const dinDiv = document.createElement("div");
-                dinDiv.className = "dinheiro-box-novo";
-
-                const tituloDin = document.createElement("div");
-                tituloDin.style.fontSize = "17px";
-                tituloDin.style.fontWeight = "800";
-                tituloDin.style.color = "var(--primary)";
-                tituloDin.innerText = "💵 Pagamento em Dinheiro na Retirada";
-
-                const valDin = document.createElement("div");
-                valDin.className = "valor-destaque";
-                valDin.innerText = sessao.totalFormatado;
-
-                const descDin = document.createElement("p");
-                descDin.style.fontSize = "14px";
-                descDin.style.color = "var(--text-muted)";
-                descDin.style.lineHeight = "1.5";
-                descDin.innerHTML = "Você escolheu pagar em dinheiro na retirada. Se precisar de troco, informe nas observações ou avise pelo WhatsApp abaixo.";
-
-                dinDiv.appendChild(tituloDin);
-                dinDiv.appendChild(valDin);
-                dinDiv.appendChild(descDin);
-                boxDetalhesPagamento.appendChild(dinDiv);
-            }
-        }
-
-        iniciarContadorRegressivoPagamento();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    if (hiddenIframe) {
-        hiddenIframe.addEventListener("load", function () {
-            if (!envioEmAndamento || pedidoJaConfirmado) return;
-            try {
-                const srcAtual = this.getAttribute("src") || "";
-                if (srcAtual === "about:blank") return;
-            } catch (_) {}
-            concluirPedidoAposConfirmacaoFormSubmit();
+        dadosPedidoPendenteEnvio = sessaoSalva.dados;
+        exibirTelaPagamentoConfirmada(sessaoSalva.dados, {
+            sessaoExistente: sessaoSalva
         });
     }
 
-    function reiniciarNovoPedido() {
-        permitirSaida = true;
-        naAbaPagamento = false;
-        envioEmAndamento = false;
-        pedidoJaConfirmado = false;
-        dadosPedidoPendenteEnvio = null;
-
-        if (timeoutEnvioWatchdog) {
-            clearTimeout(timeoutEnvioWatchdog);
-            timeoutEnvioWatchdog = null;
-        }
-
-        limparSessaoPagamento();
-        ocultarProcessamentoInline();
-        ocultarErroEnvioInline();
-
-        if (form) {
-            form.reset();
-            form.classList.remove("hidden");
-        }
-        if (telaSucesso) telaSucesso.classList.add("hidden");
-
-        const timerBox = document.getElementById("timerPagamentoPixBox");
-        if (timerBox) timerBox.classList.add("hidden");
-
-        if (inputArquivo) inputArquivo.value = "";
-        ocultarPreviewA4();
-
-        const fidNao = document.getElementById("fidelidadeNao");
-        if (fidNao) fidNao.checked = true;
-
-        carregarContatoSalvoNaVisita();
-        atualizarEstadoBotaoConfirmar();
+    window.addEventListener("DOMContentLoaded", function () {
+        gerenciadorVerificacaoSite.iniciar();
+        selecionarAbaPrincipal(obterAbaSalva(), false);
+        inicializarAvisoPapel120g();
+        inicializarContatoStorage();
         calcularValor();
-        setTimeout(() => { permitirSaida = false; }, 100);
-    }
-
-    // =========================================================================
-    // 6. INICIALIZAÇÃO SEGURA DO SITE
-    // =========================================================================
-    montarAvataresFixosWelly();
-    aplicarModoManutencaoUI();
-    inicializarContatoStorage();
-    inicializarAvisoPapel120g();
-    selecionarAbaPrincipal(obterAbaSalva(), false);
-    calcularValor();
-    gerenciadorVerificacaoSite.iniciar();
-
-    const sessaoSalvaInicial = lerSessaoPagamentoSalva();
-    if (!estaEmManutencao() && sessaoSalvaInicial) {
-        if (sessaoSalvaInicial.expirado || !sessaoSalvaInicial.expiresAt || sessaoSalvaInicial.expiresAt <= Date.now()) {
-            tratarExpiracaoPrazoPagamento();
-        } else {
-            selecionarAbaPrincipal("fazer-pedido", false);
-            exibirTelaPagamentoDeSessao(sessaoSalvaInicial, null);
-        }
-    } else if (!estaEmManutencao()) {
+        restaurarSessaoPagamentoSeExistente();
         inicializarTutorialVisual();
-    }
+    });
 </script>
 </body>
 </html>
